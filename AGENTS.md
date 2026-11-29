@@ -41,9 +41,13 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
   `<domaine>.routes.ts` ne fait que du HTTP (paramètres, codes de statut) ;
   `<domaine>.service.ts` porte la logique et l'accès à la base. Une route
   n'accède jamais directement à la base.
+- Les paramètres et le corps des requêtes se valident avec un schéma zod,
+  dans `<domaine>.schemas.ts` (ADR 0006) ; la route renvoie une 400 avec
+  le message de la première erreur, au format `Error` d'`openapi.yaml`.
 - Modules actuels : `health/`, `journeys/` (parcours et souvenirs),
   `ai/` (`analyze(text)` : choisit le fournisseur selon `AI_PROVIDER`, puis
-  valide la réponse à la main dans `ai.validate.ts`). Une défaillance de l'IA
+  valide la réponse avec les schémas zod de `ai.validate.ts`, dont sont
+  déduits les types d'`ai.types.ts`). Une défaillance de l'IA
   est une `AiError`, traduite en 502 par la route, sans planter l'API.
 - L'IA est lente (20 s et plus, délai maximum de 120 s) : ne pas appeler
   `analyze` dans une boucle ni dans une route qui doit répondre vite.

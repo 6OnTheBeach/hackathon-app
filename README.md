@@ -13,6 +13,7 @@ Tout tourne dans un **dev container** : chacun a le même Node, la même base de
 - Contrat de l'API dans [`openapi.yaml`](openapi.yaml) : [ADR 0003](docs/adr/0003-contrat-api.md)
 - API avec Express 5 : [ADR 0004](docs/adr/0004-framework-api.md)
 - Accès à la base avec Drizzle ORM, migrations appliquées au démarrage de l'API : [ADR 0005](docs/adr/0005-acces-aux-donnees.md)
+- Validation des données avec zod : [ADR 0006](docs/adr/0006-validation-des-donnees.md)
 - Front React + Vite
 - IA : le service FastAPI de l'équipe Data/IA ([rag-g24](https://github.com/danelquentin04/rag-g24)), ou une réponse fictive : voir [L'IA](#lia--mock-ou-service-dataia)
 

@@ -1,54 +1,18 @@
-import type {
-  Analysis,
-  Comprehension,
-  Profil,
-  ProfilNote,
-  RoueEntry,
-  Signature,
-} from './ai.types.ts';
+import { z } from 'zod';
+import type { Analysis, Profil } from './ai.types.ts';
 
-// Vérifie, à la main, que l'answer de l'IA a le format attendu (Analysis).
-// Obligatoires : comprehension, signature, roue. Facultatif : profil (ignoré
-// s'il est mal formé). Absents : listes vides et brief vide.
+// Vérifie, avec zod (ADR 0006), que l'answer de l'IA a le format attendu
+// (Analysis). Obligatoires : comprehension, signature, roue. Facultatif :
+// profil (ignoré s'il est mal formé). Absents : listes vides et brief vide.
 // Renvoie l'analyse, ou la liste des problèmes trouvés.
+// Les types d'ai.types.ts sont déduits de ces schémas (z.output).
 
 type Result =
   { ok: true; analysis: Analysis } | { ok: false; problems: string[] };
 
-type Obj = Record<string, unknown>;
-
-function isObject(value: unknown): value is Obj {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((v) => typeof v === 'string');
-}
-
-// Champ texte obligatoire d'un objet
-function str(obj: Obj, key: string, path: string, problems: string[]): string {
-  const value = obj[key];
-  if (typeof value !== 'string') {
-    problems.push(`${path}.${key} : texte attendu`);
-    return '';
-  }
-  return value;
-}
-
-function parseComprehension(value: unknown, problems: string[]): Comprehension {
-  if (!isObject(value)) {
-    problems.push('comprehension : objet attendu');
-    return { lieu: '', moment: '', meteo: '', emotion: '', elements: [] };
-  }
-  const p = 'comprehension';
-  return {
-    lieu: str(value, 'lieu', p, problems),
-    moment: str(value, 'moment', p, problems),
-    meteo: str(value, 'meteo', p, problems),
-    emotion: str(value, 'emotion', p, problems),
-    elements: parseElements(value.elements),
-  };
-}
+const TEXT = { error: 'texte attendu' };
+const OBJECT = { error: 'objet attendu' };
+const ROUE = { error: 'liste non vide attendue' };
 
 // Les petits modèles respectent mal ce champ : on le rend tolérant.
 // Un texte est découpé sur les virgules ; une liste voit chaque élément
@@ -68,7 +32,7 @@ function toText(value: unknown): string {
   if (typeof value === 'number' || typeof value === 'boolean') {
     return String(value);
   }
-  if (isObject(value)) {
+  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
     // {"nom": "sable", "detail": "chaud"} → "sable chaud"
     return Object.values(value)
       .filter((v) => ['string', 'number', 'boolean'].includes(typeof v))
@@ -88,73 +52,91 @@ function describe(value: unknown): string {
   return typeof value;
 }
 
-function parseSignature(value: unknown, problems: string[]): Signature {
-  if (!isObject(value)) {
-    problems.push('signature : objet attendu');
-    return { nom: '', description: '' };
-  }
-  return {
-    nom: str(value, 'nom', 'signature', problems),
-    description: str(value, 'description', 'signature', problems),
-  };
-}
+export const comprehensionSchema = z.object(
+  {
+    lieu: z.string(TEXT),
+    moment: z.string(TEXT),
+    meteo: z.string(TEXT),
+    emotion: z.string(TEXT),
+    // Tolérant : optional() fait accepter la clé absente, et la
+    // transformation est appelée aussi dans ce cas (elle renvoie [])
+    elements: z.unknown().optional().transform(parseElements),
+  },
+  OBJECT,
+);
 
-function parseRoue(value: unknown, problems: string[]): RoueEntry[] {
-  if (!Array.isArray(value) || value.length === 0) {
-    problems.push('roue : liste non vide attendue');
-    return [];
-  }
-  return value.map((entry, i) => {
-    const p = `roue[${i}]`;
-    if (!isObject(entry)) {
-      problems.push(`${p} : objet attendu`);
-      return { famille: '', pourcentage: 0 };
-    }
-    const pourcentage = entry.pourcentage;
-    if (typeof pourcentage !== 'number' || !Number.isFinite(pourcentage)) {
-      problems.push(`${p}.pourcentage : nombre attendu`);
-    }
-    return {
-      famille: str(entry, 'famille', p, problems),
-      pourcentage: typeof pourcentage === 'number' ? pourcentage : 0,
-    };
-  });
-}
+export const signatureSchema = z.object(
+  { nom: z.string(TEXT), description: z.string(TEXT) },
+  OBJECT,
+);
+
+// z.number() refuse aussi NaN et l'infini
+export const roueEntrySchema = z.object(
+  {
+    famille: z.string(TEXT),
+    pourcentage: z.number({ error: 'nombre attendu' }),
+  },
+  OBJECT,
+);
+
+// Seul ingredient est obligatoire ; les autres champs mal formés prennent
+// une valeur vide
+export const profilNoteSchema = z.object({
+  ingredient: z.string(),
+  reference: z.string().catch(''),
+  raison: z.string().catch(''),
+  sources: z.array(z.string()).catch([]),
+});
+
+// Une liste absente ou null vaut [] ; une note mal formée invalide la liste
+const notesSchema = z
+  .array(profilNoteSchema)
+  .nullish()
+  .transform((notes) => notes ?? []);
+
+export const profilSchema = z.object({
+  tete: notesSchema,
+  coeur: notesSchema,
+  fond: notesSchema,
+});
+
+// La réponse sans le profil, analysé à part par parseProfil
+export const analysisSchema = z.object(
+  {
+    comprehension: comprehensionSchema,
+    signature: signatureSchema,
+    roue: z.array(roueEntrySchema, ROUE).min(1, ROUE),
+    limites_catalogue: z.array(z.string()).catch([]),
+    informations_manquantes: z.array(z.string()).catch([]),
+    brief: z.string().catch(''),
+  },
+  OBJECT,
+);
 
 // Le profil est facultatif : une note mal formée invalide tout le profil,
 // qui est alors simplement omis (avec un avertissement dans les logs)
 function parseProfil(value: unknown): Profil | undefined {
   if (value === undefined || value === null) return undefined;
-  if (!isObject(value)) return warnProfil('objet attendu');
-
-  const notes = (key: 'tete' | 'coeur' | 'fond'): ProfilNote[] | undefined => {
-    const list = value[key] ?? [];
-    if (!Array.isArray(list)) return undefined;
-    const parsed: ProfilNote[] = [];
-    for (const note of list) {
-      if (!isObject(note) || typeof note.ingredient !== 'string') {
-        return undefined;
-      }
-      parsed.push({
-        ingredient: note.ingredient,
-        reference: typeof note.reference === 'string' ? note.reference : '',
-        raison: typeof note.raison === 'string' ? note.raison : '',
-        sources: isStringArray(note.sources) ? note.sources : [],
-      });
-    }
-    return parsed;
-  };
-
-  const tete = notes('tete');
-  const coeur = notes('coeur');
-  const fond = notes('fond');
-  if (!tete || !coeur || !fond) return warnProfil('notes mal formées');
-  return { tete, coeur, fond };
+  const parsed = profilSchema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  const isObject =
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+  console.warn(
+    `[ai] profil ignoré : ${isObject ? 'notes mal formées' : 'objet attendu'}`,
+  );
+  return undefined;
 }
 
-function warnProfil(reason: string): undefined {
-  console.warn(`[ai] profil ignoré : ${reason}`);
-  return undefined;
+// ['roue', 0, 'pourcentage'] → « roue[0].pourcentage » ; [] → « answer »
+function formatPath(path: PropertyKey[]): string {
+  if (path.length === 0) return 'answer';
+  return path
+    .map((key, i) =>
+      typeof key === 'number'
+        ? `[${key}]`
+        : `${i === 0 ? '' : '.'}${String(key)}`,
+    )
+    .join('');
 }
 
 export function parseAnalysis(answer: unknown): Result {
@@ -166,31 +148,32 @@ export function parseAnalysis(answer: unknown): Result {
       ],
     };
   }
-  if (!isObject(answer)) {
-    return { ok: false, problems: ['answer : objet attendu'] };
+
+  const parsed = analysisSchema.safeParse(answer);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      problems: parsed.error.issues.map(
+        (issue) => `${formatPath(issue.path)} : ${issue.message}`,
+      ),
+    };
   }
 
-  const problems: string[] = [];
-  const comprehension = parseComprehension(answer.comprehension, problems);
-  const signature = parseSignature(answer.signature, problems);
-  const roue = parseRoue(answer.roue, problems);
-  if (problems.length > 0) return { ok: false, problems };
-
-  const profil = parseProfil(answer.profil);
+  // Second temps : le profil n'est lu (et son avertissement émis) que si
+  // le reste de la réponse est valide
+  const profil = parseProfil((answer as Record<string, unknown>).profil);
+  const data = parsed.data;
+  // Même ordre des clés qu'avant zod ; profil absent s'il est ignoré
   return {
     ok: true,
     analysis: {
-      comprehension,
-      signature,
-      roue,
+      comprehension: data.comprehension,
+      signature: data.signature,
+      roue: data.roue,
       ...(profil ? { profil } : {}),
-      limites_catalogue: isStringArray(answer.limites_catalogue)
-        ? answer.limites_catalogue
-        : [],
-      informations_manquantes: isStringArray(answer.informations_manquantes)
-        ? answer.informations_manquantes
-        : [],
-      brief: typeof answer.brief === 'string' ? answer.brief : '',
+      limites_catalogue: data.limites_catalogue,
+      informations_manquantes: data.informations_manquantes,
+      brief: data.brief,
     },
   };
 }
