@@ -1,40 +1,33 @@
 // L'analyse d'un souvenir, au format du champ answer du service Data/IA
 // (prompt de api.py, dépôt rag-g24). Schéma Analysis d'openapi.yaml.
 
-export type Comprehension = {
-  lieu: string;
-  moment: string;
-  meteo: string;
-  emotion: string;
-  elements: string[];
-};
+import type { z } from 'zod';
+import type {
+  analysisSchema,
+  comprehensionSchema,
+  profilNoteSchema,
+  profilSchema,
+  roueEntrySchema,
+  signatureSchema,
+} from './ai.validate.ts';
 
-export type Signature = { nom: string; description: string };
+// Types déduits des schémas zod d'ai.validate.ts (ADR 0006) : la forme
+// après validation et transformations (elements toujours en liste, listes
+// et brief absents remplacés par des valeurs vides).
 
-export type RoueEntry = { famille: string; pourcentage: number };
+export type Comprehension = z.output<typeof comprehensionSchema>;
 
-export type ProfilNote = {
-  ingredient: string;
-  reference: string;
-  raison: string;
-  sources: string[];
-};
+export type Signature = z.output<typeof signatureSchema>;
 
-export type Profil = {
-  tete: ProfilNote[];
-  coeur: ProfilNote[];
-  fond: ProfilNote[];
-};
+export type RoueEntry = z.output<typeof roueEntrySchema>;
 
-export type Analysis = {
-  comprehension: Comprehension;
-  signature: Signature;
-  roue: RoueEntry[];
+export type ProfilNote = z.output<typeof profilNoteSchema>;
+
+export type Profil = z.output<typeof profilSchema>;
+
+export type Analysis = z.output<typeof analysisSchema> & {
   // Facultatif : affiché seulement s'il est présent
   profil?: Profil;
-  limites_catalogue: string[];
-  informations_manquantes: string[];
-  brief: string;
 };
 
 // Ce que renvoie un fournisseur : l'analyse et le modèle qui l'a produite
