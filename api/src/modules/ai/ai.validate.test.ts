@@ -81,6 +81,41 @@ describe('comprehension.elements', () => {
   });
 });
 
+describe('comprehension : lieu, moment, meteo et emotion', () => {
+  it('accepte une analyse sans meteo, avec meteo vide', () => {
+    const answer = answerWith(['sable']);
+    const comprehension = answer.comprehension as Record<string, unknown>;
+    delete comprehension.meteo;
+    const result = parseAnalysis(answer);
+    assert.ok(result.ok, JSON.stringify(result));
+    assert.equal(result.analysis.comprehension.meteo, '');
+    assert.equal(result.analysis.comprehension.lieu, 'plage');
+  });
+
+  it('accepte une analyse sans aucun des quatre champs, avec quatre textes vides', () => {
+    const answer = {
+      ...answerWith(['sable']),
+      comprehension: { elements: ['sable'] },
+    };
+    const result = parseAnalysis(answer);
+    assert.ok(result.ok, JSON.stringify(result));
+    const { lieu, moment, meteo, emotion, elements } =
+      result.analysis.comprehension;
+    assert.deepEqual([lieu, moment, meteo, emotion], ['', '', '', '']);
+    assert.deepEqual(elements, ['sable']);
+  });
+
+  it('rejette une analyse sans comprehension', () => {
+    const answer: Record<string, unknown> = answerWith(['sable']);
+    delete answer.comprehension;
+    const result = parseAnalysis(answer);
+    assert.equal(result.ok, false);
+    assert.ok(
+      !result.ok && result.problems.includes('comprehension : objet attendu'),
+    );
+  });
+});
+
 describe('signature et roue restent strictes', () => {
   it('rejette une signature sans nom', () => {
     const answer = {

@@ -12,8 +12,9 @@ import type {
 } from './ai.validate.ts';
 
 // Types déduits des schémas zod d'ai.validate.ts (ADR 0006) : la forme
-// après validation et transformations (elements toujours en liste, listes
-// et brief absents remplacés par des valeurs vides).
+// après validation et transformations (elements toujours en liste ; listes,
+// brief et champs texte de comprehension absents remplacés par des valeurs
+// vides).
 
 export type Comprehension = z.output<typeof comprehensionSchema>;
 

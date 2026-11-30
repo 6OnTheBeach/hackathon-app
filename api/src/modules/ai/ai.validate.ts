@@ -3,7 +3,8 @@ import type { Analysis, Profil } from './ai.types.ts';
 
 // Vérifie, avec zod (ADR 0006), que l'answer de l'IA a le format attendu
 // (Analysis). Obligatoires : comprehension, signature, roue. Facultatif :
-// profil (ignoré s'il est mal formé). Absents : listes vides et brief vide.
+// profil (ignoré s'il est mal formé). Absents : listes vides, brief vide et
+// champs texte de comprehension vides.
 // Renvoie l'analyse, ou la liste des problèmes trouvés.
 // Les types d'ai.types.ts sont déduits de ces schémas (z.output).
 
@@ -13,6 +14,10 @@ type Result =
 const TEXT = { error: 'texte attendu' };
 const OBJECT = { error: 'objet attendu' };
 const ROUE = { error: 'liste non vide attendue' };
+
+// Le modèle omet parfois un champ dont le souvenir ne parle pas (pas de
+// météo, par exemple) : absent ou mal formé, il vaut ""
+const OPTIONAL_TEXT = z.string().catch('');
 
 // Les petits modèles respectent mal ce champ : on le rend tolérant.
 // Un texte est découpé sur les virgules ; une liste voit chaque élément
@@ -54,10 +59,10 @@ function describe(value: unknown): string {
 
 export const comprehensionSchema = z.object(
   {
-    lieu: z.string(TEXT),
-    moment: z.string(TEXT),
-    meteo: z.string(TEXT),
-    emotion: z.string(TEXT),
+    lieu: OPTIONAL_TEXT,
+    moment: OPTIONAL_TEXT,
+    meteo: OPTIONAL_TEXT,
+    emotion: OPTIONAL_TEXT,
     // Tolérant : optional() fait accepter la clé absente, et la
     // transformation est appelée aussi dans ce cas (elle renvoie [])
     elements: z.unknown().optional().transform(parseElements),
