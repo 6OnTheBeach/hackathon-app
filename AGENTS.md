@@ -16,9 +16,12 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
 - `npm run dev` : l'API sur http://localhost:3000/api et le front sur
   http://localhost:5173 (qui relaie `/api` vers l'API).
 - `curl localhost:3000/api/health` doit répondre `{"status":"ok",…}`.
-- L'IA : `AI_PROVIDER=mock` (défaut, réponse fixe, sans service externe) ou
+- L'IA : `AI_PROVIDER=mock` (défaut, réponse fixe, sans service externe),
   `AI_PROVIDER=data` (service FastAPI de Data/IA à `DATA_AI_URL`, lancé sur
-  l'hôte avec `uvicorn api:app --host 0.0.0.0 --port 8000`). Dans `api/.env`
+  l'hôte avec `uvicorn api:app --host 0.0.0.0 --port 8000`) ou
+  `AI_PROVIDER=cache` (réponses pré-calculées de
+  `api/src/modules/ai/cache/cache-ia.json`, sans service externe ; l'API
+  refuse de démarrer sans ce fichier). Dans `api/.env`
   pour `npm run dev`, dans l'environnement du shell pour `docker compose up`.
 - `npm run db:generate -w api` : génère une migration depuis
   `api/src/db/schema.ts`.
@@ -45,6 +48,7 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
   dans `<domaine>.schemas.ts` (ADR 0006) ; la route renvoie une 400 avec
   le message de la première erreur, au format `Error` d'`openapi.yaml`.
 - Modules actuels : `health/`, `journeys/` (parcours et souvenirs),
+  `souvenirs-demo/` (souvenirs à proposer au client),
   `ai/` (`analyze(text)` : choisit le fournisseur selon `AI_PROVIDER`, puis
   valide la réponse avec les schémas zod de `ai.validate.ts`, dont sont
   déduits les types d'`ai.types.ts`). Une défaillance de l'IA

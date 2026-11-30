@@ -135,10 +135,11 @@ Les ports diffèrent de ceux de `npm run dev` (5173 et 3000) : les deux peuvent 
 
 L'API choisit son fournisseur d'IA avec `AI_PROVIDER` :
 
-| `AI_PROVIDER`   | Ce que fait l'API                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `mock` (défaut) | renvoie une réponse fixe (forêt tropicale après la pluie) : pour développer sans le service Data/IA                   |
-| `data`          | appelle `POST {DATA_AI_URL}/ask` (service FastAPI de Data/IA), délai maximum de 120 s ; la réponse prend 20 s et plus |
+| `AI_PROVIDER`   | Ce que fait l'API                                                                                                                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mock` (défaut) | renvoie une réponse fixe (forêt tropicale après la pluie) : pour développer sans le service Data/IA                                                                                                                                                                       |
+| `data`          | appelle `POST {DATA_AI_URL}/ask` (service FastAPI de Data/IA), délai maximum de 120 s ; la réponse prend 20 s et plus                                                                                                                                                     |
+| `cache`         | renvoie les réponses pré-calculées par la Data/IA (`api/src/modules/ai/cache/cache-ia.json`, photos dans `web/public/photos-cache/`), sans appeler le service ; un souvenir absent du cache donne une 422 avec des suggestions. Sans ce fichier, l'API refuse de démarrer |
 
 **Lancer le service Data/IA**, sur la machine hôte (sous Windows : dans Ubuntu), depuis son dépôt [rag-g24](https://github.com/danelquentin04/rag-g24) :
 

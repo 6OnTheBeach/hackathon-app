@@ -30,8 +30,36 @@ export type Analysis = z.output<typeof analysisSchema> & {
   profil?: Profil;
 };
 
-// Ce que renvoie un fournisseur : l'analyse et le modèle qui l'a produite
-export type AnalyzeResult = { analysis: Analysis; model: string };
+// L'origine de l'analyse (Message.source d'openapi.yaml) : réponse
+// pré-calculée (cache), service Data/IA appelé à l'instant (direct), ou
+// réponse simulée (mock)
+export type AiSource = 'cache' | 'direct' | 'mock';
+
+// Ce que la photo illustre (Photo.role d'openapi.yaml)
+export type PhotoRole =
+  'souvenir' | 'lieu' | 'moment' | 'meteo' | 'emotion' | 'element';
+
+// Une photo qui illustre le souvenir (Photo d'openapi.yaml)
+export type Photo = {
+  role: PhotoRole;
+  mot?: string;
+  url: string;
+  credit: string;
+  lienPixabay: string;
+};
+
+// Ce que renvoie analyze : l'analyse, le modèle qui l'a produite, son
+// origine et les photos qui l'illustrent
+export type AnalyzeResult = {
+  analysis: Analysis;
+  model: string;
+  source: AiSource;
+  photos: Photo[];
+};
+
+// Mode cache : le souvenir n'est pas dans le cache. Pas une défaillance de
+// l'IA : la route le traduit en 422, avec les souvenirs du cache à proposer.
+export type HorsCache = { horsCache: true; suggestions: string[] };
 
 // Une défaillance de l'IA, attendue (injoignable, trop lente, réponse
 // invalide) : la route la traduit en 502. message est montré au client ;

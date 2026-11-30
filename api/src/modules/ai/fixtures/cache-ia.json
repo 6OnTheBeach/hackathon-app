@@ -1,0 +1,97 @@
+{
+  "model": "ministral-3:8b",
+  "version_prompt": "4572fa5",
+  "genere_le": "2026-11-30T21:00:00+01:00",
+  "entrees": [
+    {
+      "souvenir": "Le marché aux épices de Marrakech en fin de journée, le safran et la cannelle.",
+      "reponse": {
+        "statut": "ok",
+        "answer": {
+          "comprehension": {
+            "lieu": "Souk de Marrakech",
+            "moment": "Fin de journée",
+            "meteo": "Chaleur sèche",
+            "emotion": "Étourdissement joyeux",
+            "elements": ["safran", "épices torréfiées", "cannelle"]
+          },
+          "signature": {
+            "nom": "Souk au crépuscule",
+            "description": "Des épices chaudes dans la lumière du soir."
+          },
+          "roue": [
+            { "famille": "Spicy", "pourcentage": 60 },
+            { "famille": "Gourmand", "pourcentage": 40 }
+          ],
+          "limites_catalogue": [],
+          "informations_manquantes": [],
+          "brief": "Un parfum épicé qui évoque un souk au crépuscule."
+        },
+        "model": "ministral-3:8b",
+        "sources": [],
+        "image": {
+          "url_image": "https://cdn.pixabay.com/photo/souk.jpg",
+          "credit": "Photo : Ali sur Pixabay",
+          "url_pixabay": "https://pixabay.com/photos/souk-1/"
+        },
+        "images": {
+          "lieu": {
+            "mot": "marché Marrakech",
+            "image": {
+              "url_image": "https://cdn.pixabay.com/photo/marche.jpg",
+              "credit": "Photo : Nadia sur Pixabay",
+              "url_pixabay": "https://pixabay.com/photos/marche-2/"
+            }
+          },
+          "moment": { "mot": "fin de journée", "image": null },
+          "elements": [
+            {
+              "mot": "safran",
+              "image": {
+                "url_image": "https://cdn.pixabay.com/photo/safran.jpg",
+                "credit": "Photo : Omar sur Pixabay",
+                "url_pixabay": "https://pixabay.com/photos/safran-3/"
+              }
+            },
+            {
+              "mot": "épices torréfiées",
+              "image": {
+                "url_image": "https://cdn.pixabay.com/photo/epices.jpg",
+                "credit": "Photo : Lina sur Pixabay",
+                "url_pixabay": "https://pixabay.com/photos/epices-4/"
+              }
+            }
+          ]
+        }
+      },
+      "photos": {
+        "image": "photos/01-image.jpg",
+        "lieu": "photos/01-lieu.jpg",
+        "element-2": "photos/01-element-2.jpg"
+      }
+    },
+    {
+      "souvenir": "Une forêt tropicale juste après l’averse.",
+      "reponse": {
+        "statut": "ok",
+        "answer": {
+          "comprehension": {
+            "lieu": "Forêt tropicale",
+            "moment": "Après la pluie",
+            "meteo": "Chaleur humide",
+            "emotion": "Apaisement",
+            "elements": ["feuillage mouillé"]
+          },
+          "signature": {
+            "nom": "Fraîcheur après l'averse",
+            "description": "Un vert humide et lumineux."
+          },
+          "roue": [{ "famille": "Green", "pourcentage": 100 }]
+        },
+        "model": "ministral-3:8b",
+        "sources": []
+      },
+      "photos": {}
+    }
+  ]
+}

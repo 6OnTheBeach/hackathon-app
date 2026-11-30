@@ -2,18 +2,29 @@ import { AiError } from './ai.types.ts';
 
 // Fournisseur data (AI_PROVIDER=data) : le service FastAPI de l'équipe
 // Data/IA (dépôt rag-g24, api.py). POST {DATA_AI_URL}/ask, corps
-// { question }, réponse { question, answer, model, sources }. Si une clé est
-// fournie (DATA_AI_KEY), elle part dans l'en-tête X-API-Key (tunnel ngrok).
-// Renvoie l'answer brut : sa validation est faite par ai.service.ts.
+// { question }, réponse { question, answer, model, sources, image, images }.
+// Si une clé est fournie (DATA_AI_KEY), elle part dans l'en-tête X-API-Key
+// (tunnel ngrok). Renvoie answer, image et images bruts : leur validation
+// est faite par ai.service.ts (et ai.photos.ts pour les photos).
 
-type AskResponse = { answer: unknown; model: unknown };
+type AskResponse = {
+  answer: unknown;
+  model: unknown;
+  image?: unknown;
+  images?: unknown;
+};
 
 export async function askDataAi(
   baseUrl: string,
   text: string,
   timeoutMs: number,
   apiKey?: string,
-): Promise<{ answer: unknown; model: string }> {
+): Promise<{
+  answer: unknown;
+  model: string;
+  image: unknown;
+  images: unknown;
+}> {
   let res: Response;
   try {
     res = await fetch(`${baseUrl}/ask`, {
@@ -89,6 +100,11 @@ export async function askDataAi(
       cause: body,
     });
   }
-  const { answer, model } = body as AskResponse;
-  return { answer, model: typeof model === 'string' ? model : 'inconnu' };
+  const { answer, model, image, images } = body as AskResponse;
+  return {
+    answer,
+    model: typeof model === 'string' ? model : 'inconnu',
+    image,
+    images,
+  };
 }
