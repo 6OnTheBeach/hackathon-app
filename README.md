@@ -2,11 +2,20 @@
 
 Projet de l'équipe pour le **Givaudan AI Innovation Challenge 2026**.
 
+**Scent Journey** : le client raconte un souvenir (« une forêt tropicale juste après l'averse… ») ; l'IA en tire une compréhension (lieu, moment, météo, émotion), une signature olfactive, une roue des familles et un profil (notes de tête, de cœur et de fond).
+
 Tout tourne dans un **dev container** : chacun a le même Node, la même base de données et les mêmes outils, quel que soit son ordinateur. Pourquoi ce choix : [Pourquoi tout conteneuriser](https://learn.glassworks.tech/fullstack-setup/environnement/principes).
 
-## Stack (à définir par l'équipe)
+## Stack
 
----
+- API et front en TypeScript sur Node 24 : [ADR 0001](docs/adr/0001-TypeScript.md)
+- PostgreSQL 17 avec pgvector : [ADR 0002](docs/adr/0002-base-de-donnees.md)
+- Contrat de l'API dans [`openapi.yaml`](openapi.yaml) : [ADR 0003](docs/adr/0003-contrat-api.md)
+- API avec Express 5 : [ADR 0004](docs/adr/0004-framework-api.md)
+- Accès à la base avec Drizzle ORM, migrations appliquées au démarrage de l'API : [ADR 0005](docs/adr/0005-acces-aux-donnees.md)
+- Validation des données avec zod : [ADR 0006](docs/adr/0006-validation-des-donnees.md)
+- Front React + Vite
+- IA : le service FastAPI de l'équipe Data/IA ([rag-g24](https://github.com/danelquentin04/rag-g24)), ou une réponse fictive : voir [L'IA](#lia--mock-ou-service-dataia)
 
 ## Qui a besoin de quoi ?
 
@@ -73,23 +82,15 @@ Détails dans le cours : [Le dev container › Prérequis](https://learn.glasswo
 
    Plan B sans SSH : `gh auth login` dans le terminal du conteneur, et cloner avec l'adresse HTTPS du dépôt.
 
-6. **Ollama** (l'IA en local) : [installer la version Windows](https://ollama.com/download) (choisir « use Ollama locally », pas besoin de compte), puis dans PowerShell :
-   ```powershell
-   ollama pull llama3.2:1b
-   ```
-   Détails : [L'IA › Ollama sur votre machine](https://learn.glassworks.tech/fullstack-setup/environnement/ia#ollama-sur-votre-machine).
-
 ### macOS
 
 1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) et [VS Code](https://code.visualstudio.com) + l'extension **Dev Containers**.
 2. git et clé SSH comme sous Windows (étape 4), dans le Terminal. L'agent SSH tourne déjà, il suffit d'y charger la clé : `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`.
-3. [Ollama](https://ollama.com/download), puis `ollama pull llama3.2:1b`.
 
 ### Linux
 
 1. Docker Engine, [VS Code](https://code.visualstudio.com) + l'extension **Dev Containers**.
 2. git et clé SSH comme sous Windows (étape 4). Si `ssh-add -l` répond « Could not open a connection to your authentication agent », ajouter aussi le bloc de l'étape 5.
-3. Ollama : `curl -fsSL https://ollama.com/install.sh | sh`, puis `ollama pull llama3.2:1b`. Il doit écouter sur toutes les interfaces pour être joignable depuis le conteneur : voir l'encadré « Sous Linux » de [L'IA](https://learn.glassworks.tech/fullstack-setup/environnement/ia#3-rendre-votre-machine-joignable).
 
 ---
 
@@ -97,58 +98,125 @@ Détails dans le cours : [Le dev container › Prérequis](https://learn.glasswo
 
 1. **Cloner** (sous Windows : dans le terminal **Ubuntu**)
    ```bash
-   git clone git@github.com:Hetic-Hackathon-Givaudan-2026-Sanchez/hackathon-app.git
+   git clone git@github.com:6OnTheBeach/hackathon-app.git
    cd hackathon-app
    code .
    ```
    Aucun conteneur à lancer à la main : VS Code s'en charge à l'étape suivante.
-2. **Ouvrir dans le conteneur** : `F1` → **Dev Containers: Reopen in Container**. La première fois, compter quelques minutes : l'image se construit, la base démarre avec ses données de test, les dépendances et `api/.env` s'installent seuls.
-3. **Lancer**, dans le terminal de VS Code :
+2. **Ouvrir dans le conteneur** : `F1` → **Dev Containers: Reopen in Container**.
+   La première fois, compter quelques minutes : l'image se construit, la base démarre et les dépendances s'installent (`npm ci`).
+   Le conteneur crée aussi `api/.env` à partir de `api/.env.example` (identifiants de la base de dev).
+3. **Vérifier**, dans le terminal de VS Code :
+   ```bash
+   pg_isready -h db -U app -d app   # doit répondre « accepting connections »
+   ```
+4. **Lancer l'API et le front** :
    ```bash
    npm run dev
    ```
-   puis ouvrir http://localhost:5173 : « API OK · PostgreSQL 17… » et la liste des questions.
+   Ouvrir http://localhost:5173 : l'écran **Racontez un souvenir** s'affiche. Écrire un souvenir, **Envoyer** : « L'IA analyse votre souvenir… », puis la signature, la compréhension, la roue et le profil. Par défaut, l'IA est fictive (`AI_PROVIDER=mock`) : la réponse est toujours la même. L'API seule répond sur http://localhost:3000/api/health.
 
 Ce que fait le conteneur : [Le dev container › Comment ça marche](https://learn.glassworks.tech/fullstack-setup/environnement/devcontainer#comment-ça-marche).
+
+### Sans dev container : `docker compose up`
+
+Pour une démo, ou pour Product et Data/IA : toute la stack (base, API, front) démarre avec une seule commande, depuis un clone neuf, sans VS Code. Sous Windows : dans le terminal **Ubuntu**, dans le dossier du projet.
+
+```bash
+docker compose up --build       # --build : reconstruit les images après un git pull
+```
+
+- Front : http://localhost:8080 (l'écran **Racontez un souvenir**)
+- API : http://localhost:3001/api/health
+
+Les ports diffèrent de ceux de `npm run dev` (5173 et 3000) : les deux peuvent tourner en même temps sans conflit. Le front y est servi par `vite preview`, suffisant pour une démo mais pas un serveur de production. `Ctrl+C` arrête tout ; `docker compose down` supprime les conteneurs (les données de la base restent dans `db/data`).
+
+### L'IA : mock ou service Data/IA
+
+L'API choisit son fournisseur d'IA avec `AI_PROVIDER` :
+
+| `AI_PROVIDER`   | Ce que fait l'API                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `mock` (défaut) | renvoie une réponse fixe (forêt tropicale après la pluie) : pour développer sans le service Data/IA                   |
+| `data`          | appelle `POST {DATA_AI_URL}/ask` (service FastAPI de Data/IA), délai maximum de 120 s ; la réponse prend 20 s et plus |
+
+**Lancer le service Data/IA**, sur la machine hôte (sous Windows : dans Ubuntu), depuis son dépôt [rag-g24](https://github.com/danelquentin04/rag-g24) :
+
+```bash
+uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+`--host 0.0.0.0` est indispensable : sans lui, uvicorn n'écoute que sur `127.0.0.1` et les conteneurs ne peuvent pas l'atteindre. Les conteneurs le joignent par `http://host.docker.internal:8000` (`extra_hosts` dans `compose.yaml`).
+
+- **Avec `npm run dev`** (dev container) : dans `api/.env`, `AI_PROVIDER=data`, puis relancer `npm run dev`. Un `api/.env` créé avant cette version n'a pas ces lignes : les recopier depuis `api/.env.example`.
+- **Avec docker compose** : `AI_PROVIDER=data docker compose up --build`.
+
+**Service Data/IA derrière un tunnel ngrok** : `DATA_AI_URL` prend l'adresse du tunnel, et `DATA_AI_KEY` la clé d'API exigée par le service (envoyée dans l'en-tête `X-API-Key`). Avec `npm run dev`, dans `api/.env` ; avec docker compose : `AI_PROVIDER=data DATA_AI_URL=https://….ngrok-free.app DATA_AI_KEY=… docker compose up --build`. Sans clé, ou avec une clé refusée, le service répond 401 et l'API renvoie un 502 qui le dit.
+
+Si l'IA est injoignable, trop lente, ou renvoie une réponse invalide, l'API répond 502 avec un message clair (affiché par le front), et le souvenir reste enregistré, sans analyse.
 
 ---
 
 ## Au quotidien
 
-| Commande (terminal du conteneur)      | Rôle                                            |
-| ------------------------------------- | ----------------------------------------------- |
-| `npm run dev`                         | lance l'API (port 3000) et le front (port 5173) |
-| `npm run lint`                        | ESLint sur tout le projet                       |
-| `npm run format`                      | Prettier corrige la forme                       |
-| `npm run build`                       | vérifie que tout compile (comme la CI)          |
-| `psql postgres://app:app@db:5432/app` | session SQL sur la base                         |
+| Commande (terminal du conteneur) | Rôle                                                                |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `npm run dev`                    | API (port 3000) et front (port 5173), rechargés à chaque sauvegarde |
+| `npm run build`                  | compile l'API et le front (comme la CI `qualite`)                   |
+| `npm run lint`                   | ESLint sur tout le projet                                           |
+| `npm run format`                 | Prettier corrige la forme                                           |
+| `npm run format:check`           | vérifie la forme (comme la CI `qualite`)                            |
+| `npm run db:generate -w api`     | génère une migration depuis `api/src/db/schema.ts`                  |
+| `curl localhost:3000/api/health` | vérifie que l'API et la base répondent                              |
+| `pg_isready -h db -U app -d app` | vérifie que la base répond                                          |
+| `psql -h db -U app -d app`       | session SQL sur la base                                             |
 
-**On ne pousse jamais sur `develop` ni `main`** (c'est bloqué). Pour chaque tâche :
+**Changer le schéma de la base** : modifier `api/src/db/schema.ts`, lancer `npm run db:generate -w api`, relire et commiter le SQL généré dans `api/src/db/migrations/`. L'API applique les migrations à son démarrage. Si `develop` a reçu une migration entre-temps, régénérer la sienne après l'avoir récupéré ([ADR 0005](docs/adr/0005-acces-aux-donnees.md)).
 
-```bash
-git checkout develop && git pull
-git checkout -b feature/ma-tache
-# … coder, git add, git commit …
-git push -u origin feature/ma-tache
-```
+**On ne pousse jamais sur `develop` ni `main`** (c'est bloqué). Chaque tâche part d'un **ticket** (Issues → New issue, avec un modèle) :
 
-Puis une pull request vers `develop`, check `qualite` vert, relecture, **Squash and merge**. Le pourquoi : [GitFlow et branches protégées](https://learn.glassworks.tech/fullstack-setup/collaboration/gitflow).
+1. Dans le ticket : **Development → Create a branch**, à partir de `develop`.
+   Nommer la branche `feature/<numéro>-<sujet>`.
+2. Dans le terminal du conteneur :
+   ```bash
+   git fetch origin
+   git switch feature/12-mon-sujet
+   # … coder, git add, git commit …
+   git push
+   ```
+3. Sur GitHub : **Compare & pull request** vers `develop`, check `qualite` vert,
+   **Squash and merge**. Le ticket, lié à la branche, passe en Done tout seul.
+
+Le pourquoi : [GitFlow et branches protégées](https://learn.glassworks.tech/fullstack-setup/collaboration/gitflow).
 
 ⚠️ Toujours **commiter depuis le terminal du dev container** : le hook pre-commit a besoin de son Node ([Qualité avant le commit](https://learn.glassworks.tech/fullstack-setup/collaboration/qualite)).
 
-**Remettre la base à zéro** : `F1` → **Dev Containers: Reopen Folder Locally**, puis dans Ubuntu `sudo rm -rf db/data`, puis `F1` → **Dev Containers: Reopen in Container** ([La base de données](https://learn.glassworks.tech/fullstack-setup/environnement/base-de-donnees#le-schéma-et-les-données-de-test)).
+**Remettre la base à zéro** : les scripts SQL de `db/init/` ne sont joués qu'au premier démarrage de la base. Après en avoir modifié ou récupéré un, il faut donc repartir d'une base vide : `F1` → **Dev Containers: Reopen Folder Locally**, puis dans Ubuntu `sudo rm -rf db/data`, puis `F1` → **Dev Containers: Reopen in Container** ([La base de données](https://learn.glassworks.tech/fullstack-setup/environnement/base-de-donnees#le-schéma-et-les-données-de-test)).
+
+---
+
+## Règles du projet
+
+- **API** : le contrat est [`openapi.yaml`](openapi.yaml). Une route y est décrite **avant** d'être codée. Routes actuelles : `GET /health`, `POST /journeys`, `POST /journeys/{id}/messages`.
+- **Décisions** : lire [`docs/adr/`](docs/adr/) avant d'ajouter une dépendance ou de changer de composant. Pour revenir sur une décision, proposer un nouvel ADR à partir de [`docs/templates/0000-modele.md`](docs/templates/0000-modele.md), au statut « proposée ».
+- **Secrets** : clés et mots de passe vont dans `.env` (ignoré par git), jamais dans le code.
+- **Avant une pull request** : `npm run lint`, `npm run format:check` et `npm run build` doivent passer.
+
+Les mêmes règles, pour les agents IA : [`AGENTS.md`](AGENTS.md).
 
 ---
 
 ## Dépannage
 
-| Problème                                              | Solution                                                                                                                                                                                |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Permission denied (publickey)` au `git push`         | Fermer VS Code ; dans Ubuntu, `ssh-add -l` doit afficher la clé (sinon : Prérequis, étape 5) ; rouvrir avec `code .` depuis Ubuntu, puis `F1` → **Dev Containers: Reopen in Container** |
-| `Network is unreachable`, l'installation échoue       | Éviter le partage de connexion d'un téléphone (souvent IPv6 uniquement : WSL et Docker n'y ont pas Internet) ; passer sur un Wi-Fi ou une box                                           |
-| **Reopen in Container** propose une liste de modèles  | Mauvais dossier ouvert : `Échap`, puis ouvrir le dossier `hackathon-app` qui contient `.devcontainer/`                                                                                  |
-| VS Code demande d'autoriser `wsl.localhost`           | Projet ouvert depuis Windows : **Cancel**, puis `code .` depuis Ubuntu                                                                                                                  |
-| La question à l'IA échoue                             | Ollama doit tourner (icône du lama) et le modèle être téléchargé (`ollama list`)                                                                                                        |
-| `GH013 … Changes must be made through a pull request` | Normal : passer par une branche `feature/…` et une pull request                                                                                                                         |
+| Problème                                                          | Solution                                                                                                                                                                                |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Permission denied (publickey)` au `git push`                     | Fermer VS Code ; dans Ubuntu, `ssh-add -l` doit afficher la clé (sinon : Prérequis, étape 5) ; rouvrir avec `code .` depuis Ubuntu, puis `F1` → **Dev Containers: Reopen in Container** |
+| `Network is unreachable`, l'installation échoue                   | Éviter le partage de connexion d'un téléphone (souvent IPv6 uniquement : WSL et Docker n'y ont pas Internet) ; passer sur un Wi-Fi ou une box                                           |
+| **Reopen in Container** propose une liste de modèles              | Mauvais dossier ouvert : `Échap`, puis ouvrir le dossier `hackathon-app` qui contient `.devcontainer/`                                                                                  |
+| VS Code demande d'autoriser `wsl.localhost`                       | Projet ouvert depuis Windows : **Cancel**, puis `code .` depuis Ubuntu                                                                                                                  |
+| `GH013 … Changes must be made through a pull request`             | Normal : passer par une branche `feature/…` et une pull request                                                                                                                         |
+| `Cannot connect to the Docker daemon` ou `protocol not available` | Docker Desktop n'a pas fini de démarrer : attendre « Engine running ». Sinon, quitter Docker Desktop, `wsl --shutdown` dans PowerShell, relancer Docker Desktop                         |
+| Le front affiche « Le service d'IA est injoignable »              | Service Data/IA non lancé, ou lancé sans `--host 0.0.0.0` : voir [L'IA](#lia--mock-ou-service-dataia). Pour travailler sans lui : `AI_PROVIDER=mock`                                    |
+| `Updating VS Code Server…` à l'ouverture                          | Normal après une mise à jour de VS Code : attendre la fin du téléchargement                                                                                                             |
 
 Le conteneur ne démarre pas ? `F1` → **Dev Containers: Show Container Log**, puis le tableau d'erreurs du cours : [Le dev container › Lancer](https://learn.glassworks.tech/fullstack-setup/environnement/devcontainer#lancer).

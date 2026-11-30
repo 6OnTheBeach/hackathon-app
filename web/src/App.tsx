@@ -1,0 +1,272 @@
+import { useState } from 'react';
+import {
+  ApiRequestError,
+  createJourney,
+  sendMessage,
+  type Analysis,
+} from './api.ts';
+import { Header } from './components/Header.tsx';
+import { Accueil } from './pages/Accueil.tsx';
+import { Compte, type CompteSaisie } from './pages/Compte.tsx';
+import {
+  Confirmation,
+  type ConfirmationCommande,
+} from './pages/Confirmation.tsx';
+import { Explorer, IMAGES } from './pages/Explorer.tsx';
+import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
+import { pistesPour } from './mocks/pistes.ts';
+import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
+import { Projet, type ProjetReponses } from './pages/Projet.tsx';
+import { Raconter } from './pages/Raconter.tsx';
+import { Ressentir } from './pages/Ressentir.tsx';
+
+// Le parcours Scent Journey : un écran par étape, l'état est gardé ici pour
+// qu'on puisse revenir en arrière sans rien perdre
+
+export type AnalyseState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  // model : le modèle qui a répondu (« mock » : réponse simulée)
+  | { kind: 'done'; analysis: Analysis; model: string }
+  | { kind: 'error'; message: string };
+
+// Les écrans 05 · Envoyer ma demande et 06 · Merci ne sont pas encore faits :
+// Projet mène directement aux pistes
+type Ecran =
+  | 'accueil'
+  | 'raconter'
+  | 'explorer'
+  | 'ressentir'
+  | 'projet'
+  | 'pistes'
+  | 'compte'
+  | 'livraison'
+  | 'confirmation';
+
+// Le numéro de commande : E-AAMM-NNNN, l'année et le mois de la confirmation
+// sur deux chiffres, puis 4 chiffres au hasard
+function numeroCommande(date: Date, aleatoire = Math.random): string {
+  const aa = String(date.getFullYear() % 100).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const nnnn = String(Math.floor(aleatoire() * 10000)).padStart(4, '0');
+  return `E-${aa}${mm}-${nnnn}`;
+}
+
+export function App() {
+  const [ecran, setEcran] = useState<Ecran>('accueil');
+  // Le dernier écran du parcours visité : « Commencer l'expérience » y mène,
+  // pour reprendre le parcours là où il en était (Raconter s'il n'a pas
+  // commencé)
+  const [dernierEcran, setDernierEcran] = useState<Ecran>('raconter');
+  const [text, setText] = useState('');
+  // Le parcours est créé au premier envoi, puis réutilisé
+  const [journeyId, setJourneyId] = useState<string | null>(null);
+  const [state, setState] = useState<AnalyseState>({ kind: 'idle' });
+  // Le souvenir de la dernière analyse réussie : s'il a changé depuis,
+  // l'analyse n'est plus à jour
+  const [texteAnalyse, setTexteAnalyse] = useState<string | null>(null);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [projet, setProjet] = useState<ProjetReponses>({
+    produits: [],
+    marches: [],
+  });
+  // Les formats choisis dans la maquette, par défaut ; les pistes sont
+  // choisies à l'arrivée sur l'écran (voir allerAuxPistes)
+  const [commande, setCommande] = useState<Commande>({
+    pistes: {},
+    formats: ['Mouillettes parfumées', 'Dans vos produits'],
+  });
+  // Le nombre d'échantillons mis au panier (null : rien d'ajouté)
+  const [auPanier, setAuPanier] = useState<number | null>(null);
+  // Le formulaire de l'écran Compte : retrouvé tel quel après un retour aux
+  // pistes. Rien n'est enregistré, le mot de passe compris
+  const [compte, setCompte] = useState<CompteSaisie>({
+    prenom: '',
+    nom: '',
+    societe: '',
+    email: '',
+    telephone: '',
+    motDePasse: '',
+    conditions: false,
+    sms: false,
+  });
+  // Les choix de l'écran Livraison : retrouvés tels quels après un passage
+  // par l'écran Compte. Rien n'est enregistré
+  const [livraison, setLivraison] = useState<LivraisonChoix>({
+    adresse: 'siege',
+    mode: 'standard',
+    note: '',
+    conditions: false,
+  });
+  // La date et le numéro de la commande : générés à la confirmation, une
+  // seule fois (null : pas encore confirmée)
+  const [confirmation, setConfirmation] = useState<ConfirmationCommande | null>(
+    null,
+  );
+
+  const perime = state.kind === 'done' && text.trim() !== texteAnalyse;
+
+  // Aller à l'accueil n'efface rien : tout l'état du parcours est gardé
+  function aller(suivant: Ecran) {
+    setEcran(suivant);
+    if (suivant !== 'accueil') setDernierEcran(suivant);
+    window.scrollTo(0, 0);
+  }
+
+  // Les pistes dépendent du souvenir analysé : si la commande en contient
+  // d'un autre souvenir, on repart de toutes les pistes de celui-ci
+  function allerAuxPistes() {
+    if (state.kind !== 'done') return;
+    const ids = pistesPour(state.analysis.signature.nom).map((p) => p.id);
+    const actuelles = Object.keys(commande.pistes);
+    if (actuelles.length === 0 || actuelles.some((id) => !ids.includes(id))) {
+      setCommande({
+        ...commande,
+        pistes: Object.fromEntries(ids.map((id) => [id, 1])),
+      });
+      setAuPanier(null);
+    }
+    aller('pistes');
+  }
+
+  // La commande passée, le panier de l'en-tête se vide ; les pistes restent
+  // dans la commande, pour la carte « Votre kit »
+  function confirmer() {
+    if (confirmation === null) {
+      const date = new Date();
+      setConfirmation({ date, numero: numeroCommande(date) });
+    }
+    aller('confirmation');
+  }
+
+  // L'IA met 20 s et plus : l'utilisateur reste sur l'écran Raconter, qui
+  // affiche l'attente, et ne passe à la suite qu'une fois l'analyse terminée
+  async function analyser() {
+    const souvenir = text.trim();
+    if (souvenir === '' || state.kind === 'loading') return;
+    setState({ kind: 'loading' });
+    try {
+      let id = journeyId;
+      if (!id) {
+        id = (await createJourney()).id;
+        setJourneyId(id);
+      }
+      const message = await sendMessage(id, souvenir);
+      setTexteAnalyse(souvenir);
+      setState({
+        kind: 'done',
+        analysis: message.analysis,
+        model: message.model,
+      });
+    } catch (err) {
+      // Parcours disparu (base remise à zéro) : on en créera un nouveau
+      if (err instanceof ApiRequestError && err.status === 404) {
+        setJourneyId(null);
+      }
+      const message = err instanceof Error ? err.message : String(err);
+      setState({ kind: 'error', message });
+    }
+  }
+
+  const premiereImage = IMAGES.find((i) => i.id === selection[0])?.src;
+  const panier = ecran === 'confirmation' ? 0 : (auPanier ?? 0);
+  // L'accueil et l'écran Compte n'ont pas d'en-tête en haut de la grille :
+  // l'accueil pose le sien sur la photo du bandeau, Compte n'en a pas
+  const sansEntete = ecran === 'accueil' || ecran === 'compte';
+
+  return (
+    <div className={sansEntete ? 'app sans-entete' : 'app'}>
+      {!sansEntete && (
+        <Header panier={panier} onAccueil={() => aller('accueil')} />
+      )}
+      {ecran === 'accueil' && (
+        <Accueil
+          panier={panier}
+          onAccueil={() => aller('accueil')}
+          onCommencer={() => aller(dernierEcran)}
+        />
+      )}
+      {ecran === 'raconter' && (
+        <Raconter
+          text={text}
+          onTextChange={setText}
+          state={state}
+          perime={perime}
+          onAnalyser={() => void analyser()}
+          onSuivant={() => aller('explorer')}
+        />
+      )}
+      {ecran === 'explorer' && (
+        <Explorer
+          selection={selection}
+          onSelectionChange={setSelection}
+          onRetour={() => aller('raconter')}
+          onSuivant={() => aller('ressentir')}
+        />
+      )}
+      {/* Ressentir et Projet : on n'y arrive qu'avec une analyse terminée
+          (Suivant de Raconter) */}
+      {ecran === 'ressentir' && state.kind === 'done' && (
+        <Ressentir
+          analysis={state.analysis}
+          image={premiereImage}
+          onRetour={() => aller('explorer')}
+          onSuivant={() => aller('projet')}
+        />
+      )}
+      {ecran === 'projet' && state.kind === 'done' && (
+        <Projet
+          analysis={state.analysis}
+          reponses={projet}
+          onReponsesChange={setProjet}
+          image={premiereImage}
+          onRetour={() => aller('ressentir')}
+          onSuivant={allerAuxPistes}
+        />
+      )}
+      {ecran === 'pistes' && state.kind === 'done' && (
+        <Pistes
+          signature={state.analysis.signature.nom}
+          commande={commande}
+          onCommandeChange={setCommande}
+          auPanier={auPanier}
+          onAjouter={() => setAuPanier(nombreEchantillons(commande))}
+          onRetour={() => aller('projet')}
+          onSuivant={() => aller('compte')}
+        />
+      )}
+      {ecran === 'compte' && state.kind === 'done' && (
+        <Compte
+          saisie={compte}
+          onSaisieChange={setCompte}
+          onRetour={() => aller('pistes')}
+          onSuivant={() => aller('livraison')}
+        />
+      )}
+      {ecran === 'livraison' && state.kind === 'done' && (
+        <Livraison
+          signature={state.analysis.signature.nom}
+          commande={commande}
+          compte={compte}
+          choix={livraison}
+          onChoixChange={setLivraison}
+          onModifier={() => aller('compte')}
+          onRetour={() => aller('compte')}
+          onConfirmer={confirmer}
+        />
+      )}
+      {/* Pas de retour possible : la commande est passée */}
+      {ecran === 'confirmation' &&
+        state.kind === 'done' &&
+        confirmation !== null && (
+          <Confirmation
+            signature={state.analysis.signature.nom}
+            commande={commande}
+            compte={compte}
+            livraison={livraison}
+            confirmation={confirmation}
+          />
+        )}
+    </div>
+  );
+}

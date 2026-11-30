@@ -1,0 +1,3195 @@
+/* Parcours Scent Journey, d'après la maquette Figma « Scent Journey — Maquette
+   site ». Sans bibliothèque.
+
+   Mise en page fluide : aucune valeur ne vise une résolution. Les tailles
+   passent par les variables de :root, calculées avec clamp() :
+   - le texte courant (--text-xs à --text-base) suit rem + vw, jamais vh, pour
+     que le zoom du navigateur l'agrandisse toujours ;
+   - les titres, espacements, cartes et visuels suivent min(vw, vh) : ils se
+     resserrent sur un écran étroit comme sur un écran bas.
+   L'application occupe toute la fenêtre (en-tête / page), chaque page est une
+   grille (zone qui défile / barre d'actions) : la barre reste visible et seule
+   la zone de contenu défile. */
+
+:root {
+  --encre: #0b1215;
+  --gris: #4a5257;
+  --bordure: #daddde;
+  --bordure-douce: #e6e8e8;
+  --bordure-bouton: #c9cdcf;
+  --fond: #ffffff;
+  --fond-panneau: #f4f5f4;
+  --fond-icone: #f1f2f2;
+  --mode-actif: #f2f6f3;
+  --vert: #346e4a;
+  --vert-clair: #dcede1;
+  --vert-texte: #2c5e3f;
+  --erreur: #a3322b;
+  --erreur-clair: #fbeceb;
+
+  /* Texte courant : rem + vw seulement */
+  --text-xs: clamp(0.875rem, 0.84rem + 0.08vw, 0.9375rem);
+  --text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  /* Titres : suivent aussi la hauteur */
+  --text-lg: clamp(1.125rem, 0.9rem + min(0.6vw, 1vh), 1.5rem);
+  --text-xl: clamp(1.25rem, 0.9rem + min(1vw, 1.6vh), 2rem);
+  /* Titres de page : le plafond suit aussi min(vw, vh), pour ne pas écraser
+     un écran peu haut */
+  --text-2xl: clamp(1.5rem, 0.5rem + min(2.2vw, 3.6vh), min(3rem, 3.4vw, 5vh));
+  --text-3xl: clamp(
+    1.75rem,
+    0.5rem + min(3vw, 4.5vh),
+    min(3.625rem, 4vw, 5.6vh)
+  );
+
+  /* Espacements */
+  --space-1: clamp(0.25rem, min(0.3vw, 0.5vh), 0.375rem);
+  --space-2: clamp(0.375rem, min(0.5vw, 0.9vh), 0.625rem);
+  --space-3: clamp(0.5rem, min(0.8vw, 1.3vh), 0.875rem);
+  --space-4: clamp(0.625rem, min(1.1vw, 1.8vh), 1.25rem);
+  --space-5: clamp(0.75rem, min(1.6vw, 2.5vh), 1.75rem);
+  --space-6: clamp(1rem, min(2.2vw, 3.5vh), 2.5rem);
+  --space-7: clamp(1.25rem, min(3.2vw, 5vh), 3.5rem);
+  --space-8: clamp(1.5rem, min(5vw, 8vh), 7.75rem);
+
+  /* Marges latérales : une gouttière fluide, et au-delà de --largeur-max le
+     contenu se centre au lieu de s'étirer */
+  --largeur-max: 96rem;
+  --gouttiere: clamp(1rem, 2.8vw, 2.5rem);
+  --marge: max(var(--gouttiere), calc((100vw - var(--largeur-max)) / 2));
+
+  /* Cartes et visuels */
+  --panneau: clamp(18rem, 30vw, 31.25rem);
+  --panneau-etroit: clamp(17rem, 27vw, 25rem);
+  --vignette: clamp(2.5rem, min(4vw, 7vh), 3.5rem);
+  --pastille: clamp(1.25rem, min(2vw, 4vh), 1.875rem);
+  --avatar: clamp(2rem, min(3vw, 6vh), 2.8125rem);
+
+  font-family:
+    Jost,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--encre);
+  background: var(--fond);
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1 {
+  text-wrap: balance;
+}
+
+/* Un groupe de mots à ne jamais couper (« là-bas ») */
+.insecable {
+  white-space: nowrap;
+}
+
+/* Masqué à l'écran, lu par les lecteurs d'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Cadre de l'application : en-tête puis page, toute la hauteur de la fenêtre */
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* Chaque page : la zone qui défile, puis la barre d'actions */
+.raconter,
+.explorer,
+.ressentir,
+.projet,
+.pistes-page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.contenu,
+.defilement,
+.projet-contenu,
+.pistes-contenu {
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* En-tête */
+
+.entete {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--marge);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.logo {
+  width: clamp(4.5rem, min(6vw, 10vh), 5.375rem);
+  height: auto;
+}
+
+.menu {
+  display: flex;
+  gap: clamp(1rem, 2.3vw, 2.125rem);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.compte {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avatar {
+  width: var(--avatar);
+  height: var(--avatar);
+  border-radius: 33px;
+  object-fit: cover;
+  object-position: top;
+  background: var(--encre);
+}
+
+/* Contenu : saisie à gauche, panneau de l'IA à droite. Les deux colonnes
+   passent l'une sous l'autre dès que la saisie n'a plus sa largeur minimale */
+
+.contenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--marge);
+}
+
+.saisie {
+  flex: 999 1 30rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Le fil des étapes : un rail gris léger, qui se lit comme un seul composant */
+.etapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  list-style: none;
+  padding: var(--space-1);
+  margin: 0;
+  border-radius: 1.5em;
+  background: var(--fond-panneau);
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.etapes li {
+  display: flex;
+  gap: 0.5em;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+}
+
+.etapes li.actif {
+  background: var(--encre);
+  color: #fff;
+}
+
+.etapes li.fait {
+  color: var(--vert-texte);
+}
+
+.titre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.titre h1 {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.titre p {
+  font-size: var(--text-base);
+  color: var(--gris);
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+}
+
+.mode {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: left;
+  background: #fff;
+  border: 1.5px solid var(--bordure);
+  border-radius: 20px;
+  cursor: not-allowed;
+}
+
+.mode.actif {
+  background: var(--mode-actif);
+  border-color: var(--encre);
+  cursor: default;
+}
+
+.mode-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mode-icone {
+  display: flex;
+  padding: var(--space-2);
+  border-radius: 12px;
+  background: var(--fond-icone);
+}
+
+.mode.actif .mode-icone {
+  background: var(--encre);
+}
+
+.mode-titre {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.mode-description {
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+/* Le cadre du souvenir prend toute la hauteur restante de la colonne */
+.zone-saisie {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--bordure);
+  border-radius: 24px;
+}
+
+.zone-saisie:focus-within {
+  border-color: var(--encre);
+}
+
+.zone-saisie label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.zone-saisie textarea {
+  flex: 1;
+  min-height: 3lh;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--encre);
+  background: transparent;
+}
+
+.zone-saisie textarea::placeholder {
+  color: #9aa0a3;
+}
+
+.evoquer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--bordure-douce);
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.rappel {
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  background: var(--fond-icone);
+}
+
+.rappel.ok {
+  background: var(--vert-clair);
+  color: var(--vert-texte);
+}
+
+/* Panneau « Ce que l'IA perçoit » */
+
+.perception {
+  flex: 1 1 var(--panneau);
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: 28px;
+  background: var(--fond-panneau);
+}
+
+.perception-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.perception-haut h2 {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.perception-haut p {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.simulee {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--text-xs);
+  color: var(--gris);
+  text-align: right;
+}
+
+.assistant-contenu {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.suggestion {
+  padding: 0.55em 1.1em;
+  border: 1px solid var(--bordure-bouton);
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.exemples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.exemple {
+  padding: 0.3em 0.9em;
+  border: 1px dashed var(--bordure-bouton);
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.exemple:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.categories {
+  margin: 0;
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.categorie {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.categorie + .categorie {
+  border-top: 1px solid #eef0f0;
+}
+
+.pastille {
+  width: var(--pastille);
+  height: var(--pastille);
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--teinte);
+}
+
+.categorie dt {
+  width: 5.5rem;
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.categorie dd {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.puce {
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  background: var(--teinte);
+  color: var(--teinte-texte);
+}
+
+.categorie.bleu {
+  --teinte: #dfeaf2;
+  --teinte-texte: #27455c;
+}
+.categorie.orange {
+  --teinte: #fce8d8;
+  --teinte-texte: #9a4600;
+}
+.categorie.vert {
+  --teinte: var(--vert-clair);
+  --teinte-texte: var(--vert-texte);
+}
+.categorie.violet {
+  --teinte: #ece5f2;
+  --teinte-texte: #5e4775;
+}
+
+.richesse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.richesse-texte {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+}
+
+.richesse-texte strong {
+  font-weight: 500;
+}
+
+.richesse-barres {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.richesse-barres span {
+  flex: 1;
+  height: 0.375rem;
+  border-radius: 3px;
+  background: var(--bordure);
+}
+
+.richesse-barres span.plein {
+  background: var(--vert);
+}
+
+.assistant {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.assistant-icone {
+  display: flex;
+  padding: var(--space-2);
+  border-radius: 999px;
+  background: var(--encre);
+}
+
+.bulle {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 4px 18px 18px 18px;
+  background: #fff;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.bulle.erreur {
+  color: var(--erreur);
+  background: var(--erreur-clair);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border: 2px solid var(--bordure);
+  border-top-color: var(--vert);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Barre Retour / Suivant : dernière ligne de la page, toujours visible */
+
+.barre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--marge);
+  border-top: 1px solid var(--bordure-douce);
+  background: var(--fond);
+}
+
+.bouton {
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--encre);
+  border-radius: 999px;
+  background: var(--encre);
+  color: #fff;
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.bouton.secondaire {
+  background: #fff;
+  border-color: var(--bordure-bouton);
+  color: var(--encre);
+}
+
+.bouton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Côté droit de la barre : Analyser puis Suivant */
+.barre-droite {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Écran 02 · Explorer — images */
+
+.explorer > .defilement,
+.ressentir > .defilement {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--marge) var(--space-4);
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.question-titre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 47.5rem;
+}
+
+.question-titre h1 {
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.question-titre p {
+  font-size: var(--text-base);
+  color: rgba(0, 0, 0, 0.85);
+}
+
+/* Les images se placent au milieu de la hauteur libre, à distance minimale
+   du titre ; leur nombre de colonnes suit la largeur disponible */
+.images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  padding: var(--space-7) 0 0;
+  margin: auto 0;
+}
+
+.image-carte {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 161 / 260;
+  max-height: 42vh;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.image-carte.choisie {
+  border-color: #fff;
+}
+
+.image-carte:focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.image-carte img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Le dégradé sombre du bas, sous le nom de l'image */
+.image-carte::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 0;
+  background: linear-gradient(rgba(11, 18, 21, 0), rgba(11, 18, 21, 0.75));
+}
+
+.image-bas {
+  position: absolute;
+  z-index: 1;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.image-nom {
+  max-width: 6rem;
+  font-size: var(--text-sm);
+  color: #fff;
+}
+
+.image-rang {
+  padding: 0.3em 0.6em;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  line-height: normal;
+  color: #fff;
+}
+
+.choisie .image-rang {
+  border-color: #fff;
+  background: #fff;
+  color: var(--encre);
+}
+
+/* Barre Retour / Suivant des écrans plein cadre : sans bordure */
+.barre-flottante {
+  padding-block: var(--space-2);
+  border-top: none;
+}
+
+.bouton.discret {
+  border-color: transparent;
+  background: transparent;
+  color: #000;
+}
+
+/* Écran 03 · Ressentir — signature olfactive : bandeau de la signature, puis
+   la roue et ses familles */
+
+.ressentir > .defilement {
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+}
+
+.signature-bandeau {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: clamp(8rem, 22vh, 13rem);
+  box-sizing: border-box;
+  padding: var(--space-5) var(--space-7) var(--space-5);
+  overflow: hidden;
+  border-radius: 32px;
+  /* Sans photo choisie : un dégradé neutre */
+  background-color: #4e6b4f;
+  background-image: linear-gradient(135deg, #5d6b66, #2f3d38);
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+}
+
+.signature-bandeau::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(11, 18, 21, 0.15), rgba(11, 18, 21, 0.72));
+}
+
+.signature-bandeau > * {
+  position: relative;
+}
+
+.etapes.claire {
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+}
+
+.etapes.claire li.fait {
+  color: #fff;
+}
+
+.etapes.claire li.actif {
+  background: #fff;
+  color: #000;
+}
+
+.signature-texte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 51rem;
+}
+
+.signature-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: var(--text-sm);
+}
+
+.signature-texte h1 {
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.signature-texte p {
+  max-width: 45rem;
+  font-size: var(--text-base);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* La roue, les familles et la pyramide côte à côte, puis les unes sous les
+   autres quand la largeur manque. Centrées : sans pyramide, la roue et les
+   familles restent groupées, sans trou entre elles */
+.roue-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* En haut : « Votre roue olfactive » et « Votre pyramide olfactive »
+     démarrent à la même hauteur */
+  align-items: flex-start;
+  gap: var(--space-5) var(--space-7);
+}
+
+/* La roue rétrécit si l'écran est bas ou étroit, pour que tout reste visible */
+.roue {
+  position: relative;
+  flex: none;
+  width: clamp(10rem, min(32vw, 100dvh - 27rem), 32rem);
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+
+.roue svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.roue-pourcentage {
+  fill: #fff;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* La photo au centre : 240 dans une roue de 600, avec un liseré blanc */
+.roue-photo {
+  position: absolute;
+  top: 30%;
+  left: 30%;
+  width: 40%;
+  height: 40%;
+  box-sizing: border-box;
+  border: clamp(3px, 1.4%, 6px) solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Sans photo choisie : un disque neutre */
+.roue-photo.neutre {
+  background: linear-gradient(135deg, #5d6b66, #2f3d38);
+}
+
+/* Les barres des familles ne s'étirent pas sur toute la largeur */
+.familles {
+  flex: 1 1 18rem;
+  max-width: 36rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.familles-titre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+}
+
+.familles-titre h2 {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.familles-titre p {
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.familles-liste {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.familles-liste li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--bordure-douce);
+}
+
+.famille-pourcentage {
+  width: 2.1em;
+  flex-shrink: 0;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.famille-pourcentage small {
+  margin-left: 0.1em;
+  font-size: var(--text-base);
+  letter-spacing: 0;
+}
+
+.famille-detail {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.famille-nom {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.famille-barre {
+  height: 3px;
+  border-radius: 2px;
+  background: #eceeee;
+}
+
+.famille-barre span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+/* La pyramide olfactive : tête, cœur, fond, chaque note avec sa référence */
+.pyramide {
+  flex: 1 1 22rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: 24px;
+  background: var(--fond-panneau);
+}
+
+.pyramide h2 {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.pyramide-niveaux {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.pyramide-niveau {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.pyramide-niveau + .pyramide-niveau {
+  border-top: 1px solid var(--bordure);
+}
+
+.pyramide-niveau dt {
+  grid-column: 1;
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.pyramide-niveau dd {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.pyramide-ingredient {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.pyramide-ingredient strong {
+  font-weight: 500;
+}
+
+.pyramide-reference,
+.pyramide-raison {
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+/* Écran 04 · Votre projet : questions à gauche, brief à droite (ou dessous) */
+
+/* container-type: size : 100cqh vaut la hauteur visible de la zone (moins son
+   padding), pour que le brief l'occupe exactement */
+.projet-contenu {
+  container-type: size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--marge);
+}
+
+.projet-questions {
+  flex: 999 1 30rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.projet-questions .titre {
+  padding-bottom: var(--space-2);
+}
+
+.question-carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px solid #e1e4e4;
+  border-radius: 24px;
+}
+
+.question-carte legend {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.question-carte legend + * {
+  clear: both;
+}
+
+.question-numero {
+  padding: 0.25em 0.7em;
+  border-radius: 999px;
+  background: var(--fond-icone);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.produits {
+  display: grid;
+  /* 6 cartes : une colonne fait au moins le tiers de la ligne, donc 3, 2
+     ou 1 colonnes, qui divisent toutes 6 (jamais de ligne incomplète) */
+  --gap-produits: var(--space-2);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(min(100%, 13rem), (100% - 2 * var(--gap-produits)) / 3), 1fr)
+  );
+  gap: var(--gap-produits);
+}
+
+.produit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 1.5px solid #e1e4e4;
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.produit.coche {
+  border-color: var(--encre);
+  background: var(--mode-actif);
+}
+
+.produit:focus-within {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.produit img {
+  width: var(--vignette);
+  height: var(--vignette);
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.produit-nom {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-base);
+}
+
+/* La vraie case est invisible : on dessine la case de la maquette */
+.produit input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.case {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 1.5px solid #b7bcbf;
+  border-radius: 7px;
+  font-size: var(--text-xs);
+}
+
+.coche .case {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+
+.marches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.marche {
+  padding: 0.7em 1.2em;
+  border: 1px solid var(--bordure-bouton);
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.marche.choisi {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: #fff;
+}
+
+/* Étiré sur la ligne et plafonné à la hauteur visible : il a la hauteur des
+   questions si elles tiennent à l'écran, toute la hauteur visible (en restant
+   collé) sinon. Haut et bas restent alignés sur la colonne des questions */
+.brief {
+  position: sticky;
+  top: 0;
+  flex: 1 1 var(--panneau-etroit);
+  min-width: 0;
+  max-height: 100cqh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e1e4e4;
+  border-radius: 28px;
+}
+
+.brief-photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  /* La photo absorbe l'espace libre de la carte, sans descendre sous sa
+     hauteur minimale */
+  flex: 1 0 clamp(7rem, min(14vw, 22vh), 12.5rem);
+  box-sizing: border-box;
+  padding: var(--space-5);
+  /* Sans photo choisie : un dégradé neutre */
+  background-color: #4e6b4f;
+  background-image: linear-gradient(135deg, #5d6b66, #2f3d38);
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+}
+
+.brief-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(11, 18, 21, 0.3), rgba(11, 18, 21, 0.8));
+}
+
+.brief-photo > * {
+  position: relative;
+}
+
+.brief-photo span {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.brief-photo strong {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.brief-corps {
+  /* Défile à l'intérieur de la carte si la place manque */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.brief-avancement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.brief-avancement svg {
+  flex-shrink: 0;
+}
+
+.brief-avancement p {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--gris);
+}
+
+.brief-lignes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.brief-lignes dt {
+  margin-bottom: 0.125rem;
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.brief-lignes dd {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Pastille du panier dans l'en-tête */
+
+.panier-icone {
+  position: relative;
+  display: flex;
+}
+
+.panier-badge {
+  position: absolute;
+  right: -0.375rem;
+  bottom: -0.25rem;
+  min-width: 1.5em;
+  height: 1.5em;
+  box-sizing: border-box;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background: var(--encre);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Écran 07 · Vos pistes et panier : pistes à gauche, panier à droite (ou
+   dessous) */
+
+.pistes-contenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--marge);
+}
+
+.pistes-gauche {
+  flex: 999 1 34rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.pistes-titre {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.pistes-nouveau {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35em 1em 0.35em 0.85em;
+  border-radius: 999px;
+  background: #e3efe6;
+  color: #24563a;
+  font-size: var(--text-sm);
+}
+
+.pistes-nouveau span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--vert);
+}
+
+.pistes-titre h1 {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.pistes-titre p {
+  max-width: 42.5rem;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--gris);
+}
+
+.pistes-titre .pistes-demo {
+  font-size: var(--text-xs);
+  color: var(--gris);
+  font-style: italic;
+}
+
+.pistes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.piste {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #b1b1b1;
+  border-radius: 24px;
+}
+
+.piste.choisie {
+  border-color: var(--encre);
+  box-shadow: 0 0 0 1px var(--encre);
+}
+
+.piste-photo {
+  position: relative;
+  height: clamp(7rem, min(16vw, 25vh), 14.375rem);
+  background-color: #4e6b4f;
+  background-size: cover;
+  background-position: center;
+}
+
+.piste-lettre {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: 0.3em 0.85em;
+  border-radius: 13px;
+  background: #fff;
+  font-size: var(--text-xs);
+}
+
+.piste-choix {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(11, 18, 21, 0.35);
+  color: #fff;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.choisie .piste-choix {
+  background: var(--encre);
+}
+
+.piste-choix:focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.piste-corps {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.piste-corps h2 {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.piste-citation {
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--gris);
+}
+
+.piste-composition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.piste-barre {
+  display: flex;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.piste-matieres {
+  font-size: var(--text-sm);
+}
+
+.piste-quantite {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--bordure-douce);
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.compteur {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--bordure-bouton);
+  border-radius: 999px;
+}
+
+.compteur button {
+  width: 1.875rem;
+  height: 1.875rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--fond-icone);
+  color: #000;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.compteur button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.compteur output {
+  min-width: 1.5rem;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--encre);
+}
+
+.formats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.formats legend {
+  float: left;
+  padding: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.formats legend + * {
+  clear: both;
+}
+
+.formats-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+}
+
+.format {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid #e1e4e4;
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.format.coche {
+  border-color: var(--encre);
+  background: var(--mode-actif);
+}
+
+.format:focus-within {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.format img {
+  width: var(--vignette);
+  height: var(--vignette);
+  flex-shrink: 0;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.format-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.format-texte strong {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.format-texte span {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--gris);
+}
+
+.format input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.format .case {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.panier {
+  position: sticky;
+  top: 0;
+  flex: 1 1 var(--panneau-etroit);
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid #e1e4e4;
+  border-radius: 28px;
+}
+
+.panier-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.panier-haut h2 {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.panier-haut span,
+.panier-vide {
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.panier-lignes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.panier-lignes li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.panier-lignes img {
+  width: var(--vignette);
+  height: var(--vignette);
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.panier-ligne-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.panier-ligne-texte strong {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.panier-ligne-texte span {
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.panier-quantite {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.panier-infos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--bordure-douce);
+}
+
+.panier-infos div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.panier-infos dt {
+  color: var(--gris);
+}
+
+.panier-infos dd {
+  margin: 0;
+  text-align: right;
+}
+
+.panier-ajouter {
+  width: 100%;
+  padding: var(--space-4);
+  font-size: var(--text-base);
+  font-weight: 400;
+}
+
+.panier-note {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--gris);
+}
+
+/* Quand la largeur manque pour le menu de l'en-tête (ses liens ne mènent
+   nulle part pour l'instant). En em : le seuil suit la taille du texte */
+
+@media (max-width: 48em) {
+  .entete {
+    grid-template-columns: 1fr auto;
+  }
+
+  .menu {
+    display: none;
+  }
+}
+
+/* Quand la hauteur manque : cartes compactes et visuels resserrés. Les
+   espacements, eux, se réduisent déjà d'eux-mêmes avec vh */
+
+@media (max-height: 45em) {
+  /* Cartes « mode » sur une ligne : icône, titre, bouton radio */
+  .mode {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .mode-haut {
+    display: contents;
+  }
+
+  .mode-icone {
+    grid-column: 1;
+    grid-row: 1;
+    padding: var(--space-1);
+  }
+
+  .mode-titre {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .mode-haut > img {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* La description reste lue par les lecteurs d'écran (comme .sr-only) */
+  .mode-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .etapes li {
+    padding-block: var(--space-1);
+  }
+
+  .titre {
+    gap: var(--space-1);
+  }
+
+  .signature-bandeau {
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+  }
+}
+
+/* Écran 08 · Créer un compte : pas d'en-tête, la photo à gauche sur toute la
+   hauteur, le formulaire à droite avec sa barre. Les deux colonnes passent
+   l'une sous l'autre sur un écran étroit */
+
+.app.sans-entete {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.compte-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* La photo, assombrie vers le bas pour que le texte reste lisible */
+.compte-visuel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-5);
+  position: relative;
+  padding: var(--space-6) var(--gouttiere);
+  background-color: #1d2a22;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+}
+
+.compte-visuel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 40%,
+    rgb(0 0 0 / 0.55) 100%
+  );
+}
+
+.compte-visuel > * {
+  position: relative;
+}
+
+.compte-visuel h2 {
+  max-width: 17em;
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* Le bloc verre : les 4 encarts en grille 2 × 2 */
+.compte-avantages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.compte-avantages li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.compte-avantages img {
+  margin-bottom: var(--space-1);
+}
+
+.compte-avantages strong {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.compte-avantages span {
+  font-size: var(--text-xs);
+  color: rgb(255 255 255 / 0.85);
+}
+
+/* La colonne de droite : le formulaire qui défile, puis la barre */
+.compte-cote {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.compte-formulaire {
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-7) var(--gouttiere) var(--space-5) var(--space-8);
+}
+
+.compte-formulaire > * {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.compte-formulaire > .etapes {
+  width: fit-content;
+}
+
+/* Deux onglets : « Créer un compte », actif, et la connexion à venir */
+.compte-onglets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--fond-panneau);
+}
+
+.compte-onglets button {
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--gris);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.compte-onglets button.actif {
+  background: #fff;
+  color: var(--encre);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.compte-onglets button:disabled {
+  cursor: not-allowed;
+}
+
+.compte-pro {
+  box-sizing: border-box;
+}
+
+/* Le séparateur « ou » : un trait de part et d'autre */
+.compte-ou {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-6);
+  box-sizing: border-box;
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.compte-ou::before,
+.compte-ou::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--bordure-douce);
+}
+
+.compte-champs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.compte-ligne {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+}
+
+.compte-champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.compte-champ label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.compte-champ input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--bordure-bouton);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--encre);
+  font: inherit;
+  font-size: var(--text-base);
+}
+
+.compte-champ input::placeholder {
+  color: #8a9296;
+}
+
+.compte-champ input:focus {
+  outline: 2px solid var(--encre);
+  outline-offset: 1px;
+}
+
+.compte-champ input[aria-invalid='true'] {
+  border-color: var(--erreur);
+}
+
+.compte-aide {
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.compte-erreur {
+  font-size: var(--text-xs);
+  color: var(--erreur);
+}
+
+.compte-cases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.compte-case {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* La vraie case est invisible : on dessine la case de la maquette */
+.compte-case input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.compte-case:focus-within .case {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.compte-case .case {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 5px;
+}
+
+.compte-case input[aria-invalid='true'] + .case {
+  border-color: var(--erreur);
+}
+
+.compte-cases .compte-erreur {
+  margin-top: var(--space-1);
+  padding-left: calc(1.25rem + var(--space-3));
+}
+
+.compte-creer {
+  margin-top: var(--space-2);
+  padding-block: var(--space-4);
+}
+
+.compte-commande {
+  font-size: var(--text-xs);
+  color: var(--gris);
+  text-align: right;
+}
+
+@media (max-width: 48em) {
+  .compte-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .compte-visuel {
+    min-height: 22rem;
+  }
+
+  .compte-avantages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compte-formulaire {
+    padding: var(--space-5) var(--marge);
+  }
+}
+
+/* Écran 09 · Livraison : les 4 cartes à gauche, le récapitulatif à droite (ou
+   dessous). Mesures de la maquette : cartes de rayon 24, choix de rayon 16,
+   pastilles numérotées de 30, radios de 18 */
+
+.livraison-page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.livraison-contenu {
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--marge);
+}
+
+.livraison-gauche {
+  flex: 999 1 34rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.livraison-titre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.livraison-titre h1 {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.livraison-titre p {
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--gris);
+}
+
+/* Une carte numérotée. Le fieldset est remis à plat : sa légende, flottante
+   sur toute la largeur, se place dans la carte comme un titre */
+.livraison-carte {
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid #e1e4e4;
+  border-radius: 24px;
+}
+
+fieldset.livraison-carte {
+  display: block;
+}
+
+fieldset.livraison-carte > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-4);
+}
+
+fieldset.livraison-carte > legend + * {
+  clear: both;
+}
+
+.livraison-carte-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.livraison-carte-titre {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.livraison-numero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--fond-icone);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.livraison-badge {
+  padding: 0.15em 0.75em;
+  border-radius: 12px;
+  background: var(--vert-clair);
+  color: var(--vert-texte);
+  font-size: 0.8125rem;
+}
+
+.livraison-modifier {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Coordonnées : deux colonnes, libellé gris au-dessus de la valeur */
+.livraison-coordonnees {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+}
+
+.livraison-coordonnees dt {
+  font-size: 0.8125rem;
+  color: var(--gris);
+}
+
+.livraison-coordonnees dd {
+  margin: 0.125rem 0 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Un choix radio : la vraie pastille est invisible, on dessine celle de la
+   maquette (radio.svg, radio-actif.svg) */
+.livraison-adresses,
+.livraison-modes {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.livraison-modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.livraison-option {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: var(--space-3) 1.0625rem;
+  border: 1px solid #e1e4e4;
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.livraison-option.actif {
+  background: var(--mode-actif);
+  border-color: var(--encre);
+}
+
+.livraison-option.desactive {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.livraison-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.livraison-option:focus-within {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.livraison-radio {
+  flex-shrink: 0;
+}
+
+/* Mode de livraison : le radio en haut à droite de la carte */
+.livraison-mode {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.livraison-option-texte {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.livraison-option-texte strong {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.livraison-option-texte span {
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.livraison-facultatif {
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--gris);
+}
+
+.livraison-aide {
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
+.livraison-note {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6.9rem;
+  padding: var(--space-3) 1.125rem;
+  border: 1px solid var(--bordure-bouton);
+  border-radius: 16px;
+  background: #fafbfb;
+  color: var(--encre);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.livraison-note::placeholder {
+  color: #7a8288;
+}
+
+.livraison-note:focus {
+  outline: 2px solid var(--encre);
+  outline-offset: 1px;
+}
+
+/* Récapitulatif : le panier de l'écran 07, avec des vignettes de 52 */
+.livraison-recap .panier-lignes img {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.livraison-case {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.livraison-case input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.livraison-case:focus-within .case {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.livraison-case .case {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  border-radius: 3px;
+}
+
+.livraison-case input[aria-invalid='true'] + .case {
+  border-color: var(--erreur);
+}
+
+.livraison-erreur {
+  margin-top: var(--space-1);
+  padding-left: calc(1.125rem + var(--space-3));
+  font-size: var(--text-xs);
+  color: var(--erreur);
+}
+
+.livraison-confirmer {
+  width: 100%;
+  min-height: 3.5rem;
+  font-weight: 400;
+}
+
+@media (max-width: 48em) {
+  .livraison-coordonnees,
+  .livraison-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .livraison-recap {
+    position: static;
+  }
+}
+
+/* Écran 10 · Commande confirmée : le bandeau photo sur toute la largeur, puis
+   le suivi à gauche, le kit et l'aide à droite (ou dessous). Pas de barre
+   d'actions : toute la page défile. Mesures de la maquette : bandeau de
+   rayon 32, pastilles du suivi de 28, boutons de 58, cartes de rayon 28 */
+
+.confirmation-page {
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding-bottom: var(--space-7);
+}
+
+/* Le bandeau : la photo, assombrie vers le bas pour que le texte reste
+   lisible. Il déborde la marge du contenu, comme dans la maquette */
+.confirmation-bandeau {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-height: clamp(18rem, min(28vw, 46vh), 25rem);
+  margin: var(--space-2)
+    max(var(--space-4), calc((100vw - var(--largeur-max)) / 2));
+  padding: var(--space-7) var(--space-7) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-5) var(--space-6);
+  border-radius: 32px;
+  background: var(--encre);
+  color: #fff;
+}
+
+.confirmation-bandeau::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(11 18 21 / 0.1),
+    rgb(11 18 21 / 0.72)
+  );
+}
+
+.confirmation-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.confirmation-bandeau-texte,
+.confirmation-reperes {
+  position: relative;
+  z-index: 1;
+}
+
+.confirmation-bandeau-texte {
+  flex: 1 1 30rem;
+  max-width: 47rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.confirmation-badge {
+  padding: 0.4em 1.05em;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: var(--text-xs);
+}
+
+.confirmation-bandeau h1 {
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.confirmation-chapo {
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* Le numéro et la date, en bas à droite : libellé discret au-dessus */
+.confirmation-reperes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+.confirmation-reperes div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.confirmation-reperes dt {
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.confirmation-reperes dd {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.confirmation-contenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-7) var(--marge) 0;
+}
+
+.confirmation-suivi {
+  flex: 999 1 34rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.confirmation-suivi h2 {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/* Le suivi : la pastille, le titre et son texte, la date à droite. Un trait
+   relie chaque pastille à la suivante, foncé après une étape faite */
+.confirmation-etapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.confirmation-etape {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+}
+
+.confirmation-etape:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 1.75rem;
+  bottom: 0;
+  left: calc(0.875rem - 1px);
+  width: 2px;
+  background: #e1e4e4;
+}
+
+.confirmation-etape.fait::before {
+  background: var(--encre);
+}
+
+.confirmation-pastille {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: 0.125rem;
+  border: 1px solid var(--bordure-bouton);
+  border-radius: 50%;
+  background: var(--fond);
+  font-size: 0.8125rem;
+  color: #fff;
+}
+
+.fait .confirmation-pastille {
+  border-color: var(--encre);
+  background: var(--encre);
+}
+
+.en-cours .confirmation-pastille {
+  border: 6px solid var(--vert-clair);
+  background: var(--vert);
+}
+
+.confirmation-etape-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.confirmation-etape-texte strong {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.a-venir .confirmation-etape-texte strong {
+  color: var(--gris);
+}
+
+.confirmation-etape-texte > span,
+.confirmation-etape-date {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--gris);
+}
+
+.confirmation-etape-date {
+  padding-top: 0.125rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.confirmation-actions .bouton {
+  min-height: 3.625rem;
+  padding-inline: var(--space-6);
+  font-weight: 400;
+}
+
+/* La colonne de droite : le kit, puis l'aide */
+.confirmation-cote {
+  flex: 1 1 var(--panneau-etroit);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Le panier de l'écran 07, sans le collage en haut de la zone */
+.confirmation-kit {
+  position: static;
+  flex: none;
+}
+
+.confirmation-kit .panier-lignes img {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.confirmation-livraison {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--bordure-douce);
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.confirmation-suivre {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: 16px;
+  background: var(--fond-panneau);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.confirmation-suivre img {
+  flex-shrink: 0;
+}
+
+.confirmation-aide {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: 28px;
+  background: var(--fond-panneau);
+}
+
+.confirmation-aide-icone {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--encre);
+}
+
+.confirmation-aide-texte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.confirmation-aide h2 {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.confirmation-aide p {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--gris);
+}
+
+.confirmation-lien {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Mon compte n'existe pas encore : comme .bouton:disabled */
+.confirmation-suivre:disabled,
+.confirmation-lien:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 48em) {
+  .confirmation-bandeau {
+    padding: var(--space-6) var(--space-5);
+  }
+
+  /* La date passe sous le texte de l'étape */
+  .confirmation-etape {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+  }
+
+  .confirmation-etape-date {
+    grid-column: 2;
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .confirmation-actions .bouton {
+    flex: 1 1 100%;
+  }
+}
+
+/* Écran 00 · Accueil : le bandeau photo plein écran avec l'en-tête clair et
+   la barre des étapes, les 6 cartes du brief, le bandeau final, puis le pied
+   de page. Pas de barre d'actions : toute la page défile. Mesures de la
+   maquette : photos de rayon 16, barre verre de rayon 28 (étapes de 20),
+   vignettes de 52, boutons et badges en pilule */
+
+/* Le logo de l'en-tête est un bouton (retour à l'accueil) : rendu inchangé */
+.logo-bouton {
+  justify-self: start;
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.logo-bouton:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* L'en-tête clair de l'accueil : transparent, posé sur la photo. Le logo et
+   le panier sont monochromes : le filtre les passe en blanc */
+.entete.claire {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+}
+
+.entete.claire .logo,
+.entete.claire .panier-icone img {
+  filter: brightness(0) invert(1);
+}
+
+.entete.claire .panier-badge {
+  background: #fff;
+  color: var(--encre);
+}
+
+.accueil {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Le bandeau principal : au moins toute la fenêtre. En-tête en haut, texte
+   au centre, barre des étapes en bas (dans le flux : elle ne recouvre jamais
+   le texte) */
+.accueil-bandeau {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding-bottom: var(--space-6);
+  background: #5d6b66;
+  color: #fff;
+}
+
+.accueil-bandeau > .entete {
+  align-self: stretch;
+}
+
+/* La photo assombrie : le voile de la maquette, plus sombre vers le bas */
+.accueil-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.accueil-bandeau::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(11 18 21 / 0.45), rgb(11 18 21 / 0.75)),
+    rgb(0 0 0 / 0.15);
+}
+
+.accueil-bandeau-texte,
+.accueil-etapes {
+  position: relative;
+  z-index: 1;
+}
+
+.accueil-bandeau-texte {
+  flex: 1;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 var(--gouttiere);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.accueil-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5625rem 1.125rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: var(--text-xs);
+}
+
+.accueil-point {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9fe0b1;
+}
+
+.accueil-bandeau h1 {
+  max-width: 11.5em;
+  font-size: clamp(2.25rem, 1rem + min(5vw, 7vh), 5.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.accueil-chapo {
+  max-width: 33em;
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* Le bouton blanc des bandeaux photo */
+.accueil-bouton {
+  padding: 1rem 1.75rem;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--encre);
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.accueil-bouton:focus-visible,
+.accueil-brief .bouton:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.accueil-bandeau .accueil-bouton:focus-visible,
+.accueil-final .accueil-bouton:focus-visible {
+  outline-color: #fff;
+}
+
+/* La barre verre des 5 étapes. Si elle ne tient pas en largeur, elle défile
+   seule, la page ne défile pas de côté */
+.accueil-etapes {
+  max-width: calc(100% - 2 * var(--gouttiere));
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+}
+
+.accueil-etapes li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1.125rem 0.75rem 0.875rem;
+  border-radius: 20px;
+}
+
+.accueil-etapes li.actif {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.accueil-etapes img {
+  width: var(--vignette);
+  height: var(--vignette);
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.accueil-etapes span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-xs);
+  color: rgb(255 255 255 / 0.78);
+  white-space: nowrap;
+}
+
+.accueil-etapes strong {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: #fff;
+}
+
+/* « Comment se construit votre brief » : le titre à gauche, le texte à
+   droite, puis les cartes en 3 × 2 */
+.accueil-brief {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-7);
+  padding: var(--space-8) var(--marge);
+}
+
+.accueil-brief-haut {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-7);
+}
+
+.accueil-brief h2 {
+  flex: 0 1 12.5em;
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.accueil-brief-haut p {
+  flex: 0 1 25rem;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--gris);
+}
+
+.accueil-cartes {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8) 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accueil-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.accueil-carte-visuel {
+  position: relative;
+  height: clamp(13rem, 21vw, 18.75rem);
+}
+
+.accueil-carte-visuel img {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.accueil-duree {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: #fff;
+  font-size: var(--text-xs);
+}
+
+.accueil-carte h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.accueil-numero {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--vert);
+}
+
+.accueil-carte p {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--gris);
+}
+
+.accueil-carte .accueil-resultat {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--bordure-douce);
+  line-height: normal;
+  color: var(--encre);
+}
+
+.accueil-brief .bouton {
+  padding: 1rem 1.75rem;
+}
+
+/* Le bandeau final : la photo, assombrie vers la gauche sous le texte */
+.accueil-final {
+  position: relative;
+  min-height: clamp(22rem, 34vw, 31rem);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: var(--space-8) var(--marge);
+  background: #3e5038;
+  color: #fff;
+}
+
+.accueil-final::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgb(11 18 21 / 0.75),
+    rgb(11 18 21 / 0.1)
+  );
+}
+
+.accueil-final-texte {
+  position: relative;
+  max-width: 30rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.accueil-final h2 {
+  max-width: 9.2em;
+  font-size: clamp(2rem, 1rem + min(3.6vw, 5.4vh), 4.25rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.accueil-final p {
+  font-size: clamp(1rem, 0.92rem + 0.3vw, 1.125rem);
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.88);
+}
+
+/* Le pied de page, seulement sur l'accueil */
+.accueil-pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding: 1.875rem var(--marge);
+  border-bottom: 1px solid var(--bordure-douce);
+  font-size: var(--text-xs);
+  color: var(--gris);
+}
+
+.accueil-pied strong {
+  font-weight: 500;
+  color: var(--encre);
+}
+
+/* Écran moyen : deux cartes par ligne */
+@media (max-width: 64em) {
+  .accueil-cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile : une carte par ligne */
+@media (max-width: 40em) {
+  .accueil-cartes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .accueil-carte-visuel {
+    height: clamp(12rem, 56vw, 18.75rem);
+  }
+}
