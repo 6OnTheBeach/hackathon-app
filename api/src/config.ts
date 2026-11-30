@@ -22,9 +22,10 @@ function port(name: string, fallback: number): number {
   return value;
 }
 
-// Le fournisseur de l'IA : mock (réponse fixe, par défaut) ou data (le
-// service FastAPI de l'équipe Data/IA, à l'adresse DATA_AI_URL)
-const AI_PROVIDERS = ['mock', 'data'] as const;
+// Le fournisseur de l'IA : mock (réponse fixe, par défaut), data (le
+// service FastAPI de l'équipe Data/IA, à l'adresse DATA_AI_URL) ou cache
+// (réponses pré-calculées par la Data/IA, dans modules/ai/cache/cache-ia.json)
+const AI_PROVIDERS = ['mock', 'data', 'cache'] as const;
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 
 function aiProvider(name: string): AiProvider {
@@ -33,7 +34,7 @@ function aiProvider(name: string): AiProvider {
   const value = AI_PROVIDERS.find((p) => p === raw);
   if (!value) {
     throw new Error(
-      `Variable d'environnement ${name} invalide : « ${raw} » (attendu : ${AI_PROVIDERS.join(' ou ')})`,
+      `Variable d'environnement ${name} invalide : « ${raw} » (attendu : ${AI_PROVIDERS.join(', ')})`,
     );
   }
   return value;
@@ -56,7 +57,8 @@ export const config = {
   databaseUrl: required('DATABASE_URL'),
   ai: {
     provider,
-    // Lue et vérifiée seulement si le fournisseur est data
+    // Lue et vérifiée seulement si le fournisseur est data (ni en mock, ni
+    // en cache, qui ne contactent jamais le service)
     dataUrl: provider === 'data' ? url('DATA_AI_URL') : undefined,
     // Facultative : envoyée dans l'en-tête X-API-Key si définie
     dataKey:

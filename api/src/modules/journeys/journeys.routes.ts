@@ -10,6 +10,9 @@ import { addMessage, createJourney } from './journeys.service.ts';
 // la validation dans journeys.schemas.ts
 export const journeysRouter = Router();
 
+const HORS_CACHE =
+  "Ce souvenir n'est pas encore disponible : choisissez l'un des souvenirs proposés.";
+
 // POST /api/journeys (openapi.yaml)
 journeysRouter.post('/journeys', async (_req, res) => {
   const journey = await createJourney();
@@ -35,6 +38,14 @@ journeysRouter.post('/journeys/:id/messages', async (req, res) => {
   if (!result.ok) {
     if (result.reason === 'journey_not_found') {
       res.status(404).json({ status: 'error', error: 'Parcours inconnu' });
+    } else if (result.reason === 'hors_cache') {
+      // HorsCache d'openapi.yaml
+      res.status(422).json({
+        status: 'error',
+        error: HORS_CACHE,
+        code: 'hors_cache',
+        suggestions: result.suggestions,
+      });
     } else {
       res.status(502).json({ status: 'error', error: result.error });
     }
