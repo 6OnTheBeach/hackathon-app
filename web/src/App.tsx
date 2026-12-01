@@ -10,6 +10,7 @@ import {
 } from './api.ts';
 import { BandeauDemo } from './components/BandeauDemo.tsx';
 import { Header } from './components/Header.tsx';
+import { HeaderProto } from './components/HeaderProto.tsx';
 import { FRONT } from './config.ts';
 import { Accueil } from './pages/Accueil.tsx';
 import { AccueilProto } from './pages/AccueilProto.tsx';
@@ -27,6 +28,7 @@ import { Raconter } from './pages/Raconter.tsx';
 import { RaconterProto } from './pages/RaconterProto.tsx';
 import { Ressentir } from './pages/Ressentir.tsx';
 import { pistesDuSouvenir } from './pistes.ts';
+import { ReglagesProto } from './proto/reglages.tsx';
 
 // Le parcours Scent Journey : un écran par étape, l'état est gardé ici pour
 // qu'on puisse revenir en arrière sans rien perdre
@@ -67,6 +69,19 @@ type Ecran =
 
 // Le numéro de commande : E-AAMM-NNNN, l'année et le mois de la confirmation
 // sur deux chiffres, puis 4 chiffres au hasard
+// L'étape du parcours de chaque écran (0 à 4), pour l'en-tête proto
+const ETAPE_DU_PARCOURS: Partial<Record<Ecran, number>> = {
+  raconter: 0,
+  explorer: 1,
+  ressentir: 2,
+  projet: 3,
+  pistes: 4,
+};
+
+// Les écrans déjà refaits en proto qui ont l'en-tête proto (l'accueil
+// affiche le sien, comme dans la maquette)
+const ECRANS_ENTETE_PROTO: Ecran[] = ['raconter'];
+
 function numeroCommande(date: Date, aleatoire = Math.random): string {
   const aa = String(date.getFullYear() % 100).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
@@ -237,130 +252,146 @@ export function App() {
   // L'accueil et l'écran Compte n'ont pas d'en-tête en haut de la grille :
   // l'accueil pose le sien sur la photo du bandeau, Compte n'en a pas
   const sansEntete = ecran === 'accueil' || ecran === 'compte';
+  const enteteProto = FRONT === 'proto' && ECRANS_ENTETE_PROTO.includes(ecran);
 
   return (
-    <div className={sansEntete ? 'app sans-entete' : 'app'}>
-      <BandeauDemo onEnSavoirPlus={allerAPropos} />
-      {!sansEntete && (
-        <Header panier={panier} onAccueil={() => aller('accueil')} />
-      )}
-      {/* VITE_FRONT=proto : l'interface du prototype, mêmes props */}
-      {ecran === 'accueil' && FRONT === 'proto' && (
-        <AccueilProto
-          panier={panier}
-          onAccueil={() => aller('accueil')}
-          onCommencer={() => aller(dernierEcran)}
-        />
-      )}
-      {ecran === 'accueil' && FRONT === 'maquette' && (
-        <Accueil
-          panier={panier}
-          onAccueil={() => aller('accueil')}
-          onCommencer={() => aller(dernierEcran)}
-        />
-      )}
-      {/* VITE_FRONT=proto : l'interface du prototype, mêmes props et même
+    // Les réglages proto (« À faire », « Mes modifications ») : partagés par
+    // l'en-tête proto et les écrans proto ; sans effet sur la maquette
+    <ReglagesProto>
+      <div className={sansEntete ? 'app sans-entete' : 'app'}>
+        <BandeauDemo onEnSavoirPlus={allerAPropos} />
+        {/* VITE_FRONT=proto : l'en-tête du prototype sur les écrans déjà
+          refaits en proto (Raconter ; l'accueil affiche le sien) */}
+        {!sansEntete && enteteProto && (
+          <HeaderProto
+            panier={panier}
+            onAccueil={() => aller('accueil')}
+            etape={ETAPE_DU_PARCOURS[ecran] ?? null}
+          />
+        )}
+        {!sansEntete && !enteteProto && (
+          <Header panier={panier} onAccueil={() => aller('accueil')} />
+        )}
+        {/* VITE_FRONT=proto : l'interface du prototype, mêmes props */}
+        {ecran === 'accueil' && FRONT === 'proto' && (
+          <AccueilProto
+            panier={panier}
+            onAccueil={() => aller('accueil')}
+            onCommencer={() => aller(dernierEcran)}
+          />
+        )}
+        {ecran === 'accueil' && FRONT === 'maquette' && (
+          <Accueil
+            panier={panier}
+            onAccueil={() => aller('accueil')}
+            onCommencer={() => aller(dernierEcran)}
+          />
+        )}
+        {/* VITE_FRONT=proto : l'interface du prototype, mêmes props et même
           logique */}
-      {ecran === 'raconter' && FRONT === 'maquette' && (
-        <Raconter
-          text={text}
-          onTextChange={setText}
-          state={state}
-          perime={perime}
-          onAnalyser={() => void analyser()}
-          onSuivant={() => aller('explorer')}
-        />
-      )}
-      {ecran === 'raconter' && FRONT === 'proto' && (
-        <RaconterProto
-          text={text}
-          onTextChange={setText}
-          state={state}
-          perime={perime}
-          onAnalyser={() => void analyser()}
-          onSuivant={() => aller('explorer')}
-          onAccueil={() => aller('accueil')}
-        />
-      )}
-      {ecran === 'explorer' && (
-        <Explorer
-          images={images}
-          selection={selection}
-          onSelectionChange={setSelection}
-          onRetour={() => aller('raconter')}
-          onSuivant={() => aller('ressentir')}
-        />
-      )}
-      {/* Ressentir et Projet : on n'y arrive qu'avec une analyse terminée
+        {ecran === 'raconter' && FRONT === 'maquette' && (
+          <Raconter
+            text={text}
+            onTextChange={setText}
+            state={state}
+            perime={perime}
+            onAnalyser={() => void analyser()}
+            onSuivant={() => aller('explorer')}
+          />
+        )}
+        {ecran === 'raconter' && FRONT === 'proto' && (
+          <RaconterProto
+            text={text}
+            onTextChange={setText}
+            state={state}
+            perime={perime}
+            onAnalyser={() => void analyser()}
+            onSuivant={() => aller('explorer')}
+            onAccueil={() => aller('accueil')}
+          />
+        )}
+        {ecran === 'explorer' && (
+          <Explorer
+            images={images}
+            selection={selection}
+            onSelectionChange={setSelection}
+            onRetour={() => aller('raconter')}
+            onSuivant={() => aller('ressentir')}
+          />
+        )}
+        {/* Ressentir et Projet : on n'y arrive qu'avec une analyse terminée
           (Suivant de Raconter) */}
-      {ecran === 'ressentir' && state.kind === 'done' && (
-        <Ressentir
-          analysis={state.analysis}
-          source={state.source}
-          model={state.model}
-          image={premiereImage}
-          onRetour={() => aller('explorer')}
-          onSuivant={() => aller('projet')}
-        />
-      )}
-      {ecran === 'projet' && state.kind === 'done' && (
-        <Projet
-          analysis={state.analysis}
-          source={state.source}
-          model={state.model}
-          reponses={projet}
-          onReponsesChange={setProjet}
-          image={premiereImage}
-          onRetour={() => aller('ressentir')}
-          onSuivant={allerAuxPistes}
-        />
-      )}
-      {ecran === 'pistes' && state.kind === 'done' && (
-        <Pistes
-          signature={state.analysis.signature.nom}
-          pistes={pistes}
-          simulees={simulees}
-          commande={commande}
-          onCommandeChange={setCommande}
-          auPanier={auPanier}
-          onAjouter={() => setAuPanier(nombreEchantillons(commande))}
-          onRetour={() => aller('projet')}
-          onSuivant={() => aller('compte')}
-        />
-      )}
-      {ecran === 'compte' && state.kind === 'done' && (
-        <Compte
-          saisie={compte}
-          onSaisieChange={setCompte}
-          onRetour={() => aller('pistes')}
-          onSuivant={() => aller('livraison')}
-        />
-      )}
-      {ecran === 'livraison' && state.kind === 'done' && (
-        <Livraison
-          pistes={pistes}
-          commande={commande}
-          compte={compte}
-          choix={livraison}
-          onChoixChange={setLivraison}
-          onModifier={() => aller('compte')}
-          onRetour={() => aller('compte')}
-          onConfirmer={confirmer}
-        />
-      )}
-      {/* Pas de retour possible : la commande est passée */}
-      {ecran === 'confirmation' &&
-        state.kind === 'done' &&
-        confirmation !== null && (
-          <Confirmation
+        {ecran === 'ressentir' && state.kind === 'done' && (
+          <Ressentir
+            analysis={state.analysis}
+            source={state.source}
+            model={state.model}
+            image={premiereImage}
+            onRetour={() => aller('explorer')}
+            onSuivant={() => aller('projet')}
+          />
+        )}
+        {ecran === 'projet' && state.kind === 'done' && (
+          <Projet
+            analysis={state.analysis}
+            source={state.source}
+            model={state.model}
+            reponses={projet}
+            onReponsesChange={setProjet}
+            image={premiereImage}
+            onRetour={() => aller('ressentir')}
+            onSuivant={allerAuxPistes}
+          />
+        )}
+        {ecran === 'pistes' && state.kind === 'done' && (
+          <Pistes
+            signature={state.analysis.signature.nom}
+            pistes={pistes}
+            simulees={simulees}
+            commande={commande}
+            onCommandeChange={setCommande}
+            auPanier={auPanier}
+            onAjouter={() => setAuPanier(nombreEchantillons(commande))}
+            onRetour={() => aller('projet')}
+            onSuivant={() => aller('compte')}
+          />
+        )}
+        {ecran === 'compte' && state.kind === 'done' && (
+          <Compte
+            saisie={compte}
+            onSaisieChange={setCompte}
+            onRetour={() => aller('pistes')}
+            onSuivant={() => aller('livraison')}
+          />
+        )}
+        {ecran === 'livraison' && state.kind === 'done' && (
+          <Livraison
             pistes={pistes}
             commande={commande}
             compte={compte}
-            livraison={livraison}
-            confirmation={confirmation}
+            choix={livraison}
+            onChoixChange={setLivraison}
+            onModifier={() => aller('compte')}
+            onRetour={() => aller('compte')}
+            onConfirmer={confirmer}
           />
         )}
-      {ecran === 'apropos' && <APropos onRevenir={() => aller(avantAPropos)} />}
-    </div>
+        {/* Pas de retour possible : la commande est passée */}
+        {ecran === 'confirmation' &&
+          state.kind === 'done' &&
+          confirmation !== null && (
+            <Confirmation
+              pistes={pistes}
+              commande={commande}
+              compte={compte}
+              livraison={livraison}
+              confirmation={confirmation}
+            />
+          )}
+        {ecran === 'apropos' && (
+          <APropos onRevenir={() => aller(avantAPropos)} />
+        )}
+      </div>
+    </ReglagesProto>
   );
 }

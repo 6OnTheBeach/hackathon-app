@@ -164,3 +164,46 @@
   opacity: 0.28;
   cursor: not-allowed;
 }
+
+/* Un interrupteur des réglages proto (« À faire », « Mes modifications ») */
+.proto-interrupteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--p-mute);
+}
+
+.proto-interrupteur-piste {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--p-line2);
+  transition: background 0.3s;
+}
+
+.proto-interrupteur-piste::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.3s var(--p-ease);
+}
+
+.proto-interrupteur[aria-pressed='true'] {
+  color: var(--p-ink);
+}
+
+.proto-interrupteur[aria-pressed='true'] .proto-interrupteur-piste {
+  background: var(--p-acc);
+}
+
+.proto-interrupteur[aria-pressed='true'] .proto-interrupteur-piste::after {
+  transform: translateX(14px);
+}

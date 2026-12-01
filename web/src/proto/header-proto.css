@@ -1,0 +1,225 @@
+/* En-tête du front « proto » (VITE_FRONT=proto), d'après la barre « .top »
+   et la barre de progression « .mprog » de
+   docs/prototype/scent-journey-proto.html. La base
+   commune est dans proto.css. */
+
+/* L'en-tête, puis la barre de progression : dans le flux (une ligne de la
+   grille de .app, ou en haut de la zone qui défile de l'accueil) */
+.proto-entete {
+  position: relative;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.proto-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  height: 72px;
+  padding: 0 var(--p-px);
+}
+
+/* La marque : ramène à l'accueil */
+.proto-brand {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--p-ink);
+  white-space: nowrap;
+}
+
+.proto-brand small {
+  font-family: var(--p-serif);
+  font-style: italic;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--p-mute);
+}
+
+.proto-brand small::before {
+  content: '· ';
+  font-style: normal;
+  color: var(--p-dim);
+}
+
+/* Les étapes : passées cochées en vert, la courante en noir */
+.proto-steps {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--p-dim);
+}
+
+.proto-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+
+.proto-steps i {
+  width: 18px;
+  font-style: normal;
+  font-size: 11px;
+  text-align: center;
+}
+
+.proto-steps .done {
+  color: var(--p-acc);
+}
+
+.proto-steps .now {
+  background: var(--p-ink);
+  color: #fff;
+}
+
+/* Les outils à droite : réglages, son, panier, compte */
+.proto-tools {
+  grid-column: 3;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.proto-reglages {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  margin-right: 8px;
+}
+
+.proto-reglages .proto-interrupteur {
+  min-height: 32px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.proto-tools > button,
+.proto-tools .proto-afaire > button,
+.proto-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--p-ink);
+  transition: background 0.3s;
+}
+
+.proto-tools button:hover {
+  background: var(--p-soft);
+}
+
+.proto-tools svg {
+  width: 20px;
+  height: 20px;
+}
+
+.proto-tool-n {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--p-ink);
+  color: #fff;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+}
+
+.proto-tool.proto-compte {
+  width: 38px;
+  height: 38px;
+  margin-left: 4px;
+  background: var(--p-soft2);
+}
+
+/* La fine barre de progression verte sous l'en-tête */
+.proto-mprog {
+  height: 2px;
+}
+
+.proto-mprog i {
+  display: block;
+  height: 100%;
+  background: var(--p-acc);
+  transition: width 1.2s var(--p-ease);
+}
+
+/* Écrans étroits, comme dans le prototype : seuls les numéros des étapes,
+   sauf la courante */
+@media (max-width: 1180px) {
+  .proto-steps li span {
+    display: none;
+  }
+
+  .proto-steps li {
+    padding: 0 8px;
+  }
+
+  .proto-steps .now span {
+    display: inline;
+  }
+}
+
+@media (max-width: 900px) {
+  .proto-reglages {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Un message bref en bas de l'écran (le « toast » du prototype), par exemple
+   quand le son n'est pas disponible */
+.proto-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  z-index: 90;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--p-ink);
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  transition:
+    opacity 0.5s var(--p-ease),
+    transform 0.5s var(--p-ease);
+  pointer-events: none;
+}
+
+.proto-toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-toast {
+    transition: none;
+  }
+}

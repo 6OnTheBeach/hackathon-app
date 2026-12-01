@@ -10,14 +10,15 @@ import frangipanier from '../assets/explorer-frangipanier.png';
 import sousLEau from '../assets/explorer-sous-l-eau.png';
 import bougie from '../assets/produit-bougie.png';
 import interieur from '../assets/produit-interieur.png';
-import { Header } from '../components/Header.tsx';
+import { HeaderProto } from '../components/HeaderProto.tsx';
 import '../proto/proto.css';
 import '../proto/accueil-proto.css';
 
 // Écran « accueil » du prototype (docs/prototype/scent-journey-proto.html),
 // affiché avec VITE_FRONT=proto. Mêmes props et même fonctionnement
 // qu'Accueil (la maquette) : les boutons « Commencer l'expérience » mènent au
-// dernier écran visité du parcours, l'en-tête affiche le panier. Rien n'est
+// dernier écran visité du parcours, l'en-tête (proto, sans étapes) affiche
+// le panier. Rien n'est
 // enregistré, aucun appel à l'API. Les images img/*.jpg du prototype sont
 // remplacées par les plus proches de src/assets
 
@@ -75,7 +76,7 @@ const CARTES = [
     dureeLue: '1 minute',
     titre: 'Choisissez vos pistes',
     texte:
-      'Trois pistes inspirées de votre souvenir : choisissez celles à sentir.',
+      'Trois pistes inspirées de votre souvenir\u00A0: choisissez celles à sentir.',
   },
 ];
 
@@ -104,7 +105,7 @@ const PARCOURS = [
   {
     titre: 'Choisissez vos pistes',
     texte:
-      'Trois pistes inspirées de votre souvenir : choisissez celles à sentir.',
+      'Trois pistes inspirées de votre souvenir\u00A0: choisissez celles à sentir.',
     resultat: 'Vos échantillons commandés.',
   },
   {
@@ -141,7 +142,7 @@ export function AccueilProto({ panier, onAccueil, onCommencer }: Props) {
 
   return (
     <div className="proto-accueil-defilement">
-      <Header panier={panier} onAccueil={onAccueil} />
+      <HeaderProto panier={panier} onAccueil={onAccueil} etape={null} />
 
       <div className="proto proto-accueil">
         <section className="proto-hero ln" aria-labelledby="proto-acc-titre">

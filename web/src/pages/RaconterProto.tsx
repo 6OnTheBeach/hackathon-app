@@ -7,7 +7,7 @@ import {
   SouvenirsDemo,
   useSouvenirsDemo,
 } from '../components/SouvenirsDemo.tsx';
-import { MODIFICATIONS, useMesModifications } from '../proto/modifications.ts';
+import { useReglagesProto } from '../proto/reglages.tsx';
 import '../proto/proto.css';
 import '../proto/raconter-proto.css';
 import { richesse as calculerRichesse } from '../richesse.ts';
@@ -43,7 +43,8 @@ export function RaconterProto({
   onSuivant,
   onAccueil,
 }: Props) {
-  const [modifications, setModifications] = useMesModifications();
+  // « Mes modifications » : interrupteur de l'en-tête proto
+  const { modifications } = useReglagesProto();
   const loading = state.kind === 'loading';
   const analysis = state.kind === 'done' ? state.analysis : null;
   // Les mêmes conditions que la maquette
@@ -179,19 +180,7 @@ export function RaconterProto({
         <button type="button" className="proto-back" onClick={onAccueil}>
           ← Accueil
         </button>
-        <div className="proto-bar-milieu">
-          <span className="proto-hint">Étape 1 sur 5</span>
-          <button
-            type="button"
-            className="proto-interrupteur"
-            aria-pressed={modifications}
-            title={`Activé : ${MODIFICATIONS.join(' ; ')}`}
-            onClick={() => setModifications(!modifications)}
-          >
-            <span className="proto-interrupteur-piste" aria-hidden="true" />
-            Mes modifications
-          </button>
-        </div>
+        <span className="proto-hint">Étape 1 sur 5</span>
         <div className="proto-bar-droite">
           {modifications && (
             <button
