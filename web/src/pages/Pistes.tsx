@@ -1,6 +1,7 @@
 import fleursBlanches from '../assets/explorer-fleurs-blanches.png';
 import mouillettes from '../assets/format-mouillettes.png';
 import interieur from '../assets/produit-interieur.png';
+import { IconeInfo } from '../components/BandeauDemo.tsx';
 import {
   formatsChoisis,
   FORMATS_ECHANTILLON,
@@ -127,10 +128,15 @@ export function Pistes({
                 ? `Les pistes de démonstration n'existent que pour les souvenirs d'exemple. Votre souvenir « ${signature} » recevra les siennes de nos parfumeurs.`
                 : `${pistes.length > 1 ? 'Toutes partent' : 'Elle part'} de votre souvenir « ${signature} ». Choisissez celles que vous voulez sentir\u00A0: elles s’ajoutent à votre panier, à droite.`}
             </p>
-            <p className="pistes-demo">
-              Pistes de démonstration&nbsp;: simulées, pas encore proposées par
-              nos parfumeurs.
-            </p>
+            {pistes.length > 0 && (
+              <p className="pistes-demo info-demo">
+                <IconeInfo />
+                <span>
+                  Pistes de démonstration&nbsp;: simulées, pas encore proposées
+                  par nos parfumeurs.
+                </span>
+              </p>
+            )}
           </div>
 
           <ul className="pistes" aria-label="Pistes">

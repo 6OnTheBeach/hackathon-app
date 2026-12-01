@@ -1,6 +1,7 @@
-import type { Analysis, ProfilNote } from '../api.ts';
+import type { Analysis, Message, ProfilNote } from '../api.ts';
 import pointPret from '../assets/point-pret.svg';
 import { Etapes } from '../components/Etapes.tsx';
+import { MentionSource } from '../components/MentionSource.tsx';
 
 // Écran « 03 · Ressentir — signature olfactive » de la maquette Figma,
 // resserré pour tenir sans défiler : le bandeau de la signature, puis la roue
@@ -21,6 +22,9 @@ const COULEURS = [
 
 type Props = {
   analysis: Analysis;
+  // L'origine de l'analyse et le modèle qui l'a produite (réponse de l'API)
+  source: Message['source'];
+  model: string;
   // La première image choisie à l'étape Explorer : elle « donne la direction ».
   // Sans image, un dégradé neutre (aucune photo sans rapport avec le souvenir)
   image?: string;
@@ -28,7 +32,14 @@ type Props = {
   onSuivant: () => void;
 };
 
-export function Ressentir({ analysis, image, onRetour, onSuivant }: Props) {
+export function Ressentir({
+  analysis,
+  source,
+  model,
+  image,
+  onRetour,
+  onSuivant,
+}: Props) {
   const { signature } = analysis;
 
   return (
@@ -47,6 +58,7 @@ export function Ressentir({ analysis, image, onRetour, onSuivant }: Props) {
             </span>
             <h1>{signature.nom}</h1>
             <p>{signature.description}</p>
+            <MentionSource source={source} model={model} />
           </div>
         </section>
 

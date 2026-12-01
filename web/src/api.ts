@@ -51,7 +51,12 @@ export type Message = {
   photos: Photo[];
 };
 
-type ApiError = { status: 'error'; error: string };
+// Un souvenir de démo, à proposer au client (GET /api/souvenirs-demo)
+export type SouvenirDemo = { texte: string };
+
+// code : présent sur certaines erreurs, comme hors_cache (souvenir absent
+// du cache des réponses pré-calculées)
+type ApiError = { status: 'error'; error: string; code?: unknown };
 
 function isApiError(body: unknown): body is ApiError {
   return (
@@ -65,20 +70,28 @@ function isApiError(body: unknown): body is ApiError {
 }
 
 // Une erreur renvoyée par l'API, avec son code HTTP (0 : API injoignable)
+// et, si le corps en contient un, son code d'erreur (ex. « hors_cache »)
 export class ApiRequestError extends Error {
   readonly status: number;
-  constructor(message: string, status: number) {
+  readonly code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
-async function post<T>(path: string, body?: unknown): Promise<T> {
+async function request<T>(
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown,
+): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method,
+      headers:
+        method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -86,7 +99,10 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
   }
   const data: unknown = await res.json().catch(() => null);
   if (res.ok && data !== null) return data as T;
-  if (isApiError(data)) throw new ApiRequestError(data.error, res.status);
+  if (isApiError(data)) {
+    const code = typeof data.code === 'string' ? data.code : undefined;
+    throw new ApiRequestError(data.error, res.status, code);
+  }
   throw new ApiRequestError(
     `Réponse inattendue de l'API (HTTP ${res.status})`,
     res.status,
@@ -95,13 +111,20 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
 
 // POST /api/journeys
 export function createJourney(): Promise<Journey> {
-  return post<Journey>('/api/journeys');
+  return request<Journey>('POST', '/api/journeys');
 }
 
 // POST /api/journeys/{id}/messages : lent, l'IA met 20 s et plus
 export function sendMessage(journeyId: string, text: string): Promise<Message> {
-  return post<Message>(
+  return request<Message>(
+    'POST',
     `/api/journeys/${encodeURIComponent(journeyId)}/messages`,
     { text },
   );
+}
+
+// GET /api/souvenirs-demo : 15 souvenirs en mode cache, les exemples des
+// scénarios en modes mock et data
+export function getSouvenirsDemo(): Promise<SouvenirDemo[]> {
+  return request<SouvenirDemo[]>('GET', '/api/souvenirs-demo');
 }
