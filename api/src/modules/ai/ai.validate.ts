@@ -182,3 +182,55 @@ export function parseAnalysis(answer: unknown): Result {
     },
   };
 }
+
+// Une piste de parfum (answer.pistes). Tous les champs sont obligatoires,
+// sauf la photo, lue à part (ai.photos.ts) : une photo mal formée ne fait
+// pas écarter la piste. detail_matieres, mot_image… sont ignorés.
+export const pisteSchema = z.object(
+  {
+    id: z.string(TEXT).trim().min(1, TEXT),
+    lettre: z.string(TEXT).trim().min(1, TEXT),
+    nom: z.string(TEXT).trim().min(1, TEXT),
+    citation: z.string(TEXT),
+    composition: z.array(roueEntrySchema, ROUE).min(1, ROUE),
+    matieres: z.array(z.string(TEXT), { error: 'liste de textes attendue' }),
+    photo: z.unknown().optional(),
+  },
+  OBJECT,
+);
+
+export type PisteBrute = z.output<typeof pisteSchema>;
+
+// Les pistes de l'answer, tolérant comme la compréhension : absentes ou
+// null, aucune ; autre chose qu'une liste, aucune (avec un avertissement).
+// Une piste mal formée, ou dont l'id est déjà pris, est écartée seule (avec
+// un avertissement) : les autres sont gardées, l'analyse n'échoue pas.
+export function parsePistes(value: unknown): PisteBrute[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) {
+    console.warn(
+      `[ai] pistes ignorées : liste attendue, reçu ${describe(value)}`,
+    );
+    return [];
+  }
+  const pistes: PisteBrute[] = [];
+  value.forEach((brute: unknown, i) => {
+    const parsed = pisteSchema.safeParse(brute);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const ou = issue ? formatPath([i, ...issue.path]) : `[${i}]`;
+      console.warn(
+        `[ai] piste écartée : pistes${ou} : ${issue?.message ?? 'invalide'}`,
+      );
+      return;
+    }
+    if (pistes.some((p) => p.id === parsed.data.id)) {
+      console.warn(
+        `[ai] piste écartée : pistes[${i}].id : « ${parsed.data.id} » en double`,
+      );
+      return;
+    }
+    pistes.push(parsed.data);
+  });
+  return pistes;
+}

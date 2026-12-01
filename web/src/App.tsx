@@ -6,6 +6,7 @@ import {
   type Analysis,
   type Message,
   type Photo,
+  type Piste,
 } from './api.ts';
 import { BandeauDemo } from './components/BandeauDemo.tsx';
 import { Header } from './components/Header.tsx';
@@ -18,11 +19,11 @@ import {
 } from './pages/Confirmation.tsx';
 import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
-import { pistesPour } from './mocks/pistes.ts';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
 import { Raconter } from './pages/Raconter.tsx';
 import { Ressentir } from './pages/Ressentir.tsx';
+import { pistesDuSouvenir } from './pistes.ts';
 
 // Le parcours Scent Journey : un écran par étape, l'état est gardé ici pour
 // qu'on puisse revenir en arrière sans rien perdre
@@ -32,13 +33,15 @@ export type AnalyseState =
   | { kind: 'loading' }
   // model : le modèle qui a répondu (« mock » : réponse simulée) ; source :
   // l'origine de la réponse (cache, direct ou mock) ; photos : les photos du
-  // souvenir (vide en mock)
+  // souvenir (vide en mock) ; pistes : les pistes de l'IA (vide en mock,
+  // voir pistes.ts)
   | {
       kind: 'done';
       analysis: Analysis;
       model: string;
       source: Message['source'];
       photos: Photo[];
+      pistes: Piste[];
     }
   // Le souvenir ne fait pas partie de la démo (422 hors_cache, mode cache) :
   // pas une erreur, le client est invité à choisir un souvenir proposé
@@ -124,6 +127,18 @@ export function App() {
 
   const perime = state.kind === 'done' && text.trim() !== texteAnalyse;
 
+  // Les pistes du souvenir analysé : celles de l'API, ou celles de
+  // démonstration en mode mock. La seule source des écrans Pistes,
+  // Livraison et Confirmation
+  const { pistes, simulees } =
+    state.kind === 'done'
+      ? pistesDuSouvenir({
+          source: state.source,
+          signature: state.analysis.signature.nom,
+          pistes: state.pistes,
+        })
+      : { pistes: [], simulees: false };
+
   // Aller à l'accueil n'efface rien : tout l'état du parcours est gardé
   // « À propos » est hors du parcours : il n'en devient pas le dernier écran
   function aller(suivant: Ecran) {
@@ -144,7 +159,7 @@ export function App() {
   // d'un autre souvenir, on repart de toutes les pistes de celui-ci
   function allerAuxPistes() {
     if (state.kind !== 'done') return;
-    const ids = pistesPour(state.analysis.signature.nom).map((p) => p.id);
+    const ids = pistes.map((p) => p.id);
     const actuelles = Object.keys(commande.pistes);
     if (actuelles.length === 0 || actuelles.some((id) => !ids.includes(id))) {
       setCommande({
@@ -189,6 +204,7 @@ export function App() {
         model: message.model,
         source: message.source,
         photos: message.photos,
+        pistes: message.pistes,
       });
     } catch (err) {
       // Parcours disparu (base remise à zéro) : on en créera un nouveau
@@ -278,6 +294,8 @@ export function App() {
       {ecran === 'pistes' && state.kind === 'done' && (
         <Pistes
           signature={state.analysis.signature.nom}
+          pistes={pistes}
+          simulees={simulees}
           commande={commande}
           onCommandeChange={setCommande}
           auPanier={auPanier}
@@ -296,7 +314,7 @@ export function App() {
       )}
       {ecran === 'livraison' && state.kind === 'done' && (
         <Livraison
-          signature={state.analysis.signature.nom}
+          pistes={pistes}
           commande={commande}
           compte={compte}
           choix={livraison}
@@ -311,7 +329,7 @@ export function App() {
         state.kind === 'done' &&
         confirmation !== null && (
           <Confirmation
-            signature={state.analysis.signature.nom}
+            pistes={pistes}
             commande={commande}
             compte={compte}
             livraison={livraison}

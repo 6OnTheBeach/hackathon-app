@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { parseAnalysis } from './ai.validate.ts';
+import { parseAnalysis, parsePistes } from './ai.validate.ts';
 
 // Lancer : npm test -w api
 
@@ -145,5 +145,109 @@ describe('signature et roue restent strictes', () => {
     };
     const result = parseAnalysis(answer);
     assert.equal(result.ok, false);
+  });
+});
+
+function piste(id: string, champs: Record<string, unknown> = {}) {
+  return {
+    id,
+    lettre: id.slice(-1),
+    nom: `Piste ${id}`,
+    citation: 'Une citation.',
+    composition: [
+      { famille: 'Green', pourcentage: 60 },
+      { famille: 'Floral', pourcentage: 40 },
+    ],
+    matieres: ['Stemone™', 'Jasmonyl™'],
+    detail_matieres: [{ nom: 'Stemone™' }],
+    mot_image: 'pétales',
+    ...champs,
+  };
+}
+
+describe('parsePistes', () => {
+  let warn: ReturnType<typeof mock.method>;
+  beforeEach(() => {
+    warn = mock.method(console, 'warn', () => {});
+  });
+  afterEach(() => {
+    warn.mock.restore();
+  });
+
+  it('garde les pistes valides, sans detail_matieres ni mot_image', () => {
+    const photo = { url_image: 'https://pixabay.com/get/a.jpg' };
+    const pistes = parsePistes([piste('p1-A', { photo }), piste('p1-B')]);
+    assert.deepEqual(pistes, [
+      {
+        id: 'p1-A',
+        lettre: 'A',
+        nom: 'Piste p1-A',
+        citation: 'Une citation.',
+        composition: [
+          { famille: 'Green', pourcentage: 60 },
+          { famille: 'Floral', pourcentage: 40 },
+        ],
+        matieres: ['Stemone™', 'Jasmonyl™'],
+        photo,
+      },
+      {
+        id: 'p1-B',
+        lettre: 'B',
+        nom: 'Piste p1-B',
+        citation: 'Une citation.',
+        composition: [
+          { famille: 'Green', pourcentage: 60 },
+          { famille: 'Floral', pourcentage: 40 },
+        ],
+        matieres: ['Stemone™', 'Jasmonyl™'],
+      },
+    ]);
+    assert.equal(warn.mock.callCount(), 0);
+  });
+
+  it('renvoie une liste vide, sans avertissement, si pistes est absent', () => {
+    assert.deepEqual(parsePistes(undefined), []);
+    assert.deepEqual(parsePistes(null), []);
+    assert.deepEqual(parsePistes([]), []);
+    assert.equal(warn.mock.callCount(), 0);
+  });
+
+  it('renvoie une liste vide, avec un avertissement, si ce n’est pas une liste', () => {
+    assert.deepEqual(parsePistes({ id: 'p1-A' }), []);
+    assert.equal(warn.mock.callCount(), 1);
+    assert.match(String(warn.mock.calls[0]!.arguments[0]), /liste attendue/);
+  });
+
+  it('écarte seule une piste mal formée, avec un avertissement', () => {
+    const pistes = parsePistes([
+      piste('p1-A'),
+      piste('p1-B', { composition: [{ famille: 'Green' }] }),
+      piste('p1-C'),
+      'pas une piste',
+      piste('p1-D', { nom: '  ' }),
+    ]);
+    assert.deepEqual(
+      pistes.map((p) => p.id),
+      ['p1-A', 'p1-C'],
+    );
+    assert.equal(warn.mock.callCount(), 3);
+    assert.match(
+      String(warn.mock.calls[0]!.arguments[0]),
+      /pistes\[1\]\.composition\[0\]\.pourcentage : nombre attendu/,
+    );
+  });
+
+  it('écarte une piste dont l’id est déjà pris', () => {
+    const pistes = parsePistes([piste('p1-A'), piste('p1-A', { nom: 'Bis' })]);
+    assert.deepEqual(
+      pistes.map((p) => p.nom),
+      ['Piste p1-A'],
+    );
+    assert.match(String(warn.mock.calls[0]!.arguments[0]), /en double/);
+  });
+
+  it('ne fait pas échouer l’analyse', () => {
+    const answer = { ...answerWith(['sable']), pistes: 'invalide' };
+    assert.ok(parseAnalysis(answer).ok);
   });
 });

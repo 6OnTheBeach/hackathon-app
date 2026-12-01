@@ -1688,6 +1688,11 @@ button.info-icone:focus-visible,
   padding: var(--space-4);
 }
 
+/* Le crédit de la photo, en haut du texte de la carte */
+.piste-credit {
+  margin-top: 0;
+}
+
 .piste-corps h2 {
   font-size: var(--text-lg);
   font-weight: 500;
@@ -1902,6 +1907,14 @@ button.info-icone:focus-visible,
   flex-shrink: 0;
   border-radius: 12px;
   object-fit: cover;
+}
+
+.panier-vignette-vide {
+  width: var(--vignette);
+  height: var(--vignette);
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #4e6b4f;
 }
 
 .panier-ligne-texte {
@@ -2593,7 +2606,8 @@ fieldset.livraison-carte > legend + * {
 }
 
 /* Récapitulatif : le panier de l'écran 07, avec des vignettes de 52 */
-.livraison-recap .panier-lignes img {
+.livraison-recap .panier-lignes img,
+.livraison-recap .panier-vignette-vide {
   width: 3.25rem;
   height: 3.25rem;
 }
@@ -2902,7 +2916,8 @@ fieldset.livraison-carte > legend + * {
   flex: none;
 }
 
-.confirmation-kit .panier-lignes img {
+.confirmation-kit .panier-lignes img,
+.confirmation-kit .panier-vignette-vide {
   width: 3.25rem;
   height: 3.25rem;
 }

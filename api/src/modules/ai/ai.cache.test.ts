@@ -130,6 +130,48 @@ describe('chargerCache, avec le faux fichier', () => {
     ]);
   });
 
+  it('valide les pistes : une piste mal formée est écartée seule', () => {
+    const reponse = chercherDansCache(cache, MARCHE);
+    assert.ok(reponse);
+    assert.deepEqual(
+      reponse.pistes.map((p) => p.id),
+      ['p1-A', 'p1-B'],
+    );
+    assert.deepEqual(reponse.pistes[0], {
+      id: 'p1-A',
+      lettre: 'A',
+      nom: 'Safran doré',
+      citation: 'Une citation.',
+      composition: [
+        { famille: 'Spicy', pourcentage: 60 },
+        { famille: 'Woody', pourcentage: 40 },
+      ],
+      matieres: ['Safranal', 'Azarbre'],
+      // Provisoire : la photo principale du souvenir, à son adresse locale,
+      // avec son crédit et son lien (pas ceux de la photo de la piste)
+      photo: {
+        url: '/photos-cache/01-image.jpg',
+        credit: 'Photo : Ali sur Pixabay',
+        lienPixabay: 'https://pixabay.com/photos/souk-1/',
+      },
+    });
+  });
+
+  it('ne donne jamais aux pistes une adresse pixabay.com/get/', () => {
+    for (const souvenir of cache.souvenirs) {
+      for (const piste of chercherDansCache(cache, souvenir)?.pistes ?? []) {
+        assert.doesNotMatch(piste.photo?.url ?? '', /pixabay\.com/);
+      }
+    }
+  });
+
+  it('laisse sans photo les pistes d’un souvenir sans photo principale', () => {
+    const reponse = chercherDansCache(cache, FORET);
+    assert.ok(reponse);
+    assert.equal(reponse.pistes.length, 1);
+    assert.ok(!('photo' in reponse.pistes[0]!));
+  });
+
   it('renvoie une copie, que l’appelant peut modifier', () => {
     const premiere = chercherDansCache(cache, MARCHE);
     assert.ok(premiere);

@@ -3,15 +3,20 @@ import { config } from '../../config.ts';
 import { chargerCache, chercherDansCache, type CacheIa } from './ai.cache.ts';
 import { askDataAi } from './ai.data.ts';
 import { analyzeMock } from './ai.mock.ts';
-import { photosPixabay } from './ai.photos.ts';
+import {
+  photoPisteDirect,
+  photosPixabay,
+  pisteAvecPhoto,
+} from './ai.photos.ts';
 import {
   AiError,
   type AiSource,
   type AnalyzeResult,
   type HorsCache,
   type Photo,
+  type Piste,
 } from './ai.types.ts';
-import { parseAnalysis } from './ai.validate.ts';
+import { parseAnalysis, parsePistes } from './ai.validate.ts';
 
 // Le fichier du cache, à côté de ce module : src/modules/ai/cache en dev,
 // dist/modules/ai/cache une fois compilé (dossier copié par npm run build)
@@ -92,5 +97,20 @@ export async function analyze(
       cause: parsed.problems,
     });
   }
-  return { analysis: parsed.analysis, model: raw.model, source, photos };
+  // Mode data : les pistes du service, avec la photo qu'il fournit ; une
+  // piste mal formée est écartée seule, l'analyse n'échoue pas. Mode mock :
+  // aucune (le front affiche ses pistes de démonstration)
+  const pistes: Piste[] =
+    source === 'direct'
+      ? parsePistes((raw.answer as Record<string, unknown>).pistes).map(
+          (piste) => pisteAvecPhoto(piste, photoPisteDirect(piste.photo)),
+        )
+      : [];
+  return {
+    analysis: parsed.analysis,
+    model: raw.model,
+    source,
+    photos,
+    pistes,
+  };
 }
