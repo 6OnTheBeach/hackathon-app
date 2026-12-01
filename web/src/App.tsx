@@ -4,6 +4,7 @@ import {
   createJourney,
   sendMessage,
   type Analysis,
+  type Photo,
 } from './api.ts';
 import { Header } from './components/Header.tsx';
 import { Accueil } from './pages/Accueil.tsx';
@@ -12,7 +13,7 @@ import {
   Confirmation,
   type ConfirmationCommande,
 } from './pages/Confirmation.tsx';
-import { Explorer, IMAGES } from './pages/Explorer.tsx';
+import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { pistesPour } from './mocks/pistes.ts';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
@@ -26,8 +27,9 @@ import { Ressentir } from './pages/Ressentir.tsx';
 export type AnalyseState =
   | { kind: 'idle' }
   | { kind: 'loading' }
-  // model : le modèle qui a répondu (« mock » : réponse simulée)
-  | { kind: 'done'; analysis: Analysis; model: string }
+  // model : le modèle qui a répondu (« mock » : réponse simulée) ; photos :
+  // les photos du souvenir (vide en mock)
+  | { kind: 'done'; analysis: Analysis; model: string; photos: Photo[] }
   | { kind: 'error'; message: string };
 
 // Les écrans 05 · Envoyer ma demande et 06 · Merci ne sont pas encore faits :
@@ -153,10 +155,14 @@ export function App() {
       }
       const message = await sendMessage(id, souvenir);
       setTexteAnalyse(souvenir);
+      // Nouvelle analyse : aucune image d'un souvenir précédent ne reste
+      // choisie
+      setSelection([]);
       setState({
         kind: 'done',
         analysis: message.analysis,
         model: message.model,
+        photos: message.photos,
       });
     } catch (err) {
       // Parcours disparu (base remise à zéro) : on en créera un nouveau
@@ -168,7 +174,12 @@ export function App() {
     }
   }
 
-  const premiereImage = IMAGES.find((i) => i.id === selection[0])?.src;
+  // Les images d'Explorer : les photos du souvenir analysé, sinon (pas
+  // d'analyse, mode mock, aucune photo après le filtre) les images fixes
+  const photosAffichees =
+    state.kind === 'done' ? imagesDesPhotos(state.photos) : [];
+  const images = photosAffichees.length > 0 ? photosAffichees : IMAGES;
+  const premiereImage = images.find((i) => i.id === selection[0])?.src;
   const panier = ecran === 'confirmation' ? 0 : (auPanier ?? 0);
   // L'accueil et l'écran Compte n'ont pas d'en-tête en haut de la grille :
   // l'accueil pose le sien sur la photo du bandeau, Compte n'en a pas
@@ -198,6 +209,7 @@ export function App() {
       )}
       {ecran === 'explorer' && (
         <Explorer
+          images={images}
           selection={selection}
           onSelectionChange={setSelection}
           onRetour={() => aller('raconter')}

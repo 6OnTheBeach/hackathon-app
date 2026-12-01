@@ -2,6 +2,16 @@ import { createApp } from './app.ts';
 import { config } from './config.ts';
 import { pool } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
+import { initAi } from './modules/ai/ai.service.ts';
+
+// Mode cache : le fichier du cache d'abord, avant même la base. Absent ou
+// invalide, l'API refuse de démarrer.
+try {
+  initAi();
+} catch (err) {
+  console.error(`[ai] ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+}
 
 // Les migrations d'abord : l'API ne sert aucune requête sur un schéma périmé
 await runMigrations();

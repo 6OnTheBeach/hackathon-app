@@ -1,8 +1,10 @@
 // Données de démonstration : les pistes « imaginées par nos parfumeurs »
 // (écran 07). Aucune route de l'API ne les fournit : elles sont simulées
 // ici, une liste par scénario du fournisseur fictif de l'API
-// (api/src/modules/ai/mock-scenarios.ts). Familles parmi celles de la roue ;
-// matières parmi les ingrédients du catalogue utilisés par ces scénarios.
+// (api/src/modules/ai/mock-scenarios.ts). Solution temporaire : ces mêmes
+// listes servent aussi à 9 souvenirs du mode cache (voir
+// PISTES_PAR_SIGNATURE). Familles parmi celles de la roue ; matières parmi
+// les ingrédients du catalogue utilisés par ces scénarios.
 import boisFlotte from '../assets/explorer-bois-flotte.png';
 import agrumes from '../assets/explorer-agrumes.png';
 import epices from '../assets/explorer-epices.png';
@@ -170,17 +172,33 @@ const VAGUE: PisteDemo[] = [
   },
 ];
 
-// Le scénario est reconnu au nom de sa signature, tel que l'API mock le
-// renvoie (signature.nom de mock-scenarios.ts) : à garder identiques
+// Le souvenir est reconnu au nom de sa signature (signature.nom), à garder
+// identique, accents et apostrophes compris, à celui que l'API renvoie
 const PISTES_PAR_SIGNATURE: Record<string, PisteDemo[]> = {
+  // Mode mock : les scénarios de mock-scenarios.ts
   "Fraîcheur après l'averse": TROPICAL,
   'Plage au matin': PLAGE,
   'Souk au crépuscule': EPICES,
   'Maison d’enfance': VAGUE,
+  // Mode cache (AI_PROVIDER=cache) : solution temporaire, la Data/IA ne
+  // fournissant pas de pistes. 9 souvenirs de
+  // api/src/modules/ai/cache/cache-ia.json réutilisent les jeux ci-dessus ;
+  // les 6 autres restent sans pistes. Correspondance à refaire si la Data/IA
+  // régénère le cache (les noms de signature peuvent alors changer)
+  'Serenité Tropicale': TROPICAL,
+  'Paradis tropical monoï': TROPICAL,
+  'Brise Bretonne': PLAGE,
+  'Lisbonne iodée': PLAGE,
+  'Figuier méditerranéen': PLAGE,
+  "Éclats de l'Amalfi": PLAGE,
+  'Souk Marrakech Crépuscule': EPICES,
+  'Nostalgie Douceur Domestique': VAGUE,
+  "Rêve d'enfance": VAGUE,
 };
 
-// Les pistes simulées pour cette signature ; aucune si elle ne vient pas
-// d'un scénario du mock (par exemple une réponse de la vraie IA)
+// Les pistes simulées pour cette signature ; aucune si elle n'est pas dans
+// la correspondance ci-dessus (réponse de la vraie IA, autre souvenir du
+// cache) : l'écran annonce alors que les parfumeurs préparent les pistes
 export function pistesPour(signature: string): PisteDemo[] {
   return PISTES_PAR_SIGNATURE[signature] ?? [];
 }

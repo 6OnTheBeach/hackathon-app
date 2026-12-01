@@ -12,7 +12,7 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { Analysis } from '../modules/ai/ai.types.ts';
+import type { AiSource, Analysis } from '../modules/ai/ai.types.ts';
 
 // Un parcours Scent Journey, anonyme : il regroupe les souvenirs d'un client
 export const journeys = pgTable('journeys', {
@@ -22,8 +22,10 @@ export const journeys = pgTable('journeys', {
     .defaultNow(),
 });
 
-// Un souvenir raconté, et l'analyse que l'IA en a tirée. analysis reste null
-// si l'IA a échoué : le souvenir est conservé quand même.
+// Un souvenir raconté, et l'analyse que l'IA en a tirée. analysis, model et
+// source restent null si l'IA a échoué ou si le souvenir est hors cache : le
+// souvenir est conservé quand même. Les photos ne sont pas stockées : elles
+// sont seulement renvoyées dans la réponse.
 export const messages = pgTable(
   'messages',
   {
@@ -36,6 +38,8 @@ export const messages = pgTable(
     // contenu varie d'un souvenir à l'autre, ADR 0005)
     analysis: jsonb('analysis').$type<Analysis>(),
     model: text('model'),
+    // L'origine de l'analyse : cache, direct ou mock
+    source: text('source').$type<AiSource>(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

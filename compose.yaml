@@ -47,7 +47,8 @@ services:
       # Identifiants de dev locaux, les mêmes que le service db : pas un secret
       DATABASE_URL: postgres://app:app@db:5432/app
       # IA : mock par défaut ; AI_PROVIDER=data docker compose up pour appeler
-      # le service Data/IA, lancé sur l'hôte (uvicorn … --host 0.0.0.0)
+      # le service Data/IA, lancé sur l'hôte (uvicorn … --host 0.0.0.0) ;
+      # AI_PROVIDER=cache pour les réponses pré-calculées (cache-ia.json)
       AI_PROVIDER: ${AI_PROVIDER:-mock}
       DATA_AI_URL: ${DATA_AI_URL:-http://host.docker.internal:8000}
       # Facultative : la clé du service Data/IA (en-tête X-API-Key), lue dans

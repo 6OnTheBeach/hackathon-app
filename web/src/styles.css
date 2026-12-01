@@ -743,6 +743,19 @@ h1 {
   gap: var(--space-1);
 }
 
+/* Le crédit de la photo, sous la carte (hors du bouton) */
+.image-credit {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--gris);
+  overflow-wrap: anywhere;
+}
+
+.image-credit:hover {
+  color: var(--encre);
+}
+
 .image-nom {
   max-width: 6rem;
   font-size: var(--text-sm);
@@ -1056,6 +1069,13 @@ h1 {
 
 .pyramide-ingredient strong {
   font-weight: 500;
+}
+
+/* Profil absent ou vide : le message à la place des niveaux */
+.pyramide-vide {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--gris);
 }
 
 .pyramide-reference,

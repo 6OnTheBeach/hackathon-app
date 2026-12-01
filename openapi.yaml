@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API Givaudan Scent Journey
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Scent Journey : le client raconte un souvenir, l'IA en tire une
     compréhension, une signature olfactive, une roue des familles et un profil
@@ -12,6 +12,8 @@ servers:
     description: API dans le dev container (npm run dev)
   - url: http://localhost:3001/api
     description: API de la stack docker compose
+  - url: https://scent-journey.onrender.com/api
+    description: Production (Render)
 
 paths:
   /health:
@@ -57,7 +59,10 @@ paths:
         Enregistre le souvenir, l'envoie à l'IA, enregistre sa réponse et
         renvoie le message complet. L'IA peut mettre plus de 20 secondes à
         répondre (délai maximum : 120 s). Si l'IA échoue, le souvenir reste
-        enregistré sans analyse et la réponse est une 502.
+        enregistré sans analyse et la réponse est une 502. En mode cache,
+        l'analyse est une réponse pré-calculée par la Data/IA ; si le souvenir
+        n'est pas dans le cache, il reste enregistré sans analyse et la
+        réponse est une 422, avec les souvenirs de démo en suggestion.
       parameters:
         - name: id
           in: path
@@ -95,11 +100,42 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: >-
+            Souvenir hors cache (mode cache) : le souvenir est enregistré sans
+            analyse
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HorsCache' }
         '502':
           description: L'IA est injoignable, trop lente, ou a renvoyé une réponse invalide
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+
+  /souvenirs-demo:
+    get:
+      summary: Les souvenirs de démo, à proposer au client
+      description: >-
+        En mode cache, les souvenirs du cache (ceux dont l'analyse est
+        pré-calculée) ; en modes mock et data, les souvenirs d'exemple des
+        scénarios fictifs.
+      responses:
+        '200':
+          description: La liste des souvenirs de démo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [texte]
+                  properties:
+                    texte:
+                      type: string
+                      description: Le souvenir, prêt à être envoyé tel quel
+                      examples:
+                        - "Une forêt tropicale juste après l'averse, la terre humide et les fleurs qui s'ouvrent."
 
 components:
   schemas:
@@ -112,6 +148,27 @@ components:
           type: string
           description: Message lisible, sans détail technique interne
 
+    HorsCache:
+      type: object
+      description: >-
+        Le souvenir n'est pas dans le cache des réponses pré-calculées (mode
+        cache)
+      required: [status, error, code, suggestions]
+      properties:
+        status: { type: string, const: error }
+        error:
+          type: string
+          description: Message lisible, sans détail technique interne
+          examples:
+            - "Ce souvenir n'est pas encore disponible : choisissez l'un des souvenirs proposés."
+        code: { type: string, const: hors_cache }
+        suggestions:
+          type: array
+          description: Les souvenirs de démo, que le client peut envoyer à la place
+          items: { type: string }
+          examples:
+            - - "Une forêt tropicale juste après l'averse, la terre humide et les fleurs qui s'ouvrent."
+
     Journey:
       type: object
       required: [id, createdAt]
@@ -121,7 +178,8 @@ components:
 
     Message:
       type: object
-      required: [id, journeyId, text, createdAt, model, analysis]
+      required:
+        [id, journeyId, text, createdAt, model, source, analysis, photos]
       properties:
         id: { type: string, format: uuid }
         journeyId: { type: string, format: uuid }
@@ -130,7 +188,53 @@ components:
         model:
           type: string
           description: Le modèle qui a produit l'analyse (« mock » pour le fournisseur fictif)
+        source:
+          type: string
+          description: >-
+            L'origine de l'analyse : cache (réponse pré-calculée par la
+            Data/IA), direct (réponse du service Data/IA à l'instant, mode
+            data) ou mock (réponse simulée, en dev)
+          enum: [cache, direct, mock]
+          examples: [cache]
         analysis: { $ref: '#/components/schemas/Analysis' }
+        photos:
+          type: array
+          description: Les photos qui illustrent le souvenir (liste éventuellement vide)
+          items: { $ref: '#/components/schemas/Photo' }
+
+    Photo:
+      type: object
+      required: [role, url, credit, lienPixabay]
+      properties:
+        role:
+          type: string
+          description: >-
+            Ce que la photo illustre : souvenir (la photo principale), lieu,
+            moment, meteo, emotion ou element
+          enum: [souvenir, lieu, moment, meteo, emotion, element]
+          examples: [lieu]
+        mot:
+          type: string
+          description: Le mot illustré (facultatif)
+          examples: [forêt tropicale]
+        url:
+          type: string
+          description: >-
+            L'adresse de la photo : un chemin local /photos-cache/… en mode
+            cache, une adresse Pixabay en mode data
+          examples:
+            - /photos-cache/foret-tropicale.jpg
+        credit:
+          type: string
+          description: Le crédit à afficher sous la photo
+          examples:
+            - 'Photo : A_Different_Perspective sur Pixabay'
+        lienPixabay:
+          type: string
+          format: uri
+          description: La page de la photo sur Pixabay
+          examples:
+            - https://pixabay.com/photos/rainforest-1234567/
 
     Analysis:
       type: object

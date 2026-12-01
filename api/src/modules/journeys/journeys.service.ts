@@ -2,7 +2,12 @@ import { eq } from 'drizzle-orm';
 import { db } from '../../db/client.ts';
 import { journeys, messages } from '../../db/schema.ts';
 import { analyze } from '../ai/ai.service.ts';
-import { AiError, type Analysis } from '../ai/ai.types.ts';
+import {
+  AiError,
+  type AiSource,
+  type Analysis,
+  type Photo,
+} from '../ai/ai.types.ts';
 
 // Schémas Journey et Message d'openapi.yaml
 export type Journey = { id: string; createdAt: Date };
@@ -13,16 +18,20 @@ export type Message = {
   text: string;
   createdAt: Date;
   model: string;
+  source: AiSource;
   analysis: Analysis;
+  photos: Photo[];
 };
 
-// Un parcours inconnu ou une IA défaillante sont des résultats attendus :
+// Un parcours inconnu, une IA défaillante ou un souvenir hors cache (mode
+// cache) sont des résultats attendus :
 // on les renvoie, et la route choisit le code de statut. Une erreur de la
 // base, elle, est imprévue : elle remonte au middleware central.
 export type AddMessageResult =
   | { ok: true; message: Message }
   | { ok: false; reason: 'journey_not_found' }
-  | { ok: false; reason: 'ai_failed'; error: string };
+  | { ok: false; reason: 'ai_failed'; error: string }
+  | { ok: false; reason: 'hors_cache'; suggestions: string[] };
 
 export async function createJourney(): Promise<Journey> {
   const [journey] = await db.insert(journeys).values({}).returning();
@@ -31,7 +40,8 @@ export async function createJourney(): Promise<Journey> {
 }
 
 // Enregistre le souvenir, l'envoie à l'IA, puis enregistre sa réponse. Si
-// l'IA échoue, le souvenir reste en base, sans analyse (analysis = null).
+// l'IA échoue ou si le souvenir est hors cache, il reste en base, sans
+// analyse (analysis = null).
 export async function addMessage(
   journeyId: string,
   text: string,
@@ -65,12 +75,20 @@ export async function addMessage(
     );
     return { ok: false, reason: 'ai_failed', error: err.message };
   }
+  if ('horsCache' in result) {
+    return {
+      ok: false,
+      reason: 'hors_cache',
+      suggestions: result.suggestions,
+    };
+  }
 
   await db
     .update(messages)
     .set({
       analysis: result.analysis,
       model: result.model,
+      source: result.source,
       answeredAt: new Date(),
     })
     .where(eq(messages.id, saved.id));
