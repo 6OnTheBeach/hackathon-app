@@ -4,10 +4,13 @@ import {
   createJourney,
   sendMessage,
   type Analysis,
+  type Message,
   type Photo,
 } from './api.ts';
+import { BandeauDemo } from './components/BandeauDemo.tsx';
 import { Header } from './components/Header.tsx';
 import { Accueil } from './pages/Accueil.tsx';
+import { APropos } from './pages/APropos.tsx';
 import { Compte, type CompteSaisie } from './pages/Compte.tsx';
 import {
   Confirmation,
@@ -27,9 +30,19 @@ import { Ressentir } from './pages/Ressentir.tsx';
 export type AnalyseState =
   | { kind: 'idle' }
   | { kind: 'loading' }
-  // model : le modèle qui a répondu (« mock » : réponse simulée) ; photos :
-  // les photos du souvenir (vide en mock)
-  | { kind: 'done'; analysis: Analysis; model: string; photos: Photo[] }
+  // model : le modèle qui a répondu (« mock » : réponse simulée) ; source :
+  // l'origine de la réponse (cache, direct ou mock) ; photos : les photos du
+  // souvenir (vide en mock)
+  | {
+      kind: 'done';
+      analysis: Analysis;
+      model: string;
+      source: Message['source'];
+      photos: Photo[];
+    }
+  // Le souvenir ne fait pas partie de la démo (422 hors_cache, mode cache) :
+  // pas une erreur, le client est invité à choisir un souvenir proposé
+  | { kind: 'hors-demo' }
   | { kind: 'error'; message: string };
 
 // Les écrans 05 · Envoyer ma demande et 06 · Merci ne sont pas encore faits :
@@ -43,7 +56,8 @@ type Ecran =
   | 'pistes'
   | 'compte'
   | 'livraison'
-  | 'confirmation';
+  | 'confirmation'
+  | 'apropos';
 
 // Le numéro de commande : E-AAMM-NNNN, l'année et le mois de la confirmation
 // sur deux chiffres, puis 4 chiffres au hasard
@@ -60,6 +74,8 @@ export function App() {
   // pour reprendre le parcours là où il en était (Raconter s'il n'a pas
   // commencé)
   const [dernierEcran, setDernierEcran] = useState<Ecran>('raconter');
+  // L'écran d'où l'on est venu sur « À propos » : « Revenir » y ramène
+  const [avantAPropos, setAvantAPropos] = useState<Ecran>('accueil');
   const [text, setText] = useState('');
   // Le parcours est créé au premier envoi, puis réutilisé
   const [journeyId, setJourneyId] = useState<string | null>(null);
@@ -109,10 +125,19 @@ export function App() {
   const perime = state.kind === 'done' && text.trim() !== texteAnalyse;
 
   // Aller à l'accueil n'efface rien : tout l'état du parcours est gardé
+  // « À propos » est hors du parcours : il n'en devient pas le dernier écran
   function aller(suivant: Ecran) {
     setEcran(suivant);
-    if (suivant !== 'accueil') setDernierEcran(suivant);
+    if (suivant !== 'accueil' && suivant !== 'apropos') {
+      setDernierEcran(suivant);
+    }
     window.scrollTo(0, 0);
+  }
+
+  function allerAPropos() {
+    if (ecran === 'apropos') return;
+    setAvantAPropos(ecran);
+    aller('apropos');
   }
 
   // Les pistes dépendent du souvenir analysé : si la commande en contient
@@ -162,12 +187,21 @@ export function App() {
         kind: 'done',
         analysis: message.analysis,
         model: message.model,
+        source: message.source,
         photos: message.photos,
       });
     } catch (err) {
       // Parcours disparu (base remise à zéro) : on en créera un nouveau
       if (err instanceof ApiRequestError && err.status === 404) {
         setJourneyId(null);
+      }
+      if (
+        err instanceof ApiRequestError &&
+        err.status === 422 &&
+        err.code === 'hors_cache'
+      ) {
+        setState({ kind: 'hors-demo' });
+        return;
       }
       const message = err instanceof Error ? err.message : String(err);
       setState({ kind: 'error', message });
@@ -187,6 +221,7 @@ export function App() {
 
   return (
     <div className={sansEntete ? 'app sans-entete' : 'app'}>
+      <BandeauDemo onEnSavoirPlus={allerAPropos} />
       {!sansEntete && (
         <Header panier={panier} onAccueil={() => aller('accueil')} />
       )}
@@ -221,6 +256,8 @@ export function App() {
       {ecran === 'ressentir' && state.kind === 'done' && (
         <Ressentir
           analysis={state.analysis}
+          source={state.source}
+          model={state.model}
           image={premiereImage}
           onRetour={() => aller('explorer')}
           onSuivant={() => aller('projet')}
@@ -229,6 +266,8 @@ export function App() {
       {ecran === 'projet' && state.kind === 'done' && (
         <Projet
           analysis={state.analysis}
+          source={state.source}
+          model={state.model}
           reponses={projet}
           onReponsesChange={setProjet}
           image={premiereImage}
@@ -279,6 +318,7 @@ export function App() {
             confirmation={confirmation}
           />
         )}
+      {ecran === 'apropos' && <APropos onRevenir={() => aller(avantAPropos)} />}
     </div>
   );
 }
