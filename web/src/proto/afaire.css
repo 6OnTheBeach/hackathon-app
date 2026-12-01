@@ -10,6 +10,12 @@
   border-radius: 6px;
 }
 
+.proto .proto-afaire.bloc {
+  display: block;
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
 .proto .proto-afaire-raison {
   position: absolute;
   top: calc(100% + 8px);
@@ -27,6 +33,12 @@
   opacity: 0;
   transition: opacity 0.15s;
   pointer-events: none;
+}
+
+.proto .proto-afaire.bloc > .proto-afaire-raison {
+  top: -14px;
+  right: 0;
+  transform: translateY(-100%);
 }
 
 .proto .proto-afaire:hover .proto-afaire-raison,

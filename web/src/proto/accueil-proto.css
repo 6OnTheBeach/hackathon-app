@@ -45,13 +45,6 @@
   max-width: 100%;
 }
 
-.proto-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
 /* Les boutons propres à l'accueil : blanc sur photo, et lien */
 .proto-btn.white {
   background: #fff;
@@ -158,32 +151,13 @@
   margin-top: 34px;
 }
 
-/* Le verre dépoli : le badge et le bandeau des étapes */
-.proto-badge,
+/* Le verre dépoli du bandeau des étapes (le badge : proto.css) */
 .proto-journey {
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: #fff;
-}
-
-.proto-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 12.5px;
-}
-
-.proto-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #cfe6d6;
 }
 
 .proto-journey {
@@ -350,64 +324,6 @@
   margin-top: 28px;
 }
 
-/* La fenêtre « Comment ça marche » (<dialog>). Sans marge intérieure : un
-   clic sur le dialog lui-même est un clic sur le fond, qui la ferme */
-.proto-modal {
-  width: min(560px, calc(100% - 32px));
-  max-height: 86vh;
-  padding: 0;
-  border: 0;
-  border-radius: 26px;
-  background: #fff;
-  color: var(--p-ink);
-}
-
-.proto-modal::backdrop {
-  background: rgba(17, 17, 17, 0.28);
-}
-
-.proto-modal[open] {
-  animation: proto-modal-in 0.5s var(--p-ease);
-}
-
-@keyframes proto-modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(3%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .proto-modal[open] {
-    animation: none;
-  }
-}
-
-.proto-modal-corps {
-  position: relative;
-  padding: clamp(24px, 3vw, 38px);
-}
-
-.proto-modal-fermer {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  font-size: 15px;
-}
-
-.proto-modal-fermer:hover {
-  background: var(--p-soft);
-}
-
-.proto-accueil .proto-modal h2 {
-  font-size: 36px;
-}
-
 .proto-how {
   display: grid;
   gap: 8px;
@@ -482,4 +398,9 @@
   .proto-journey {
     display: none;
   }
+}
+
+/* La fenêtre « Comment ça marche » (style commun : proto.css) */
+.proto-accueil .proto-modal h2 {
+  font-size: 36px;
 }

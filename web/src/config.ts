@@ -2,7 +2,7 @@
 // fixe à la compilation (npm run dev ou npm run build) : en changer demande de
 // relancer npm run dev, ou de reconstruire l'image web de docker compose
 
-// L'interface des écrans Accueil, Raconter et Explorer : « maquette » (la maquette Figma, par
+// L'interface des écrans Accueil, Raconter, Explorer et Ressentir : « maquette » (la maquette Figma, par
 // défaut) ou « proto » (le prototype docs/prototype/scent-journey-proto.html)
 export type Front = 'maquette' | 'proto';
 

@@ -28,6 +28,7 @@ import { Projet, type ProjetReponses } from './pages/Projet.tsx';
 import { Raconter } from './pages/Raconter.tsx';
 import { RaconterProto } from './pages/RaconterProto.tsx';
 import { Ressentir } from './pages/Ressentir.tsx';
+import { RessentirProto } from './pages/RessentirProto.tsx';
 import { pistesDuSouvenir } from './pistes.ts';
 import { ReglagesProto } from './proto/reglages.tsx';
 
@@ -81,7 +82,7 @@ const ETAPE_DU_PARCOURS: Partial<Record<Ecran, number>> = {
 
 // Les écrans déjà refaits en proto qui ont l'en-tête proto (l'accueil
 // affiche le sien, comme dans la maquette)
-const ECRANS_ENTETE_PROTO: Ecran[] = ['raconter', 'explorer'];
+const ECRANS_ENTETE_PROTO: Ecran[] = ['raconter', 'explorer', 'ressentir'];
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
   const aa = String(date.getFullYear() % 100).padStart(2, '0');
@@ -331,16 +332,32 @@ export function App() {
         )}
         {/* Ressentir et Projet : on n'y arrive qu'avec une analyse terminée
           (Suivant de Raconter) */}
-        {ecran === 'ressentir' && state.kind === 'done' && (
-          <Ressentir
-            analysis={state.analysis}
-            source={state.source}
-            model={state.model}
-            image={premiereImage}
-            onRetour={() => aller('explorer')}
-            onSuivant={() => aller('projet')}
-          />
-        )}
+        {ecran === 'ressentir' &&
+          state.kind === 'done' &&
+          FRONT === 'proto' && (
+            <RessentirProto
+              analysis={state.analysis}
+              source={state.source}
+              model={state.model}
+              image={premiereImage}
+              // Le souvenir de l'analyse affichée, pas le texte en cours
+              souvenir={texteAnalyse ?? ''}
+              onRetour={() => aller('explorer')}
+              onSuivant={() => aller('projet')}
+            />
+          )}
+        {ecran === 'ressentir' &&
+          state.kind === 'done' &&
+          FRONT === 'maquette' && (
+            <Ressentir
+              analysis={state.analysis}
+              source={state.source}
+              model={state.model}
+              image={premiereImage}
+              onRetour={() => aller('explorer')}
+              onSuivant={() => aller('projet')}
+            />
+          )}
         {ecran === 'projet' && state.kind === 'done' && (
           <Projet
             analysis={state.analysis}
