@@ -1071,6 +1071,13 @@ h1 {
   font-weight: 500;
 }
 
+/* Profil absent ou vide : le message à la place des niveaux */
+.pyramide-vide {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--gris);
+}
+
 .pyramide-reference,
 .pyramide-raison {
   font-size: var(--text-xs);

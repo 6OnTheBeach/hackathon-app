@@ -59,7 +59,7 @@ export function Ressentir({ analysis, image, onRetour, onSuivant }: Props) {
             </div>
             <Familles roue={analysis.roue} />
           </div>
-          {analysis.profil && <Pyramide profil={analysis.profil} />}
+          <Pyramide profil={analysis.profil} />
         </section>
       </div>
 
@@ -214,33 +214,45 @@ const NIVEAUX = [
 ] as const;
 
 // La pyramide olfactive de l'analyse (profil.tete, profil.coeur, profil.fond) :
-// pour chaque note, l'ingrédient, sa référence catalogue et la raison de l'IA
-function Pyramide({ profil }: { profil: NonNullable<Analysis['profil']> }) {
+// pour chaque note, l'ingrédient, sa référence catalogue et la raison de l'IA.
+// Un niveau vide est masqué ; profil absent ou tous les niveaux vides (le
+// garde-fou de la Data/IA a retiré les ingrédients hors catalogue) : un
+// message, sans inventer de profil
+function Pyramide({ profil }: { profil: Analysis['profil'] }) {
+  const vide = !profil || NIVEAUX.every(({ cle }) => profil[cle].length === 0);
   return (
     <section className="pyramide" aria-labelledby="pyramide-titre">
       <h2 id="pyramide-titre">Votre pyramide olfactive</h2>
-      <dl className="pyramide-niveaux">
-        {NIVEAUX.map(({ cle, nom }) => {
-          const notes: ProfilNote[] = profil[cle];
-          if (notes.length === 0) return null;
-          return (
-            <div key={cle} className="pyramide-niveau">
-              <dt>{nom}</dt>
-              {notes.map((n) => (
-                <dd key={`${n.reference}-${n.ingredient}`}>
-                  <span className="pyramide-ingredient">
-                    <strong>{n.ingredient}</strong>
-                    <span className="pyramide-reference">
-                      Réf. {n.reference}
+      {vide ? (
+        <p className="pyramide-vide">
+          Aucune matière du catalogue Givaudan ne correspond encore précisément
+          à votre souvenir. Nos parfumeurs composeront votre pyramide à partir
+          de votre roue olfactive.
+        </p>
+      ) : (
+        <dl className="pyramide-niveaux">
+          {NIVEAUX.map(({ cle, nom }) => {
+            const notes: ProfilNote[] = profil[cle];
+            if (notes.length === 0) return null;
+            return (
+              <div key={cle} className="pyramide-niveau">
+                <dt>{nom}</dt>
+                {notes.map((n) => (
+                  <dd key={`${n.reference}-${n.ingredient}`}>
+                    <span className="pyramide-ingredient">
+                      <strong>{n.ingredient}</strong>
+                      <span className="pyramide-reference">
+                        Réf. {n.reference}
+                      </span>
                     </span>
-                  </span>
-                  <span className="pyramide-raison">{n.raison}</span>
-                </dd>
-              ))}
-            </div>
-          );
-        })}
-      </dl>
+                    <span className="pyramide-raison">{n.raison}</span>
+                  </dd>
+                ))}
+              </div>
+            );
+          })}
+        </dl>
+      )}
     </section>
   );
 }
