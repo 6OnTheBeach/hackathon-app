@@ -12,6 +12,7 @@ import { BandeauDemo } from './components/BandeauDemo.tsx';
 import { Header } from './components/Header.tsx';
 import { FRONT } from './config.ts';
 import { Accueil } from './pages/Accueil.tsx';
+import { AccueilProto } from './pages/AccueilProto.tsx';
 import { APropos } from './pages/APropos.tsx';
 import { Compte, type CompteSaisie } from './pages/Compte.tsx';
 import {
@@ -243,7 +244,15 @@ export function App() {
       {!sansEntete && (
         <Header panier={panier} onAccueil={() => aller('accueil')} />
       )}
-      {ecran === 'accueil' && (
+      {/* VITE_FRONT=proto : l'interface du prototype, mêmes props */}
+      {ecran === 'accueil' && FRONT === 'proto' && (
+        <AccueilProto
+          panier={panier}
+          onAccueil={() => aller('accueil')}
+          onCommencer={() => aller(dernierEcran)}
+        />
+      )}
+      {ecran === 'accueil' && FRONT === 'maquette' && (
         <Accueil
           panier={panier}
           onAccueil={() => aller('accueil')}

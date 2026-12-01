@@ -8,6 +8,7 @@ import {
   useSouvenirsDemo,
 } from '../components/SouvenirsDemo.tsx';
 import { MODIFICATIONS, useMesModifications } from '../proto/modifications.ts';
+import '../proto/proto.css';
 import '../proto/raconter-proto.css';
 import { richesse as calculerRichesse } from '../richesse.ts';
 import { imagesDesPhotos } from './Explorer.tsx';
