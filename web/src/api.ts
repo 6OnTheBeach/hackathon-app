@@ -38,6 +38,21 @@ export type Photo = {
   lienPixabay: string;
 };
 
+// Une piste de parfum imaginée par l'IA (Piste d'openapi.yaml). Sa photo
+// est facultative : en mode cache, provisoirement, la photo principale du
+// souvenir (/photos-cache/…) ; en mode data, une adresse Pixabay
+export type Piste = {
+  id: string;
+  lettre: string;
+  nom: string;
+  citation: string;
+  // Les familles et leur part, en pourcentage
+  composition: { famille: string; pourcentage: number }[];
+  // Les noms des matières du catalogue
+  matieres: string[];
+  photo?: { url: string; credit: string; lienPixabay: string };
+};
+
 export type Message = {
   id: string;
   journeyId: string;
@@ -49,6 +64,9 @@ export type Message = {
   analysis: Analysis;
   // Liste éventuellement vide (toujours vide en mock)
   photos: Photo[];
+  // Liste éventuellement vide (toujours vide en mock : le front affiche
+  // alors ses pistes de démonstration, voir pistes.ts)
+  pistes: Piste[];
 };
 
 // Un souvenir de démo, à proposer au client (GET /api/souvenirs-demo)

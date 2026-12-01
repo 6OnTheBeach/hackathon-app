@@ -2,7 +2,6 @@ import coton from '../assets/confirmation-coton.png';
 import iconePersonne from '../assets/icone-personne.svg';
 import iconeTelephone from '../assets/icone-telephone.svg';
 import { LignesPanier } from '../components/LignesPanier.tsx';
-import { pistesPour } from '../mocks/pistes.ts';
 import {
   cleJour,
   dateCourte,
@@ -11,6 +10,7 @@ import {
 } from '../livraison-dates.ts';
 import type { CompteSaisie } from './Compte.tsx';
 import type { LivraisonChoix } from './Livraison.tsx';
+import type { PisteAffichee } from '../pistes.ts';
 import type { Commande } from './Pistes.tsx';
 
 // Écran « 10 · Commande confirmée » de la maquette Figma : le bandeau photo
@@ -29,7 +29,8 @@ export type ConfirmationCommande = {
 };
 
 type Props = {
-  signature: string;
+  // Les pistes du souvenir (pistes.ts) : la commande dit lesquelles
+  pistes: PisteAffichee[];
   commande: Commande;
   compte: CompteSaisie;
   livraison: LivraisonChoix;
@@ -73,13 +74,13 @@ function DateEtape({ date }: { date: Etape['date'] }) {
 }
 
 export function Confirmation({
-  signature,
+  pistes: toutes,
   commande,
   compte,
   livraison,
   confirmation,
 }: Props) {
-  const pistes = pistesPour(signature).filter((p) => p.id in commande.pistes);
+  const pistes = toutes.filter((p) => p.id in commande.pistes);
   const dates = datesSuivi(confirmation.date, livraison.mode);
   const mainPropre = livraison.mode === 'main-propre';
 

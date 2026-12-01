@@ -6,7 +6,9 @@ import { before, describe, it } from 'node:test';
 // config.ts lit l'environnement à l'import : on le fixe avant
 process.env.AI_PROVIDER = 'cache';
 process.env.DATABASE_URL ??= 'postgres://test:test@localhost:5432/test';
-const { analyze, initAi, souvenirsDuCache } = await import('./ai.service.ts');
+const { analyze, CHEMIN_CACHE, initAi, souvenirsDuCache } =
+  await import('./ai.service.ts');
+const { chargerCache, chercherDansCache } = await import('./ai.cache.ts');
 
 const FIXTURE = join(import.meta.dirname, 'fixtures', 'cache-ia.json');
 const FORET = 'Une forêt tropicale juste après l’averse.';
@@ -36,5 +38,29 @@ describe('analyze en mode cache', () => {
       suggestions: souvenirsDuCache(),
     });
     assert.equal(souvenirsDuCache().length, 2);
+  });
+});
+
+// Le vrai fichier, livré par la Data/IA : l'API doit pouvoir démarrer avec
+describe('le cache livré (cache/cache-ia.json)', () => {
+  const cache = chargerCache(CHEMIN_CACHE);
+  const reponses = cache.souvenirs.map((s) => chercherDansCache(cache, s)!);
+
+  it('donne aux pistes une photo locale, jamais pixabay.com/get/', () => {
+    for (const reponse of reponses) {
+      for (const piste of reponse.pistes) {
+        assert.match(
+          piste.photo?.url ?? '',
+          /^\/photos-cache\/\d{2}-image\.jpg$/,
+        );
+      }
+    }
+  });
+
+  it('a 3 pistes par souvenir, sauf les n° 5, 7 et 11 (aucune)', () => {
+    assert.deepEqual(
+      reponses.map((r) => r.pistes.length),
+      [3, 3, 3, 3, 0, 3, 0, 3, 3, 3, 0, 3, 3, 3, 3],
+    );
   });
 });

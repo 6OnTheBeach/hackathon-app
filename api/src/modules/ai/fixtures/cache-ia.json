@@ -20,12 +20,95 @@
             "description": "Des épices chaudes dans la lumière du soir."
           },
           "roue": [
-            { "famille": "Spicy", "pourcentage": 60 },
-            { "famille": "Gourmand", "pourcentage": 40 }
+            {
+              "famille": "Spicy",
+              "pourcentage": 60
+            },
+            {
+              "famille": "Gourmand",
+              "pourcentage": 40
+            }
           ],
           "limites_catalogue": [],
           "informations_manquantes": [],
-          "brief": "Un parfum épicé qui évoque un souk au crépuscule."
+          "brief": "Un parfum épicé qui évoque un souk au crépuscule.",
+          "pistes": [
+            {
+              "id": "p1-A",
+              "lettre": "A",
+              "nom": "Safran doré",
+              "citation": "Une citation.",
+              "composition": [
+                {
+                  "famille": "Spicy",
+                  "pourcentage": 60
+                },
+                {
+                  "famille": "Woody",
+                  "pourcentage": 40
+                }
+              ],
+              "matieres": ["Safranal", "Azarbre"],
+              "detail_matieres": [],
+              "mot_image": "x",
+              "photo": {
+                "requete": "x",
+                "url_image": "https://pixabay.com/get/g1A_640.jpg",
+                "url_grande": "https://pixabay.com/get/g1A_1280.jpg",
+                "description": "x",
+                "photographe": "Zoé",
+                "url_pixabay": "https://pixabay.com/fr/photos/piste-1A/",
+                "credit": "Photo : Zoé sur Pixabay"
+              }
+            },
+            {
+              "id": "p1-B",
+              "lettre": "B",
+              "nom": "Ombre du souk",
+              "citation": "Une citation.",
+              "composition": [
+                {
+                  "famille": "Spicy",
+                  "pourcentage": 60
+                },
+                {
+                  "famille": "Woody",
+                  "pourcentage": 40
+                }
+              ],
+              "matieres": ["Safranal", "Azarbre"],
+              "detail_matieres": [],
+              "mot_image": "x",
+              "photo": {
+                "requete": "x",
+                "url_image": "https://pixabay.com/get/g1B_640.jpg",
+                "url_grande": "https://pixabay.com/get/g1B_1280.jpg",
+                "description": "x",
+                "photographe": "Zoé",
+                "url_pixabay": "https://pixabay.com/fr/photos/piste-1B/",
+                "credit": "Photo : Zoé sur Pixabay"
+              }
+            },
+            {
+              "id": "p1-C",
+              "lettre": "C",
+              "nom": "Sans composition",
+              "citation": "Une citation.",
+              "matieres": ["Safranal", "Azarbre"],
+              "detail_matieres": [],
+              "mot_image": "x",
+              "photo": {
+                "requete": "x",
+                "url_image": "https://pixabay.com/get/g1C_640.jpg",
+                "url_grande": "https://pixabay.com/get/g1C_1280.jpg",
+                "description": "x",
+                "photographe": "Zoé",
+                "url_pixabay": "https://pixabay.com/fr/photos/piste-1C/",
+                "credit": "Photo : Zoé sur Pixabay"
+              }
+            }
+          ],
+          "limites_pistes": ["ignoré"]
         },
         "model": "ministral-3:8b",
         "sources": [],
@@ -43,7 +126,10 @@
               "url_pixabay": "https://pixabay.com/photos/marche-2/"
             }
           },
-          "moment": { "mot": "fin de journée", "image": null },
+          "moment": {
+            "mot": "fin de journée",
+            "image": null
+          },
           "elements": [
             {
               "mot": "safran",
@@ -86,7 +172,42 @@
             "nom": "Fraîcheur après l'averse",
             "description": "Un vert humide et lumineux."
           },
-          "roue": [{ "famille": "Green", "pourcentage": 100 }]
+          "roue": [
+            {
+              "famille": "Green",
+              "pourcentage": 100
+            }
+          ],
+          "pistes": [
+            {
+              "id": "p2-A",
+              "lettre": "A",
+              "nom": "Pluie de jade",
+              "citation": "Une citation.",
+              "composition": [
+                {
+                  "famille": "Spicy",
+                  "pourcentage": 60
+                },
+                {
+                  "famille": "Woody",
+                  "pourcentage": 40
+                }
+              ],
+              "matieres": ["Safranal", "Azarbre"],
+              "detail_matieres": [],
+              "mot_image": "x",
+              "photo": {
+                "requete": "x",
+                "url_image": "https://pixabay.com/get/g2A_640.jpg",
+                "url_grande": "https://pixabay.com/get/g2A_1280.jpg",
+                "description": "x",
+                "photographe": "Zoé",
+                "url_pixabay": "https://pixabay.com/fr/photos/piste-2A/",
+                "credit": "Photo : Zoé sur Pixabay"
+              }
+            }
+          ]
         },
         "model": "ministral-3:8b",
         "sources": []

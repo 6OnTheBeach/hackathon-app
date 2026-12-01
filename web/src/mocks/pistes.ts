@@ -1,10 +1,10 @@
 // Données de démonstration : les pistes « imaginées par nos parfumeurs »
-// (écran 07). Aucune route de l'API ne les fournit : elles sont simulées
-// ici, une liste par scénario du fournisseur fictif de l'API
-// (api/src/modules/ai/mock-scenarios.ts). Solution temporaire : ces mêmes
-// listes servent aussi à 9 souvenirs du mode cache (voir
-// PISTES_PAR_SIGNATURE). Familles parmi celles de la roue ; matières parmi
-// les ingrédients du catalogue utilisés par ces scénarios.
+// (écran 07) en mode mock, où l'API n'en renvoie pas (en modes cache et
+// data, les pistes viennent de l'API : voir ../pistes.ts). Une liste par
+// scénario du fournisseur fictif de l'API
+// (api/src/modules/ai/mock-scenarios.ts). Familles parmi celles de la roue ;
+// matières parmi les ingrédients du catalogue utilisés par ces scénarios.
+import type { Piste } from '../api.ts';
 import boisFlotte from '../assets/explorer-bois-flotte.png';
 import agrumes from '../assets/explorer-agrumes.png';
 import epices from '../assets/explorer-epices.png';
@@ -14,17 +14,9 @@ import sousLeau from '../assets/explorer-sous-l-eau.png';
 import pluie from '../assets/brief-pluie.png';
 import interieur from '../assets/produit-interieur.png';
 
-export type PisteDemo = {
-  // Unique d'un scénario à l'autre : la commande les mélange sans erreur
-  id: string;
-  lettre: string;
-  nom: string;
-  citation: string;
-  // Les familles et leur part (total 100)
-  composition: { famille: string; pourcentage: number }[];
-  matieres: string[];
-  photo: string;
-};
+// Une piste de l'API, avec une image importée pour photo (sans crédit).
+// id : unique d'un scénario à l'autre ; composition : total 100
+export type PisteDemo = Omit<Piste, 'photo'> & { photo: string };
 
 // Les couleurs des familles, reprises de la roue de la maquette
 export const COULEURS_FAMILLES: Record<string, string> = {
@@ -173,32 +165,17 @@ const VAGUE: PisteDemo[] = [
 ];
 
 // Le souvenir est reconnu au nom de sa signature (signature.nom), à garder
-// identique, accents et apostrophes compris, à celui que l'API renvoie
+// identique, accents et apostrophes compris, à celui des scénarios de
+// mock-scenarios.ts
 const PISTES_PAR_SIGNATURE: Record<string, PisteDemo[]> = {
-  // Mode mock : les scénarios de mock-scenarios.ts
   "Fraîcheur après l'averse": TROPICAL,
   'Plage au matin': PLAGE,
   'Souk au crépuscule': EPICES,
   'Maison d’enfance': VAGUE,
-  // Mode cache (AI_PROVIDER=cache) : solution temporaire, la Data/IA ne
-  // fournissant pas de pistes. 9 souvenirs de
-  // api/src/modules/ai/cache/cache-ia.json réutilisent les jeux ci-dessus ;
-  // les 6 autres restent sans pistes. Correspondance à refaire si la Data/IA
-  // régénère le cache (les noms de signature peuvent alors changer)
-  'Serenité Tropicale': TROPICAL,
-  'Paradis tropical monoï': TROPICAL,
-  'Brise Bretonne': PLAGE,
-  'Lisbonne iodée': PLAGE,
-  'Figuier méditerranéen': PLAGE,
-  "Éclats de l'Amalfi": PLAGE,
-  'Souk Marrakech Crépuscule': EPICES,
-  'Nostalgie Douceur Domestique': VAGUE,
-  "Rêve d'enfance": VAGUE,
 };
 
-// Les pistes simulées pour cette signature ; aucune si elle n'est pas dans
-// la correspondance ci-dessus (réponse de la vraie IA, autre souvenir du
-// cache) : l'écran annonce alors que les parfumeurs préparent les pistes
+// Les pistes simulées pour cette signature (mode mock) ; aucune si elle
+// n'est pas dans la correspondance ci-dessus
 export function pistesPour(signature: string): PisteDemo[] {
   return PISTES_PAR_SIGNATURE[signature] ?? [];
 }

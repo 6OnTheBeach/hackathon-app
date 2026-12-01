@@ -1,4 +1,4 @@
-import type { PisteDemo } from '../mocks/pistes.ts';
+import type { PisteAffichee } from '../pistes.ts';
 
 // Les lignes du panier : une par piste choisie, avec sa photo, ses formats et
 // son nombre d'échantillons. Partagées par le panier de l'écran 07 · Pistes
@@ -29,7 +29,7 @@ export function formatsChoisis(formats: string[]): FormatEchantillon[] {
 
 type Props = {
   // Les pistes choisies, dans l'ordre d'affichage
-  pistes: PisteDemo[];
+  pistes: PisteAffichee[];
   // Quantité par piste (identifiant de piste → quantité)
   quantites: Record<string, number>;
   formats: string[];
@@ -64,7 +64,12 @@ export function LignesPanier({
     <ul className="panier-lignes">
       {pistes.map((p) => (
         <li key={p.id}>
-          <img src={p.photo} alt="" />
+          {/* Sans photo : une vignette neutre, à la même place */}
+          {p.image ? (
+            <img src={p.image} alt="" />
+          ) : (
+            <span className="panier-vignette-vide" aria-hidden="true" />
+          )}
           <span className="panier-ligne-texte">
             <strong>
               Piste {p.lettre}, {p.nom}

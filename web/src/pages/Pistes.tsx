@@ -8,13 +8,14 @@ import {
   LignesPanier,
   type FormatEchantillon,
 } from '../components/LignesPanier.tsx';
-import { COULEURS_FAMILLES, pistesPour } from '../mocks/pistes.ts';
+import { COULEURS_FAMILLES } from '../mocks/pistes.ts';
+import type { PisteAffichee } from '../pistes.ts';
 
 // Écran « 07 · Vos pistes et panier » de la maquette Figma : les pistes
 // imaginées par les parfumeurs, la forme des échantillons, et le panier
 
-// Les pistes viennent de mocks/pistes.ts : des données de démonstration,
-// choisies selon la signature (aucune route de l'API ne les fournit)
+// Les pistes viennent de pistes.ts : celles de l'IA (API), ou celles de
+// démonstration en mode mock (simulees)
 
 const NOMBRES = ['aucune', 'une', 'deux', 'trois', 'quatre', 'cinq'];
 
@@ -59,6 +60,10 @@ export function nombreEchantillons(commande: Commande): number {
 
 type Props = {
   signature: string;
+  // Les pistes du souvenir (pistes.ts)
+  pistes: PisteAffichee[];
+  // Pistes de démonstration (mode mock) : l'écran le signale
+  simulees: boolean;
   commande: Commande;
   onCommandeChange: (commande: Commande) => void;
   // Le nombre d'échantillons déjà mis au panier (null : rien d'ajouté)
@@ -71,6 +76,8 @@ type Props = {
 
 export function Pistes({
   signature,
+  pistes,
+  simulees,
   commande,
   onCommandeChange,
   auPanier,
@@ -78,7 +85,6 @@ export function Pistes({
   onRetour,
   onSuivant,
 }: Props) {
-  const pistes = pistesPour(signature);
   const choisies = pistes.filter((p) => p.id in commande.pistes);
   const nombre = NOMBRES[pistes.length] ?? String(pistes.length);
   const echantillons = nombreEchantillons(commande);
@@ -113,11 +119,14 @@ export function Pistes({
       <div className="pistes-contenu">
         <div className="pistes-gauche">
           <div className="pistes-titre">
-            <span className="pistes-nouveau">
-              <span aria-hidden="true" />
-              Nouveau&nbsp;: {pistes.length} piste{pistes.length > 1 ? 's' : ''}{' '}
-              disponible{pistes.length > 1 ? 's' : ''}
-            </span>
+            {pistes.length > 0 && (
+              <span className="pistes-nouveau">
+                <span aria-hidden="true" />
+                Nouveau&nbsp;: {pistes.length} piste
+                {pistes.length > 1 ? 's' : ''} disponible
+                {pistes.length > 1 ? 's' : ''}
+              </span>
+            )}
             <h1>
               {pistes.length === 0
                 ? 'Nos parfumeurs préparent vos pistes'
@@ -125,10 +134,10 @@ export function Pistes({
             </h1>
             <p>
               {pistes.length === 0
-                ? `Les pistes de démonstration n'existent que pour les souvenirs d'exemple. Votre souvenir « ${signature} » recevra les siennes de nos parfumeurs.`
+                ? `Nous n'avons pas trouvé assez de matières du catalogue Givaudan pour composer des pistes fidèles à votre souvenir « ${signature} ». Nos parfumeurs vous en proposeront.`
                 : `${pistes.length > 1 ? 'Toutes partent' : 'Elle part'} de votre souvenir « ${signature} ». Choisissez celles que vous voulez sentir\u00A0: elles s’ajoutent à votre panier, à droite.`}
             </p>
-            {pistes.length > 0 && (
+            {simulees && pistes.length > 0 && (
               <p className="pistes-demo info-demo">
                 <IconeInfo />
                 <span>
@@ -148,9 +157,14 @@ export function Pistes({
                   key={piste.id}
                   className={choisie ? 'piste choisie' : 'piste'}
                 >
+                  {/* Sans photo : le fond de couleur de .piste-photo */}
                   <div
                     className="piste-photo"
-                    style={{ backgroundImage: `url(${piste.photo})` }}
+                    style={
+                      piste.image
+                        ? { backgroundImage: `url(${piste.image})` }
+                        : undefined
+                    }
                   >
                     <span className="piste-lettre">Piste {piste.lettre}</span>
                     <button
@@ -164,6 +178,16 @@ export function Pistes({
                     </button>
                   </div>
                   <div className="piste-corps">
+                    {piste.credit && (
+                      <a
+                        className="image-credit piste-credit"
+                        href={piste.credit.lien}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {piste.credit.texte}
+                      </a>
+                    )}
                     <h2>{piste.nom}</h2>
                     <p className="piste-citation">« {piste.citation} »</p>
                     <div className="piste-composition">
