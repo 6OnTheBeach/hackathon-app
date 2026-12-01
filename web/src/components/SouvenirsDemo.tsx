@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { SouvenirDemo } from '../api.ts';
+import { useEffect, useState } from 'react';
+import { getSouvenirsDemo, type SouvenirDemo } from '../api.ts';
 
 // Les souvenirs de démo sous le champ de l'écran Raconter, 3 à la fois. La
 // flèche affiche les 3 suivants et revient au premier groupe après le
@@ -76,6 +76,29 @@ function libelle(texte: string): string {
     }
   }
   return mots.join(' ');
+}
+
+// Les souvenirs de démo, demandés à l'API à l'arrivée sur l'écran Raconter
+// (maquette ou proto). Si l'appel échoue, aucune rangée : le champ reste
+// utilisable
+export function useSouvenirsDemo(): SouvenirDemo[] {
+  const [souvenirsDemo, setSouvenirsDemo] = useState<SouvenirDemo[]>([]);
+
+  useEffect(() => {
+    let actif = true;
+    getSouvenirsDemo()
+      .then((liste) => {
+        if (actif && Array.isArray(liste)) setSouvenirsDemo(liste);
+      })
+      .catch(() => {
+        // Pas de souvenirs de démo : la rangée ne s'affiche pas
+      });
+    return () => {
+      actif = false;
+    };
+  }, []);
+
+  return souvenirsDemo;
 }
 
 type Props = {

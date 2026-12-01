@@ -11,6 +11,9 @@ COPY web/package.json web/
 # --ignore-scripts : le prepare racine (husky) n'a pas de dépôt git ici
 RUN npm ci -w web --ignore-scripts
 COPY web web
+# Le front de l'écran Raconter (web/src/config.ts) : maquette ou proto. Lu par
+# Vite à la compilation, d'où un argument de build (compose.yaml)
+ARG VITE_FRONT=maquette
 RUN npm run build -w web
 USER node
 EXPOSE 4173

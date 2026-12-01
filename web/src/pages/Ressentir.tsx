@@ -90,7 +90,7 @@ export function Ressentir({
 type Part = { famille: string; part: number; couleur: string };
 
 // Les familles avec leur part de la roue (0 à 1), plus grande en premier
-function parts(roue: Analysis['roue']): Part[] {
+export function parts(roue: Analysis['roue']): Part[] {
   const total = roue.reduce((s, f) => s + Math.max(0, f.pourcentage), 0);
   return [...roue]
     .filter((f) => f.pourcentage > 0)

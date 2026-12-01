@@ -156,6 +156,20 @@ uvicorn api:app --host 0.0.0.0 --port 8000
 
 Si l'IA est injoignable, trop lente, ou renvoie une réponse invalide, l'API répond 502 avec un message clair (affiché par le front), et le souvenir reste enregistré, sans analyse.
 
+### Le front : maquette ou proto
+
+Le front choisit l'interface de l'écran **Racontez votre souvenir** avec `VITE_FRONT` :
+
+| `VITE_FRONT`        | Interface                                                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `maquette` (défaut) | la maquette Figma                                                                                                                                                                                                                          |
+| `proto`             | le prototype `docs/prototype/scent-journey-proto.html`, avec les mêmes appels à l'API. Un interrupteur **Mes modifications** (mémorisé dans le navigateur) applique nos changements au prototype, dont le bouton **Analyser mon souvenir** |
+
+La variable est lue par Vite à la compilation :
+
+- **Avec `npm run dev`** : `VITE_FRONT=proto` dans `web/.env` (modèle : `web/.env.example`), puis relancer `npm run dev`.
+- **Avec docker compose** : `VITE_FRONT=proto docker compose up --build` (`--build` : la valeur est fixée dans l'image).
+
 ---
 
 ## Au quotidien

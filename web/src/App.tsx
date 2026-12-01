@@ -10,6 +10,7 @@ import {
 } from './api.ts';
 import { BandeauDemo } from './components/BandeauDemo.tsx';
 import { Header } from './components/Header.tsx';
+import { FRONT } from './config.ts';
 import { Accueil } from './pages/Accueil.tsx';
 import { APropos } from './pages/APropos.tsx';
 import { Compte, type CompteSaisie } from './pages/Compte.tsx';
@@ -22,6 +23,7 @@ import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
 import { Raconter } from './pages/Raconter.tsx';
+import { RaconterProto } from './pages/RaconterProto.tsx';
 import { Ressentir } from './pages/Ressentir.tsx';
 import { pistesDuSouvenir } from './pistes.ts';
 
@@ -248,7 +250,9 @@ export function App() {
           onCommencer={() => aller(dernierEcran)}
         />
       )}
-      {ecran === 'raconter' && (
+      {/* VITE_FRONT=proto : l'interface du prototype, mêmes props et même
+          logique */}
+      {ecran === 'raconter' && FRONT === 'maquette' && (
         <Raconter
           text={text}
           onTextChange={setText}
@@ -256,6 +260,17 @@ export function App() {
           perime={perime}
           onAnalyser={() => void analyser()}
           onSuivant={() => aller('explorer')}
+        />
+      )}
+      {ecran === 'raconter' && FRONT === 'proto' && (
+        <RaconterProto
+          text={text}
+          onTextChange={setText}
+          state={state}
+          perime={perime}
+          onAnalyser={() => void analyser()}
+          onSuivant={() => aller('explorer')}
+          onAccueil={() => aller('accueil')}
         />
       )}
       {ecran === 'explorer' && (

@@ -23,6 +23,12 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
   `api/src/modules/ai/cache/cache-ia.json`, sans service externe ; l'API
   refuse de démarrer sans ce fichier). Dans `api/.env`
   pour `npm run dev`, dans l'environnement du shell pour `docker compose up`.
+- Le front : `VITE_FRONT=maquette` (défaut) ou `VITE_FRONT=proto` (l'écran
+  Raconter prend l'interface de `docs/prototype/scent-journey-proto.html`,
+  avec l'interrupteur « Mes modifications »). Lue par Vite à la compilation :
+  dans `web/.env` pour `npm run dev` (à relancer), dans l'environnement du
+  shell pour `docker compose up --build`. `web/src/config.ts` est le seul
+  fichier du front à lire `import.meta.env`.
 - `npm run db:generate -w api` : génère une migration depuis
   `api/src/db/schema.ts`.
 - Avant de dire « fini » : `npm run lint`, `npm run format:check` et
