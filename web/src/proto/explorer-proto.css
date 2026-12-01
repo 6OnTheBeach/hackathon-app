@@ -1,0 +1,284 @@
+/* Écran Explorer du front « proto » (VITE_FRONT=proto), d'après la section
+   « explorer » de docs/prototype/scent-journey-proto.html. La base commune
+   (cadre, barre du bas, boutons) est dans proto.css ; tout ce qui suit ne
+   vaut que pour cet écran. */
+
+.proto-explorer .proto-center {
+  text-align: center;
+}
+
+.proto-explorer h1 {
+  margin: 0;
+  font-family: var(--p-sans);
+  font-size: clamp(30px, 3.3vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.proto-explorer .proto-lead {
+  max-width: 60ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* « Mes modifications » : l'image de fond (une forêt des images proposées,
+   sinon une texture neutre), derrière toute la page et hors de la zone qui
+   défile, sous un voile blanc pour que le texte reste lisible. La barre du
+   bas garde son fond blanc */
+.proto-explorer {
+  position: relative;
+  isolation: isolate;
+}
+
+.proto-explorer-fond {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.proto-explorer-fond img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proto-explorer-fond::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.proto-explorer .proto-body,
+.proto-explorer .proto-bar {
+  position: relative;
+  z-index: 1;
+}
+
+/* La grille : --colonnes et --rangees viennent d'ExplorerProto
+   (disposition) ; les rangées s'enroulent et la dernière, plus courte, est
+   centrée. Largeur : assez étroite pour que les rangées tiennent à l'écran
+   (une carte fait 419 × 600, une partie de la hauteur va au titre et à la
+   barre), sans descendre sous 150 px par carte */
+.proto-tiles {
+  --c: var(--colonnes, 4);
+  --r: var(--rangees, 2);
+  --g: clamp(10px, 1.2vw, 16px);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--g);
+  width: min(
+    100%,
+    max(
+      calc(var(--c) * 150px + (var(--c) - 1) * var(--g)),
+      calc(
+        (100svh - 420px) / var(--r) * 0.7 * var(--c) + (var(--c) - 1) * var(--g)
+      )
+    )
+  );
+  margin: 32px auto 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.proto-tiles li {
+  display: flex;
+  flex: 0 0 calc((100% - (var(--c) - 1) * var(--g)) / var(--c));
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Une carte photo : la légende en bas sur un dégradé sombre */
+.proto-tile {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  aspect-ratio: 419 / 600;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fff;
+  text-align: left;
+  transition:
+    transform 0.5s var(--p-ease),
+    box-shadow 0.35s var(--p-ease);
+}
+
+.proto-tile-ph {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.proto-tile-ph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 1.4s var(--p-ease),
+    filter 0.5s;
+}
+
+.proto-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), transparent 48%);
+}
+
+.proto-tile:hover .proto-tile-ph img {
+  transform: scale(1.05);
+}
+
+.proto-tile-cap {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 13px;
+}
+
+.proto-tile-cap b {
+  display: block;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.proto-tile-cap small {
+  display: block;
+  min-height: 1.4em;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Les familles dans <AFaire> : sur toute la largeur, même vides, et la
+   raison au-dessus (la carte coupe ce qui dépasse en bas) */
+.proto .proto-tile-cap .proto-afaire {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.proto .proto-tile-cap .proto-afaire-raison {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: auto;
+}
+
+/* Le numéro d'ordre (carte choisie) et le « + » en verre, qui devient « ✓ » */
+.proto-tile-ord {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--p-ink);
+  font-size: 12px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.35s var(--p-ease),
+    transform 0.35s var(--p-ease);
+}
+
+.proto-tile-plus {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 17px;
+  line-height: 1;
+  transition:
+    background 0.35s var(--p-ease),
+    border-color 0.35s var(--p-ease);
+}
+
+.proto-tile-plus::before {
+  content: '+';
+}
+
+/* Carte choisie : contour noir, numéro visible, « ✓ » sur fond noir */
+.proto-tile[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--p-ink);
+}
+
+.proto-tile[aria-pressed='true'] .proto-tile-ord {
+  opacity: 1;
+  transform: none;
+}
+
+.proto-tile[aria-pressed='true'] .proto-tile-plus {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+}
+
+.proto-tile[aria-pressed='true'] .proto-tile-plus::before {
+  content: '✓';
+  font-size: 13px;
+}
+
+/* Dès qu'une image est choisie, les autres sont légèrement ternies */
+.proto-tiles:has([aria-pressed='true'])
+  .proto-tile[aria-pressed='false']
+  .proto-tile-ph
+  img {
+  filter: saturate(0.7) brightness(0.92);
+}
+
+/* Le crédit de la photo, sous la carte, avec son lien */
+.proto-tile-credit {
+  padding: 0 4px;
+  color: var(--p-dim);
+  font-size: 11px;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-color: var(--p-line2);
+  text-underline-offset: 3px;
+}
+
+.proto-tile-credit:hover {
+  color: var(--p-ink);
+  text-decoration-color: var(--p-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-tile,
+  .proto-tile-ph img,
+  .proto-tile-ord,
+  .proto-tile-plus {
+    transition: none;
+  }
+}
+
+/* Écrans étroits, comme dans le prototype : 2 cartes par ligne */
+@media (max-width: 700px) {
+  .proto-tiles {
+    --c: 2;
+    width: 100%;
+  }
+}

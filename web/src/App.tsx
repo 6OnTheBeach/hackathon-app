@@ -21,6 +21,7 @@ import {
   type ConfirmationCommande,
 } from './pages/Confirmation.tsx';
 import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
+import { ExplorerProto } from './pages/ExplorerProto.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
@@ -80,7 +81,7 @@ const ETAPE_DU_PARCOURS: Partial<Record<Ecran, number>> = {
 
 // Les écrans déjà refaits en proto qui ont l'en-tête proto (l'accueil
 // affiche le sien, comme dans la maquette)
-const ECRANS_ENTETE_PROTO: Ecran[] = ['raconter'];
+const ECRANS_ENTETE_PROTO: Ecran[] = ['raconter', 'explorer'];
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
   const aa = String(date.getFullYear() % 100).padStart(2, '0');
@@ -261,7 +262,7 @@ export function App() {
       <div className={sansEntete ? 'app sans-entete' : 'app'}>
         <BandeauDemo onEnSavoirPlus={allerAPropos} />
         {/* VITE_FRONT=proto : l'en-tête du prototype sur les écrans déjà
-          refaits en proto (Raconter ; l'accueil affiche le sien) */}
+          refaits en proto (voir ECRANS_ENTETE_PROTO ; l'accueil affiche le sien) */}
         {!sansEntete && enteteProto && (
           <HeaderProto
             panier={panier}
@@ -310,8 +311,17 @@ export function App() {
             onAccueil={() => aller('accueil')}
           />
         )}
-        {ecran === 'explorer' && (
+        {ecran === 'explorer' && FRONT === 'maquette' && (
           <Explorer
+            images={images}
+            selection={selection}
+            onSelectionChange={setSelection}
+            onRetour={() => aller('raconter')}
+            onSuivant={() => aller('ressentir')}
+          />
+        )}
+        {ecran === 'explorer' && FRONT === 'proto' && (
+          <ExplorerProto
             images={images}
             selection={selection}
             onSelectionChange={setSelection}

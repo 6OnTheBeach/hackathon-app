@@ -14,6 +14,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 // `modifications` (useReglagesProto) dans l'écran concerné
 export const MODIFICATIONS = [
   'Le bouton « Analyser mon souvenir » sur l’écran Raconter, qui lance l’analyse comme dans la maquette',
+  'Une image de fond sur l’écran Explorer\u00A0: une forêt des images proposées, sinon une texture neutre',
 ];
 
 const CLE_MODIFICATIONS = 'scent-journey.mes-modifications';

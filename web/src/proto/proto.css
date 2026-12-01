@@ -207,3 +207,64 @@
 .proto-interrupteur[aria-pressed='true'] .proto-interrupteur-piste::after {
   transform: translateX(14px);
 }
+
+/* Le cadre d'un écran proto : la zone qui défile, puis la barre du bas,
+   toujours visible, comme les autres écrans */
+.proto-page,
+.proto-raconter {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  background: #fff;
+}
+
+.proto-body {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(24px, 5vh, 56px) var(--p-px) 48px;
+}
+
+.proto-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* La barre du bas */
+.proto-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px var(--p-px) max(14px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--p-line);
+  background: #fff;
+}
+
+.proto-bar-droite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.proto-hint {
+  color: var(--p-dim);
+  font-size: 13px;
+}
+
+.proto-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--p-line2);
+  border-radius: 999px;
+  font-size: 14px;
+  transition: border-color 0.3s;
+}
+
+.proto-back:hover {
+  border-color: var(--p-ink);
+}
