@@ -28,13 +28,27 @@ export type Analysis = {
 
 export type Journey = { id: string; createdAt: string };
 
+// Une photo qui illustre le souvenir : fichier local /photos-cache/… en mode
+// cache, adresse Pixabay en mode data
+export type Photo = {
+  role: 'souvenir' | 'lieu' | 'moment' | 'meteo' | 'emotion' | 'element';
+  mot?: string;
+  url: string;
+  credit: string;
+  lienPixabay: string;
+};
+
 export type Message = {
   id: string;
   journeyId: string;
   text: string;
   createdAt: string;
   model: string;
+  // L'origine de l'analyse : cache, direct (service Data/IA) ou mock
+  source: 'cache' | 'direct' | 'mock';
   analysis: Analysis;
+  // Liste éventuellement vide (toujours vide en mock)
+  photos: Photo[];
 };
 
 type ApiError = { status: 'error'; error: string };

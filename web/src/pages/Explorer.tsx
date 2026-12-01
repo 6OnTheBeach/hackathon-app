@@ -6,12 +6,23 @@ import fleursBlanches from '../assets/explorer-fleurs-blanches.png';
 import foretBrume from '../assets/explorer-foret-brume.png';
 import frangipanier from '../assets/explorer-frangipanier.png';
 import sousLeau from '../assets/explorer-sous-l-eau.png';
+import type { Photo } from '../api.ts';
 import { Etapes } from '../components/Etapes.tsx';
 
 // Écran « 02 · Explorer — images » de la maquette Figma
 
-// fond : la couleur de la carte le temps que la photo se charge
-export const IMAGES = [
+// fond : la couleur de la carte le temps que la photo se charge ; credit :
+// affiché sous la carte, avec un lien vers la page de la photo
+export type ImageExplorer = {
+  id: string;
+  nom: string;
+  src: string;
+  fond: string;
+  credit?: { texte: string; lien: string };
+};
+
+// Les images fixes : affichées quand le souvenir n'a pas de photo (mode mock)
+export const IMAGES: ImageExplorer[] = [
   {
     id: 'feuillage',
     nom: 'Feuillage mouillé',
@@ -42,7 +53,31 @@ export const IMAGES = [
   { id: 'epices', nom: 'Épices', src: epices, fond: '#9a5a32' },
 ];
 
+// Les rôles affichés : le moment, la météo et l'émotion ne le sont pas
+const ROLES_AFFICHES: Photo['role'][] = ['souvenir', 'lieu', 'element'];
+
+// Les photos du souvenir, en images de l'écran. Identifiant : l'adresse de
+// la photo (les rôles reviennent d'un souvenir à l'autre) ; une adresse en
+// double n'est gardée qu'une fois
+export function imagesDesPhotos(photos: Photo[]): ImageExplorer[] {
+  const images: ImageExplorer[] = [];
+  for (const photo of photos) {
+    if (!ROLES_AFFICHES.includes(photo.role)) continue;
+    if (images.some((i) => i.id === photo.url)) continue;
+    images.push({
+      id: photo.url,
+      nom: photo.mot ?? (photo.role === 'souvenir' ? 'Votre souvenir' : ''),
+      src: photo.url,
+      fond: 'var(--gris)',
+      credit: { texte: photo.credit, lien: photo.lienPixabay },
+    });
+  }
+  return images;
+}
+
 type Props = {
+  // Les images proposées : les photos du souvenir, sinon IMAGES
+  images: ImageExplorer[];
   // Les identifiants des images choisies, dans l'ordre du choix
   selection: string[];
   onSelectionChange: (selection: string[]) => void;
@@ -51,6 +86,7 @@ type Props = {
 };
 
 export function Explorer({
+  images,
   selection,
   onSelectionChange,
   onRetour,
@@ -83,7 +119,7 @@ export function Explorer({
         </div>
 
         <ul className="images" aria-label="Choix d'images">
-          {IMAGES.map((image) => {
+          {images.map((image) => {
             const rang = selection.indexOf(image.id);
             const choisie = rang !== -1;
             return (
@@ -103,6 +139,17 @@ export function Explorer({
                     </span>
                   </span>
                 </button>
+                {/* Hors du bouton : un lien dans un bouton est invalide */}
+                {image.credit && (
+                  <a
+                    className="image-credit"
+                    href={image.credit.lien}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {image.credit.texte}
+                  </a>
+                )}
               </li>
             );
           })}
