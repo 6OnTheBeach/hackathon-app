@@ -1,0 +1,228 @@
+/* Écran « Confirmation » du front « proto » (VITE_FRONT=proto), d'après
+   la section « confirmation » de docs/prototype/scent-journey-proto.html
+   (.thanks, .okstrips, .track, .st, .kv). La base commune est dans
+   proto.css, le bouton lien (.proto-link) dans accueil-proto.css. Sans
+   tailles en pixels fixes, sauf les bordures fines. */
+
+/* Deux colonnes : les photos des pistes, puis le texte */
+.proto-ok {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.875rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.proto-ok h1 {
+  font-size: clamp(1.875rem, 3.3vw, 3rem);
+}
+
+/* Les photos des pistes commandées, légèrement inclinées */
+.proto-ok-photos {
+  position: relative;
+  height: min(56vh, 30rem);
+}
+
+.proto-ok-photos figure {
+  position: absolute;
+  margin: 0;
+  width: 52%;
+  aspect-ratio: 3 / 4;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 0.3125rem solid #fff;
+  background: var(--p-soft2);
+  box-shadow: 0 1.875rem 3.75rem -1.875rem rgba(0, 0, 0, 0.45);
+  animation: proto-fade 1.2s var(--p-ease) both;
+}
+
+.proto-ok-photos figure:nth-child(1) {
+  left: 0;
+  top: 12%;
+  transform: rotate(-5deg);
+}
+
+.proto-ok-photos figure:nth-child(2) {
+  left: 24%;
+  top: 0;
+  z-index: 2;
+  animation-delay: 0.15s;
+}
+
+.proto-ok-photos figure:nth-child(3) {
+  left: 48%;
+  top: 14%;
+  transform: rotate(5deg);
+  animation-delay: 0.3s;
+}
+
+.proto-ok-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proto-ok-photos figcaption {
+  position: absolute;
+  left: 0.625rem;
+  bottom: 0.625rem;
+  right: 0.625rem;
+  width: fit-content;
+  max-width: calc(100% - 1.25rem);
+  padding: 0.1875rem 0.625rem;
+  border-radius: 62.4375rem;
+  background: #fff;
+  font-size: 0.71875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* La frise de suivi, en 6 étapes */
+.proto-ok-suivi {
+  position: relative;
+  margin: 1.875rem 0 0.5rem;
+}
+
+.proto-ok-suivi::before,
+.proto-ok-progression {
+  content: '';
+  position: absolute;
+  left: 8.3%;
+  top: 0.375rem;
+  height: 2px;
+}
+
+.proto-ok-suivi::before {
+  right: 8.3%;
+  background: var(--p-line);
+}
+
+.proto-ok-progression {
+  background: var(--p-acc);
+  transition: width 1.4s var(--p-ease);
+}
+
+.proto-ok-suivi ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-ok-suivi li {
+  padding: 0 0.25rem;
+  text-align: center;
+  font-size: 0.71875rem;
+  line-height: 1.35;
+  color: var(--p-dim);
+}
+
+.proto-ok-suivi li i {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--p-line2);
+  background: #fff;
+}
+
+.proto-ok-suivi li.done {
+  color: var(--p-mute);
+}
+
+.proto-ok-suivi li.done i {
+  background: var(--p-acc);
+  border-color: var(--p-acc);
+}
+
+.proto-ok-suivi li.now {
+  color: var(--p-ink);
+}
+
+.proto-ok-suivi li.now i {
+  border-color: var(--p-acc);
+  box-shadow: 0 0 0 0.25rem var(--p-accs);
+}
+
+/* Les cases Commande, Livraison estimée et Heure */
+.proto-ok-reperes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+  gap: 0.625rem;
+  margin: 1.375rem 0 0;
+}
+
+.proto-ok-reperes div {
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--p-rs);
+  background: var(--p-soft);
+}
+
+.proto-ok-reperes dt {
+  margin-bottom: 0.125rem;
+}
+
+.proto-ok-reperes dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.proto-ok-chiffres {
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-ok-livraison {
+  margin-top: 0.875rem;
+}
+
+.proto-ok-actions {
+  margin-top: 1.875rem;
+  gap: 1.25rem;
+}
+
+/* Écran étroit : une colonne, la frise à la verticale */
+@media (max-width: 56.25rem) {
+  .proto-ok {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto-ok-photos {
+    height: min(40vh, 20rem);
+  }
+
+  .proto-ok-suivi::before,
+  .proto-ok-progression {
+    display: none;
+  }
+
+  .proto-ok-suivi ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .proto-ok-suivi li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  .proto-ok-suivi li i {
+    flex: none;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-ok-photos figure {
+    animation: none;
+  }
+
+  .proto-ok-progression {
+    transition: none;
+  }
+}

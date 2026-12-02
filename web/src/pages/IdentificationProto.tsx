@@ -43,6 +43,16 @@ export const SAISIE_VIDE: CompteSaisie = {
   sms: false,
 };
 
+// Le compte fictif du bouton « Remplir pour la démo » : une adresse
+// example.com (réservée, jamais livrée) et un mot de passe de démonstration
+// qui respecte la règle (8 caractères, un chiffre). Rien n'est envoyé
+const COMPTE_DEMO = {
+  prenom: 'Camille',
+  nom: 'Martin',
+  email: 'camille.martin@example.com',
+  motDePasse: 'Demo2026!',
+} satisfies Partial<CompteSaisie>;
+
 // La solidité du mot de passe (le prototype) : de 0 à 4
 function solidite(mot: string): number {
   return Math.min(
@@ -100,6 +110,13 @@ export function IdentificationProto({
     valeur: CompteSaisie[K],
   ) {
     onSaisieChange({ ...saisie, [cle]: valeur });
+  }
+
+  // Remplit le prénom, le nom, l'email et le mot de passe ; le reste de la
+  // saisie (entreprise, consentement…) ne change pas
+  function remplirDemo() {
+    onSaisieChange({ ...saisie, ...COMPTE_DEMO });
+    setErreur('');
   }
 
   // Un message à la fois, le focus sur le champ en cause (le prototype)
@@ -225,6 +242,13 @@ export function IdentificationProto({
 
                   {mode === 'creer' ? (
                     <form className="proto-form" noValidate onSubmit={creer}>
+                      <button
+                        type="button"
+                        className="proto-lien proto-remplir-demo"
+                        onClick={remplirDemo}
+                      >
+                        Remplir pour la démo
+                      </button>
                       <div className="proto-f2">
                         <Champ etiquette="Prénom" id="proto-id-prenom">
                           <input

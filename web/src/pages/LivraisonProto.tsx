@@ -41,6 +41,14 @@ export const ADRESSE_PROTO_VIDE: AdresseProto = {
   pays: 'France',
 };
 
+// L'adresse fictive du bouton « Remplir pour la démo »
+const ADRESSE_DEMO: AdresseProto = {
+  adresse: '12 rue des Lilas',
+  codePostal: '75011',
+  ville: 'Paris',
+  pays: 'France',
+};
+
 const PAYS = [
   'France',
   'Belgique',
@@ -96,6 +104,12 @@ export function LivraisonProto({
 
   function changerAdresse(cle: keyof AdresseProto, valeur: string) {
     onAdresseChange({ ...adresse, [cle]: valeur });
+  }
+
+  // Remplit l'adresse, le code postal, la ville et le pays
+  function remplirDemo() {
+    onAdresseChange(ADRESSE_DEMO);
+    setErreur('');
   }
 
   function confirmer() {
@@ -162,6 +176,13 @@ export function LivraisonProto({
                 </fieldset>
               ) : (
                 <>
+                  <button
+                    type="button"
+                    className="proto-lien proto-remplir-demo"
+                    onClick={remplirDemo}
+                  >
+                    Remplir pour la démo
+                  </button>
                   <Champ etiquette="Adresse" id="proto-liv-adresse">
                     <input
                       id="proto-liv-adresse"

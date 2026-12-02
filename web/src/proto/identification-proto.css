@@ -10,21 +10,6 @@
   margin: 0;
 }
 
-.proto-lien {
-  min-height: 2.75rem;
-  padding: 0 0.125rem;
-  color: var(--p-mute);
-  font-size: 0.875rem;
-  text-decoration: underline;
-  text-decoration-color: var(--p-line2);
-  text-underline-offset: 0.3125rem;
-}
-
-.proto-lien:hover {
-  color: var(--p-ink);
-  text-decoration-color: var(--p-ink);
-}
-
 /* Les deux onglets : une bascule à deux boutons */
 .proto-seg2 {
   display: inline-flex;

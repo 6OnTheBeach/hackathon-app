@@ -21,6 +21,7 @@ import {
   Confirmation,
   type ConfirmationCommande,
 } from './pages/Confirmation.tsx';
+import { ConfirmationProto } from './pages/ConfirmationProto.tsx';
 import { DistillationProto } from './pages/DistillationProto.tsx';
 import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
 import { ExplorerProto } from './pages/ExplorerProto.tsx';
@@ -122,7 +123,16 @@ const ECRANS_ENTETE_PROTO: Ecran[] = [
   'selection',
   'identification',
   'livraisonProto',
+  // Sans étapes, comme dans le prototype
+  'confirmation',
 ];
+
+// La commande au départ du parcours : aucune piste, les formats choisis
+// dans la maquette
+const COMMANDE_INITIALE: Commande = {
+  pistes: {},
+  formats: ['Mouillettes parfumées', 'Dans vos produits'],
+};
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
   const aa = String(date.getFullYear() % 100).padStart(2, '0');
@@ -156,10 +166,7 @@ export function App() {
   const [questionProjet, setQuestionProjet] = useState(1);
   // Les formats choisis dans la maquette, par défaut ; les pistes sont
   // choisies à l'arrivée sur l'écran (voir allerAuxPistes)
-  const [commande, setCommande] = useState<Commande>({
-    pistes: {},
-    formats: ['Mouillettes parfumées', 'Dans vos produits'],
-  });
+  const [commande, setCommande] = useState<Commande>(COMMANDE_INITIALE);
   // Le nombre d'échantillons mis au panier (null : rien d'ajouté)
   const [auPanier, setAuPanier] = useState<number | null>(null);
   // Front proto : le panneau du panier, ouvert par l'icône de l'en-tête
@@ -257,6 +264,27 @@ export function App() {
     aller('confirmation');
   }
 
+  // Front proto, « Nouveau souvenir » de la Confirmation : le parcours repart
+  // de zéro (souvenir, analyse, images, projet, commande et confirmation, qui
+  // n'est plus accessible), comme dans le prototype. Le compte, l'adresse
+  // saisie, l'adresse et le mode de livraison sont gardés ; la note et les
+  // conditions, propres à une commande, sont remises à zéro
+  function nouveauSouvenir() {
+    setText('');
+    setTexteAnalyse(null);
+    setJourneyId(null);
+    setState({ kind: 'idle' });
+    setSelection([]);
+    setProjet({ produits: [], marches: [] });
+    setQuestionProjet(1);
+    setCommande(COMMANDE_INITIALE);
+    setAuPanier(null);
+    setLivraison({ ...livraison, note: '', conditions: false });
+    setConfirmation(null);
+    setPanierOuvert(false);
+    aller('raconter');
+  }
+
   // Front proto, sans « Mes modifications » : l'écran Distillation occupe
   // l'attente de la même analyse, lancée au clic ; il passe à Explorer si
   // elle réussit, revient à Raconter sinon
@@ -317,14 +345,18 @@ export function App() {
   const panierMaquette = ecran === 'confirmation' ? 0 : (auPanier ?? 0);
   // Front proto : le compteur suit la commande en direct, comme dans le
   // prototype (les pistes du souvenir affiché seulement)
-  const panierProto = nombreEchantillons({
-    pistes: Object.fromEntries(
-      pistes
-        .filter((p) => p.id in commande.pistes)
-        .map((p) => [p.id, commande.pistes[p.id] ?? 0]),
-    ),
-    formats: commande.formats,
-  });
+  // La commande passée, le panier se vide, comme dans la maquette
+  const panierProto =
+    ecran === 'confirmation'
+      ? 0
+      : nombreEchantillons({
+          pistes: Object.fromEntries(
+            pistes
+              .filter((p) => p.id in commande.pistes)
+              .map((p) => [p.id, commande.pistes[p.id] ?? 0]),
+          ),
+          formats: commande.formats,
+        });
   const panier = FRONT === 'proto' ? panierProto : panierMaquette;
   // L'accueil et l'écran Compte n'ont pas d'en-tête en haut de la grille :
   // l'accueil pose le sien sur la photo du bandeau, Compte n'en a pas
@@ -583,7 +615,23 @@ export function App() {
         {/* Pas de retour possible : la commande est passée */}
         {ecran === 'confirmation' &&
           state.kind === 'done' &&
-          confirmation !== null && (
+          confirmation !== null &&
+          FRONT === 'proto' && (
+            <ConfirmationProto
+              signature={state.analysis.signature.nom}
+              pistes={pistes}
+              commande={commande}
+              compte={compte}
+              livraison={livraison}
+              adresse={adresseProto}
+              confirmation={confirmation}
+              onNouveauSouvenir={nouveauSouvenir}
+            />
+          )}
+        {ecran === 'confirmation' &&
+          state.kind === 'done' &&
+          confirmation !== null &&
+          FRONT === 'maquette' && (
             <Confirmation
               pistes={pistes}
               commande={commande}
