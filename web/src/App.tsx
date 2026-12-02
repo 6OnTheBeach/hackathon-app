@@ -11,6 +11,7 @@ import {
 import { BandeauDemo } from './components/BandeauDemo.tsx';
 import { Header } from './components/Header.tsx';
 import { HeaderProto } from './components/HeaderProto.tsx';
+import { PanierProto } from './components/PanierProto.tsx';
 import { FRONT } from './config.ts';
 import { Accueil } from './pages/Accueil.tsx';
 import { AccueilProto } from './pages/AccueilProto.tsx';
@@ -135,6 +136,8 @@ export function App() {
   });
   // Le nombre d'échantillons mis au panier (null : rien d'ajouté)
   const [auPanier, setAuPanier] = useState<number | null>(null);
+  // Front proto : le panneau du panier, ouvert par l'icône de l'en-tête
+  const [panierOuvert, setPanierOuvert] = useState(false);
   // Le formulaire de l'écran Compte : retrouvé tel quel après un retour aux
   // pistes. Rien n'est enregistré, le mot de passe compris
   const [compte, setCompte] = useState<CompteSaisie>({
@@ -279,7 +282,18 @@ export function App() {
     state.kind === 'done' ? imagesDesPhotos(state.photos) : [];
   const images = photosAffichees.length > 0 ? photosAffichees : IMAGES;
   const premiereImage = images.find((i) => i.id === selection[0])?.src;
-  const panier = ecran === 'confirmation' ? 0 : (auPanier ?? 0);
+  const panierMaquette = ecran === 'confirmation' ? 0 : (auPanier ?? 0);
+  // Front proto : le compteur suit la commande en direct, comme dans le
+  // prototype (les pistes du souvenir affiché seulement)
+  const panierProto = nombreEchantillons({
+    pistes: Object.fromEntries(
+      pistes
+        .filter((p) => p.id in commande.pistes)
+        .map((p) => [p.id, commande.pistes[p.id] ?? 0]),
+    ),
+    formats: commande.formats,
+  });
+  const panier = FRONT === 'proto' ? panierProto : panierMaquette;
   // L'accueil et l'écran Compte n'ont pas d'en-tête en haut de la grille :
   // l'accueil pose le sien sur la photo du bandeau, Compte n'en a pas
   const sansEntete = ecran === 'accueil' || ecran === 'compte';
@@ -298,6 +312,7 @@ export function App() {
             panier={panier}
             onAccueil={() => aller('accueil')}
             etape={ETAPE_DU_PARCOURS[ecran] ?? null}
+            onPanier={() => setPanierOuvert(true)}
           />
         )}
         {!sansEntete && !enteteProto && (
@@ -309,6 +324,7 @@ export function App() {
             panier={panier}
             onAccueil={() => aller('accueil')}
             onCommencer={() => aller(dernierEcran)}
+            onPanier={() => setPanierOuvert(true)}
           />
         )}
         {ecran === 'accueil' && FRONT === 'maquette' && (
@@ -486,6 +502,21 @@ export function App() {
           )}
         {ecran === 'apropos' && (
           <APropos onRevenir={() => aller(avantAPropos)} />
+        )}
+        {/* Le panneau du panier : la même commande que la page Pistes ;
+            « Commander » fait comme elle (au panier, puis Compte) */}
+        {FRONT === 'proto' && (
+          <PanierProto
+            ouvert={panierOuvert}
+            onFermer={() => setPanierOuvert(false)}
+            pistes={pistes}
+            commande={commande}
+            onCommandeChange={setCommande}
+            onCommander={() => {
+              setAuPanier(nombreEchantillons(commande));
+              aller('compte');
+            }}
+          />
         )}
       </div>
     </ReglagesProto>

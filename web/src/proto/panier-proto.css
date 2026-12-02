@@ -1,0 +1,193 @@
+/* Le panneau « Votre panier » du front « proto » (VITE_FRONT=proto),
+   d'après « cartOv » de docs/prototype/scent-journey-proto.html. La base
+   commune (boutons, textes) est dans proto.css. Sans tailles en pixels
+   fixes, sauf les bordures fines. */
+
+/* Le <dialog> couvre toute la fenêtre. Son ::backdrop reste transparent et
+   sans animation (un fondu dessus saccade par-dessus le flou de l'en-tête) :
+   le fond assombri est un bloc plein écran (.proto-scrim), sous le tiroir
+   qui glisse depuis la droite, comme dans le prototype */
+.proto-panier {
+  --p-gut: clamp(0.5rem, 1vw, 0.875rem);
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: clip;
+}
+
+.proto-panier::backdrop {
+  background: transparent;
+}
+
+.proto-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.28);
+}
+
+.proto-drawer {
+  position: absolute;
+  top: var(--p-gut);
+  right: var(--p-gut);
+  bottom: var(--p-gut);
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, calc(100% - 2 * var(--p-gut)));
+  padding: 1.625rem clamp(1.25rem, 2.4vw, 2rem);
+  border-radius: 1.5rem;
+  background: #fff;
+  overflow: auto;
+}
+
+.proto-panier[open] .proto-drawer {
+  animation: proto-tiroir 0.6s var(--p-ease);
+}
+
+@keyframes proto-tiroir {
+  from {
+    transform: translateX(110%);
+  }
+}
+
+.proto-panier[open] .proto-scrim {
+  animation: proto-fond 0.5s ease;
+}
+
+@keyframes proto-fond {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-panier[open] .proto-drawer,
+  .proto-panier[open] .proto-scrim {
+    animation: none;
+  }
+}
+
+/* L'en-tête du tiroir : le titre et la croix */
+.proto-dhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.proto-panier .proto-dhead h2 {
+  margin: 0;
+  font-family: var(--p-sans);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.proto-x {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--p-soft);
+  font-size: 0.875rem;
+  color: var(--p-ink);
+}
+
+/* Les lignes : vignette, nom et « Piste A · format », compteur */
+.proto-panier-lignes {
+  flex: 1;
+}
+
+.proto-citem {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--p-line);
+}
+
+.proto-vial {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.proto-vial.vide {
+  background: linear-gradient(135deg, #3e5640, #1f4a50);
+}
+
+.proto-citem b {
+  display: block;
+  font-family: var(--p-serif);
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.proto-citem small {
+  font-size: 0.78125rem;
+  color: var(--p-mute);
+}
+
+.proto-qty {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 999px;
+}
+
+.proto-qty button {
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--p-soft);
+}
+
+.proto-qty button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.proto-qty span {
+  min-width: 2em;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Le bas : le nombre d'échantillons, le total, « Commander » */
+.proto-sum {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+  color: var(--p-mute);
+}
+
+.proto-sum.t {
+  margin-top: 0.625rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--p-line2);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--p-ink);
+}
+
+.proto-panier-commander {
+  width: 100%;
+  margin-top: 1.125rem;
+}

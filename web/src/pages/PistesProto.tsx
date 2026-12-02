@@ -101,26 +101,19 @@ export function PistesProto({
   const { modifications } = useReglagesProto();
   const echantillons = nombreEchantillons(commande);
 
-  // La commande suit la version affichée : sans « Mes modifications »,
-  // comme dans le prototype, une piste cochée compte pour 1 et il reste au
-  // moins un format ; à chaque bascule, les formats cochés absents de
-  // l'autre liste sont décochés
+  // Les formats suivent la version affichée : sans « Mes modifications »,
+  // comme dans le prototype, il reste au moins un format ; à chaque
+  // bascule, les formats cochés absents de l'autre liste sont décochés.
+  // Une piste cochée compte pour 1 ; le panier de l'en-tête (PanierProto)
+  // peut changer sa quantité
   useEffect(() => {
     const permis = modifications ? NOMS_MAQUETTE : NOMS_PROTO;
     let formats = commande.formats.filter((f) => permis.includes(f));
     if (!modifications && formats.length === 0) formats = [FORMAT_PAR_DEFAUT];
-    const quantitesAUn =
-      !modifications && Object.values(commande.pistes).some((q) => q !== 1);
     const formatsChanges =
       formats.length !== commande.formats.length ||
       formats.some((f, i) => f !== commande.formats[i]);
-    if (!quantitesAUn && !formatsChanges) return;
-    onCommandeChange({
-      pistes: quantitesAUn
-        ? Object.fromEntries(Object.keys(commande.pistes).map((id) => [id, 1]))
-        : commande.pistes,
-      formats,
-    });
+    if (formatsChanges) onCommandeChange({ ...commande, formats });
   }, [modifications, commande, onCommandeChange]);
   const nombre = NOMBRES[pistes.length] ?? String(pistes.length);
   const pluriel = pistes.length > 1 ? 's' : '';

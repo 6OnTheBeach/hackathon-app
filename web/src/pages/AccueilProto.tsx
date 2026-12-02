@@ -26,6 +26,8 @@ type Props = {
   panier: number;
   onAccueil: () => void;
   onCommencer: () => void;
+  // L'icône panier de l'en-tête ouvre le panneau du panier
+  onPanier?: () => void;
 };
 
 // L'ordre d'apparition d'un bloc (animation .ln du prototype)
@@ -116,7 +118,12 @@ const PARCOURS = [
   },
 ];
 
-export function AccueilProto({ panier, onAccueil, onCommencer }: Props) {
+export function AccueilProto({
+  panier,
+  onAccueil,
+  onCommencer,
+  onPanier,
+}: Props) {
   // <dialog> natif : showModal() gère Échap, le focus et le fond inerte, et
   // rend le focus au lien « Comment ça marche » à la fermeture
   const fenetre = useRef<HTMLDialogElement>(null);
@@ -142,7 +149,12 @@ export function AccueilProto({ panier, onAccueil, onCommencer }: Props) {
 
   return (
     <div className="proto-accueil-defilement">
-      <HeaderProto panier={panier} onAccueil={onAccueil} etape={null} />
+      <HeaderProto
+        panier={panier}
+        onAccueil={onAccueil}
+        etape={null}
+        onPanier={onPanier}
+      />
 
       <div className="proto proto-accueil">
         <section className="proto-hero ln" aria-labelledby="proto-acc-titre">

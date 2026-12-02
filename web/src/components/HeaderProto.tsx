@@ -18,10 +18,14 @@ export function HeaderProto({
   panier: nombre = 0,
   onAccueil,
   etape,
+  onPanier,
 }: {
   panier?: number;
   onAccueil: () => void;
   etape: number | null;
+  // L'icône panier ouvre le panneau du panier (PanierProto) ; sans
+  // onPanier, une simple icône
+  onPanier?: () => void;
 }) {
   const { modifications, setModifications, aFaire, setAFaire } =
     useReglagesProto();
@@ -115,33 +119,49 @@ export function HeaderProto({
             </svg>
           </button>
 
-          {/* Le panier et le compte : des icônes, sans action, comme dans
-              la maquette */}
-          <span
-            className="proto-tool"
-            role="img"
-            aria-label={
+          {/* Le panier : un bouton qui ouvre le panneau du panier (sans
+              onPanier, une icône). Le compte : une icône, comme dans la
+              maquette */}
+          {(() => {
+            const libelle =
               nombre > 0
-                ? `Panier\u00A0: ${nombre} échantillons`
-                : 'Panier vide'
-            }
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              aria-hidden="true"
-            >
-              <path d="M5 8h14l-1 13H6z" />
-              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-            </svg>
-            {nombre > 0 && (
-              <span className="proto-tool-n" aria-hidden="true">
-                {nombre}
+                ? `Panier\u00A0: ${nombre} échantillon${nombre > 1 ? 's' : ''}`
+                : 'Panier vide';
+            const contenu = (
+              <>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  aria-hidden="true"
+                >
+                  <path d="M5 8h14l-1 13H6z" />
+                  <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                </svg>
+                {nombre > 0 && (
+                  <span className="proto-tool-n" aria-hidden="true">
+                    {nombre}
+                  </span>
+                )}
+              </>
+            );
+            return onPanier ? (
+              <button
+                type="button"
+                className="proto-tool"
+                aria-label={libelle}
+                aria-haspopup="dialog"
+                onClick={onPanier}
+              >
+                {contenu}
+              </button>
+            ) : (
+              <span className="proto-tool" role="img" aria-label={libelle}>
+                {contenu}
               </span>
-            )}
-          </span>
+            );
+          })()}
           <span
             className="proto-tool proto-compte"
             role="img"
