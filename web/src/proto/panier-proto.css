@@ -1,0 +1,17 @@
+/* Le panneau « Votre panier » du front « proto » (VITE_FRONT=proto),
+   d'après « cartOv » de docs/prototype/scent-journey-proto.html. La base
+   commune (boutons, textes) est dans proto.css, le tiroir dans
+   tiroir-proto.css. Sans tailles en pixels fixes, sauf les bordures
+   fines. */
+
+/* La zone des lignes (LignesPanierProto, lignes-panier-proto.css) */
+.proto-panier-lignes {
+  flex: 1;
+}
+
+/* Le bas : « Commander » (le nombre d'échantillons et le total :
+   .proto-sum, lignes-panier-proto.css) */
+.proto-panier-commander {
+  width: 100%;
+  margin-top: 1.125rem;
+}

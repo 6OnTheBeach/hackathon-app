@@ -1,0 +1,406 @@
+/* Écran Accueil du front « proto » (VITE_FRONT=proto), d'après la section
+   « accueil » de docs/prototype/scent-journey-proto.html. La base commune
+   est dans proto.css ; tout ce qui suit ne vaut que pour cet écran. */
+
+/* La zone qui défile : l'en-tête commun (hors de .proto, il garde son
+   style), puis la page */
+.proto-accueil-defilement {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.proto-accueil {
+  --p-gut: clamp(0.5rem, 1vw, 0.875rem);
+}
+
+.proto-accueil h1,
+.proto-accueil h2,
+.proto-accueil h3 {
+  font-family: var(--p-sans);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.proto-accueil h1 {
+  font-size: clamp(2.5rem, 5.4vw, 4.875rem);
+}
+
+.proto-accueil h2 {
+  font-size: clamp(1.875rem, 3.3vw, 3rem);
+}
+
+.proto-accueil h3 {
+  font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.proto-accueil img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Les boutons propres à l'accueil : blanc sur photo, et lien */
+.proto-btn.white {
+  background: #fff;
+  color: var(--p-ink);
+  border-color: #fff;
+}
+
+.proto-btn.white:hover {
+  background: #f1f1ef;
+}
+
+.proto-link {
+  min-height: 2.75rem;
+  padding: 0 0.125rem;
+  color: var(--p-mute);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3125rem;
+  text-decoration-color: var(--p-line2);
+}
+
+.proto-link:hover {
+  color: var(--p-ink);
+  text-decoration-color: var(--p-ink);
+}
+
+.proto-link.light {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+}
+
+/* La grande photo : arrondie, assombrie à gauche et en bas, avec un zoom
+   lent. Au moins la hauteur visible, moins l'en-tête et le bandeau de démo */
+.proto-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: max(35rem, calc(100dvh - 10rem));
+  margin: 0.125rem var(--p-gut) 0;
+  border-radius: 1.625rem;
+  overflow: hidden;
+  background: #1d2a20;
+  color: #fff;
+}
+
+.proto-hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: proto-kb 28s ease-in-out infinite alternate;
+}
+
+.proto-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 14, 10, 0.62),
+      rgba(8, 14, 10, 0.18) 62%,
+      rgba(8, 14, 10, 0.05)
+    ),
+    linear-gradient(0deg, rgba(8, 14, 10, 0.45), transparent 40%);
+}
+
+@keyframes proto-kb {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09) translate(-1%, -1%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-hero-photo {
+    animation: none;
+  }
+}
+
+.proto-hero-in {
+  max-width: 53.75rem;
+  padding: clamp(1.75rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 5rem) 1.875rem;
+}
+
+.proto-hero-in h1 {
+  max-width: 14ch;
+  margin-top: 1.375rem;
+}
+
+.proto-hero .proto-lead {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.proto-hero .proto-row {
+  gap: 1.375rem;
+  margin-top: 2.125rem;
+}
+
+/* Le verre dépoli du bandeau des étapes (le badge : proto.css) */
+.proto-journey {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(0.875rem);
+  -webkit-backdrop-filter: blur(0.875rem);
+  color: #fff;
+}
+
+.proto-journey {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.375rem;
+  list-style: none;
+  margin: 0 clamp(1rem, 2vw, 1.75rem) clamp(1rem, 2vw, 1.75rem);
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+}
+
+.proto-journey li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.proto-journey img {
+  flex: none;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 0.6875rem;
+  object-fit: cover;
+}
+
+.proto-journey b {
+  display: block;
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: #fff;
+}
+
+/* « Cinq étapes en ligne… » et ses cartes */
+.proto-sec {
+  padding: clamp(3.5rem, 9vh, 6.875rem) var(--p-px);
+}
+
+.proto-sechead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 1.875rem;
+  align-items: end;
+  margin-bottom: 2.25rem;
+}
+
+.proto-sechead p {
+  margin: 0;
+  color: var(--p-mute);
+  font-size: 0.90625rem;
+}
+
+.proto-cards5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-c5 {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-r);
+  overflow: hidden;
+  background: #fff;
+}
+
+.proto-c5-ph {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.proto-c5-ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.4s var(--p-ease);
+}
+
+.proto-c5:hover .proto-c5-ph img {
+  transform: scale(1.05);
+}
+
+.proto-c5-tb {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 62.4375rem;
+  background: #fff;
+  color: var(--p-ink);
+  font-size: 0.71875rem;
+}
+
+.proto-c5-texte {
+  padding: 1rem 1rem 1.125rem;
+}
+
+.proto-accueil .proto-c5 h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.proto-c5 p {
+  margin: 0.25rem 0 0;
+  color: var(--p-mute);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* Le bandeau final « Human by nature » */
+.proto-band {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 21.25rem;
+  margin: 0 var(--p-gut) var(--p-gut);
+  padding: 3.75rem 1.5rem;
+  border-radius: 1.625rem;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+}
+
+.proto-band img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proto-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(10, 20, 14, 0.5);
+}
+
+.proto-accueil .proto-band h2 {
+  font-size: clamp(2.125rem, 4.4vw, 4rem);
+}
+
+.proto-band h2 em {
+  font-family: var(--p-serif);
+  font-weight: 400;
+}
+
+.proto-band .proto-btn {
+  margin-top: 1.75rem;
+}
+
+.proto-how {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.125rem 0 1.375rem;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-how li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border-radius: var(--p-rs);
+  background: var(--p-soft);
+}
+
+.proto-how li > span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.78125rem;
+}
+
+.proto-how b {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.proto-how p {
+  margin: 0.125rem 0 0;
+  color: var(--p-mute);
+  font-size: 0.84375rem;
+}
+
+.proto-how em {
+  display: block;
+  margin-top: 0.25rem;
+  font-style: normal;
+  font-size: 0.78125rem;
+  color: var(--p-acc);
+}
+
+/* Écrans plus étroits, comme dans le prototype */
+@media (max-width: 62.5rem) {
+  .proto-cards5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .proto-journey {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .proto-journey li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (max-width: 43.75rem) {
+  .proto-sechead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto-cards5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .proto-journey {
+    display: none;
+  }
+}
+
+/* La fenêtre « Comment ça marche » (style commun : proto.css) */
+.proto-accueil .proto-modal h2 {
+  font-size: 2.25rem;
+}

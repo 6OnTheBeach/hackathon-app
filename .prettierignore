@@ -1,3 +1,5 @@
 # Générées par drizzle-kit : les reformater changerait chaque nouvelle migration
 api/src/db/migrations/
 api/src/modules/ai/cache/
+# Le prototype de référence, fourni tel quel : on ne le reformate pas
+docs/prototype/

@@ -154,6 +154,8 @@ describe('chargerCache, avec le faux fichier', () => {
         credit: 'Photo : Ali sur Pixabay',
         lienPixabay: 'https://pixabay.com/photos/souk-1/',
       },
+      // Vide dans le faux fichier
+      detail_matieres: [],
     });
   });
 

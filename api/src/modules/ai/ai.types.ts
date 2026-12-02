@@ -5,6 +5,7 @@ import type { z } from 'zod';
 import type {
   analysisSchema,
   comprehensionSchema,
+  matiereDetailSchema,
   PisteBrute,
   profilNoteSchema,
   profilSchema,
@@ -26,6 +27,10 @@ export type RoueEntry = z.output<typeof roueEntrySchema>;
 export type ProfilNote = z.output<typeof profilNoteSchema>;
 
 export type Profil = z.output<typeof profilSchema>;
+
+// Une matière du détail d'une piste (MatiereDetail d'openapi.yaml) : niveau
+// ramené à tete, coeur ou fond ; url_fiche seulement en http(s)
+export type MatiereDetail = z.output<typeof matiereDetailSchema>;
 
 export type Analysis = z.output<typeof analysisSchema> & {
   // Facultatif : affiché seulement s'il est présent
@@ -58,7 +63,8 @@ export type PhotoPiste = {
 };
 
 // Une piste de parfum (Piste d'openapi.yaml) : la piste validée par
-// pisteSchema, avec sa photo à son adresse finale (facultative)
+// pisteSchema, avec son détail des matières (toujours une liste, au pire
+// vide) et sa photo à son adresse finale (facultative)
 export type Piste = Omit<PisteBrute, 'photo'> & { photo?: PhotoPiste };
 
 // Ce que renvoie analyze : l'analyse, le modèle qui l'a produite, son

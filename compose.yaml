@@ -81,6 +81,12 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
+      # Le front : maquette (par défaut) ou proto (les écrans refaits
+      # d'après le prototype), pris dans l'environnement du shell
+      # (VITE_FRONT=proto docker compose up --build) ; fixé à la
+      # construction de l'image
+      args:
+        VITE_FRONT: ${VITE_FRONT:-maquette}
     init: true
     environment:
       API_URL: http://api:3000

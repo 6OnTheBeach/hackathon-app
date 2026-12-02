@@ -156,6 +156,20 @@ uvicorn api:app --host 0.0.0.0 --port 8000
 
 Si l'IA est injoignable, trop lente, ou renvoie une réponse invalide, l'API répond 502 avec un message clair (affiché par le front), et le souvenir reste enregistré, sans analyse.
 
+### Le front : maquette ou proto
+
+Le front choisit, avec `VITE_FRONT`, l'interface des écrans **Accueil**, **Racontez votre souvenir**, **Explorer**, **Ressentir**, **Projet**, **Pistes**, **Votre sélection**, **Identification** et **Livraison**, et du panneau du panier (ouvert par l'icône de l'en-tête) :
+
+| `VITE_FRONT`        | Interface                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `maquette` (défaut) | la maquette Figma                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `proto`             | le prototype `docs/prototype/scent-journey-proto.html`, avec les mêmes appels à l'API (images : les plus proches de `web/src/assets/`). Deux interrupteurs dans l'en-tête, mémorisés dans le navigateur : **À faire** (activé par défaut) entoure de rouge ce qui reste à faire, avec la raison au survol ; **Mes modifications** applique nos changements au prototype, dont le bouton **Analyser mon souvenir**. Désactivé, **Voir mon univers** lance l'analyse et affiche l'écran **Distillation** pendant l'attente |
+
+La variable est lue par Vite à la compilation :
+
+- **Avec `npm run dev`** : `VITE_FRONT=proto` dans `web/.env` (modèle : `web/.env.example`), puis relancer `npm run dev`.
+- **Avec docker compose** : `VITE_FRONT=proto docker compose up --build` (`--build` : la valeur est fixée dans l'image).
+
 ---
 
 ## Au quotidien

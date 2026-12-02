@@ -1,0 +1,48 @@
+/* Le composant <AFaire> (AFaire.tsx) du front proto : un contour rouge en
+   pointillés autour de ce qui reste à faire, et la raison dans une
+   infobulle au survol et au focus. */
+
+.proto .proto-afaire {
+  position: relative;
+  display: inline-block;
+  outline: 2px dashed #d0342c;
+  outline-offset: 0.125rem;
+  border-radius: 0.375rem;
+}
+
+.proto .proto-afaire.bloc {
+  display: block;
+  outline-offset: 0.375rem;
+  border-radius: 0.75rem;
+}
+
+.proto .proto-afaire-raison {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: min(18rem, 80vw);
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  background: #d0342c;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.proto .proto-afaire.bloc > .proto-afaire-raison {
+  top: -0.875rem;
+  right: 0;
+  transform: translateY(-100%);
+}
+
+.proto .proto-afaire:hover .proto-afaire-raison,
+.proto .proto-afaire:focus-within .proto-afaire-raison {
+  visibility: visible;
+  opacity: 1;
+}

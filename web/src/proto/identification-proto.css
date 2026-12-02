@@ -1,0 +1,11 @@
+/* Écran « Identification » du front « proto » (VITE_FRONT=proto), d'après
+   l'étape « id » de la section « commande » de
+   docs/prototype/scent-journey-proto.html (authForm). La base commune est
+   dans proto.css, les deux colonnes, le titre et le panneau « Vos
+   échantillons » dans echantillons-proto.css, les champs dans
+   formulaire-proto.css. Sans tailles en pixels fixes,
+   sauf les bordures fines. */
+
+.proto-identification .proto-connecte {
+  margin: 0;
+}

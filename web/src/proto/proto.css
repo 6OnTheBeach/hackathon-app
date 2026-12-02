@@ -1,0 +1,421 @@
+/* Base commune des écrans du front « proto » (VITE_FRONT=proto), d'après
+   docs/prototype/scent-journey-proto.html : variables, remise à zéro,
+   textes, boutons. Toutes les règles sont sous .proto : ces fichiers sont
+   chargés aussi avec le front maquette, qu'ils ne doivent pas toucher. Les
+   règles propres à un écran sont dans son fichier (raconter-proto.css,
+   accueil-proto.css), sous la classe de sa page. */
+
+.proto {
+  --p-ink: #111;
+  --p-mute: #5f6360;
+  --p-dim: #9a9d9a;
+  --p-line: #e7e7e4;
+  --p-line2: #d4d5d1;
+  --p-soft: #f4f4f2;
+  --p-soft2: #eef0ed;
+  --p-acc: #2f5d46;
+  --p-accs: #e4eee7;
+  --p-r: 1.375rem;
+  --p-rs: 0.875rem;
+  --p-ease: cubic-bezier(0.25, 0.6, 0.15, 1);
+  --p-serif: 'Cormorant Garamond', Georgia, serif;
+  --p-sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+  --p-px: clamp(1.125rem, 3.2vw, 3rem);
+
+  color: var(--p-ink);
+  font: 400 0.9375rem/1.6 var(--p-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.proto *,
+.proto *::before,
+.proto *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* Spécificité nulle (:where) : les classes ci-dessous l'emportent */
+:where(.proto) button,
+:where(.proto) textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.proto) button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.proto :focus-visible {
+  outline: 2px solid var(--p-acc);
+  outline-offset: 0.1875rem;
+}
+
+.proto ::selection {
+  background: var(--p-accs);
+}
+
+/* Apparition des blocs, l'un après l'autre */
+.proto .ln {
+  animation: proto-fade 1s var(--p-ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 40ms);
+}
+
+@keyframes proto-fade {
+  from {
+    opacity: 0;
+    transform: translateY(0.875rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto .ln {
+    animation: none;
+  }
+}
+
+/* Titres et textes */
+.proto h1,
+.proto h2 {
+  font-family: var(--p-sans);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.proto-lead {
+  font-size: clamp(0.9375rem, 1.15vw, 1.0625rem);
+  color: var(--p-mute);
+  max-width: 52ch;
+  margin: 1rem 0 0;
+}
+
+.proto-help {
+  color: var(--p-mute);
+  font-size: 0.84375rem;
+  margin: 0.375rem 0 0;
+}
+
+.proto-lbl {
+  display: block;
+  color: var(--p-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.625rem;
+}
+
+.proto-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.875rem;
+  padding: 0 0.875rem;
+  border-radius: 62.4375rem;
+  background: var(--p-accs);
+  color: var(--p-acc);
+  font-size: 0.78125rem;
+  margin-bottom: 1.125rem;
+}
+
+.proto-eyebrow::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.proto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  border: 1px solid var(--p-ink);
+  border-radius: 62.4375rem;
+  background: var(--p-ink);
+  color: #fff;
+  font-size: 0.90625rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.3s;
+}
+
+.proto-btn:hover {
+  background: #2a2a2a;
+}
+
+.proto-btn.ghost {
+  background: transparent;
+  color: var(--p-ink);
+  border-color: var(--p-line2);
+}
+
+.proto-btn.ghost:hover {
+  border-color: var(--p-ink);
+}
+
+.proto-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+/* Un interrupteur des réglages proto (« À faire », « Mes modifications ») */
+.proto-interrupteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  font-size: 0.8125rem;
+  color: var(--p-mute);
+}
+
+.proto-interrupteur-piste {
+  position: relative;
+  width: 2.125rem;
+  height: 1.25rem;
+  border-radius: 62.4375rem;
+  background: var(--p-line2);
+  transition: background 0.3s;
+}
+
+.proto-interrupteur-piste::after {
+  content: '';
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.3s var(--p-ease);
+}
+
+.proto-interrupteur[aria-pressed='true'] {
+  color: var(--p-ink);
+}
+
+.proto-interrupteur[aria-pressed='true'] .proto-interrupteur-piste {
+  background: var(--p-acc);
+}
+
+.proto-interrupteur[aria-pressed='true'] .proto-interrupteur-piste::after {
+  transform: translateX(0.875rem);
+}
+
+/* Le cadre d'un écran proto : la zone qui défile, puis la barre du bas,
+   toujours visible, comme les autres écrans */
+.proto-page,
+.proto-raconter {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  background: #fff;
+}
+
+.proto-body {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(1.5rem, 5vh, 3.5rem) var(--p-px) 3rem;
+}
+
+.proto-wrap {
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+/* La barre du bas */
+.proto-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem var(--p-px) max(0.875rem, env(safe-area-inset-bottom, 0rem));
+  border-top: 1px solid var(--p-line);
+  background: #fff;
+}
+
+.proto-bar-droite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+}
+
+.proto-hint {
+  color: var(--p-dim);
+  font-size: 0.8125rem;
+}
+
+.proto-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.875rem;
+  padding: 0 1.375rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 62.4375rem;
+  font-size: 0.875rem;
+  transition: border-color 0.3s;
+}
+
+.proto-back:hover {
+  border-color: var(--p-ink);
+}
+
+/* Une ligne de boutons */
+.proto-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.proto-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.875rem;
+  padding: 0 0.875rem;
+  border-radius: 62.4375rem;
+  font-size: 0.78125rem;
+}
+
+.proto-badge::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: #cfe6d6;
+}
+
+/* Une fenêtre (<dialog>) : « Comment ça marche », la fiche d'une note.
+   Sans marge intérieure : un
+   clic sur le dialog lui-même est un clic sur le fond, qui la ferme */
+.proto-modal {
+  width: min(35rem, calc(100% - 2rem));
+  max-height: 86vh;
+  padding: 0;
+  border: 0;
+  border-radius: 1.625rem;
+  background: #fff;
+  color: var(--p-ink);
+}
+
+.proto-modal::backdrop {
+  background: rgba(17, 17, 17, 0.28);
+}
+
+.proto-modal[open] {
+  animation: proto-modal-in 0.5s var(--p-ease);
+}
+
+@keyframes proto-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(3%);
+  }
+}
+
+.proto-modal-corps {
+  position: relative;
+  padding: clamp(1.5rem, 3vw, 2.375rem);
+}
+
+.proto-modal-fermer {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  font-size: 0.9375rem;
+}
+
+.proto-modal-fermer:hover {
+  background: var(--p-soft);
+}
+
+/* Une liste de détails (intitulé, valeur) */
+.proto-det {
+  display: grid;
+  gap: 0;
+  margin: 0.75rem 0;
+}
+
+.proto-det div {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: baseline;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid #e4e5e1;
+}
+
+.proto-det dt {
+  color: var(--p-dim);
+  font-size: 0.78125rem;
+}
+
+.proto-det dd {
+  margin: 0;
+  font-size: 0.90625rem;
+}
+
+.proto-det em {
+  color: var(--p-dim);
+  font-style: normal;
+}
+
+/* Une pastille à choisir */
+.proto-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 62.4375rem;
+  background: #fff;
+  font-size: 0.84375rem;
+  transition: border-color 0.3s;
+}
+
+.proto-chip:hover {
+  border-color: var(--p-ink);
+}
+
+.proto-chip[aria-pressed='true'] {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-modal[open] {
+    animation: none;
+  }
+}
+
+/* Le badge en verre dépoli, posé sur une photo */
+.proto-badge {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(0.875rem);
+  -webkit-backdrop-filter: blur(0.875rem);
+  color: #fff;
+}
+
+/* Un panneau gris clair (« Ce que l'IA comprend », « Vos échantillons ») */
+.proto-panel {
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+  border-radius: var(--p-r);
+  background: var(--p-soft);
+}

@@ -51,6 +51,22 @@ export type Piste = {
   // Les noms des matières du catalogue
   matieres: string[];
   photo?: { url: string; credit: string; lienPixabay: string };
+  // Le détail des matières (MatiereDetail d'openapi.yaml) : facultatif,
+  // pas encore affiché
+  detail_matieres?: MatiereDetail[];
+};
+
+// Une matière du détail d'une piste (MatiereDetail d'openapi.yaml)
+export type MatiereDetail = {
+  reference: string;
+  nom: string;
+  famille: string;
+  niveau: 'tete' | 'coeur' | 'fond';
+  role: string;
+  raison: string;
+  sources: string[];
+  // Seulement une adresse http(s)
+  url_fiche?: string;
 };
 
 export type Message = {

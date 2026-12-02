@@ -148,6 +148,21 @@ describe('signature et roue restent strictes', () => {
   });
 });
 
+// Une matière de detail_matieres complète, telle que l'envoie le service
+function matiere(champs: Record<string, unknown> = {}) {
+  return {
+    reference: '9023501',
+    nom: 'Stemone™',
+    famille: 'Green',
+    niveau: 'tete',
+    role: 'dominante',
+    raison: 'Note verte et fraîche.',
+    sources: ['S036'],
+    url_fiche: 'https://www.givaudan.com/stemonetm',
+    ...champs,
+  };
+}
+
 function piste(id: string, champs: Record<string, unknown> = {}) {
   return {
     id,
@@ -159,7 +174,7 @@ function piste(id: string, champs: Record<string, unknown> = {}) {
       { famille: 'Floral', pourcentage: 40 },
     ],
     matieres: ['Stemone™', 'Jasmonyl™'],
-    detail_matieres: [{ nom: 'Stemone™' }],
+    detail_matieres: [matiere()],
     mot_image: 'pétales',
     ...champs,
   };
@@ -174,7 +189,7 @@ describe('parsePistes', () => {
     warn.mock.restore();
   });
 
-  it('garde les pistes valides, sans detail_matieres ni mot_image', () => {
+  it('garde les pistes valides, avec detail_matieres, sans mot_image', () => {
     const photo = { url_image: 'https://pixabay.com/get/a.jpg' };
     const pistes = parsePistes([piste('p1-A', { photo }), piste('p1-B')]);
     assert.deepEqual(pistes, [
@@ -189,6 +204,7 @@ describe('parsePistes', () => {
         ],
         matieres: ['Stemone™', 'Jasmonyl™'],
         photo,
+        detail_matieres: [matiere()],
       },
       {
         id: 'p1-B',
@@ -200,6 +216,7 @@ describe('parsePistes', () => {
           { famille: 'Floral', pourcentage: 40 },
         ],
         matieres: ['Stemone™', 'Jasmonyl™'],
+        detail_matieres: [matiere()],
       },
     ]);
     assert.equal(warn.mock.callCount(), 0);
@@ -249,5 +266,138 @@ describe('parsePistes', () => {
   it('ne fait pas échouer l’analyse', () => {
     const answer = { ...answerWith(['sable']), pistes: 'invalide' };
     assert.ok(parseAnalysis(answer).ok);
+  });
+});
+
+describe('detail_matieres', () => {
+  let warn: ReturnType<typeof mock.method>;
+  beforeEach(() => {
+    warn = mock.method(console, 'warn', () => {});
+  });
+  afterEach(() => {
+    warn.mock.restore();
+  });
+
+  // Les matières de l'unique piste ; la piste doit toujours être gardée
+  function detailDe(detail: unknown) {
+    const pistes = parsePistes([piste('p1-A', { detail_matieres: detail })]);
+    assert.equal(pistes.length, 1, 'la piste ne doit pas être écartée');
+    return pistes[0]!.detail_matieres;
+  }
+
+  it('vaut une liste vide, sans avertissement, si absent ou null', () => {
+    const sansDetail: Record<string, unknown> = piste('p1-A');
+    delete sansDetail.detail_matieres;
+    const pistes = parsePistes([sansDetail]);
+    assert.equal(pistes.length, 1);
+    assert.deepEqual(pistes[0]!.detail_matieres, []);
+    assert.deepEqual(detailDe(null), []);
+    assert.equal(warn.mock.callCount(), 0);
+  });
+
+  it('garde une liste vide', () => {
+    assert.deepEqual(detailDe([]), []);
+    assert.equal(warn.mock.callCount(), 0);
+  });
+
+  it('vaut une liste vide, avec un avertissement, si ce n’est pas une liste', () => {
+    assert.deepEqual(detailDe('Stemone™'), []);
+    assert.equal(warn.mock.callCount(), 1);
+    assert.match(
+      String(warn.mock.calls[0]!.arguments[0]),
+      /pistes\[0\]\.detail_matieres ignoré : liste attendue/,
+    );
+  });
+
+  it('écarte seule une entrée mal formée, avec un avertissement', () => {
+    const detail = detailDe([
+      matiere(),
+      matiere({ nom: '  ' }),
+      'pas une matière',
+      matiere({ nom: 'Jasmonyl™', niveau: 'coeur' }),
+    ]);
+    assert.deepEqual(
+      detail.map((m) => m.nom),
+      ['Stemone™', 'Jasmonyl™'],
+    );
+    assert.equal(warn.mock.callCount(), 2);
+    assert.match(
+      String(warn.mock.calls[0]!.arguments[0]),
+      /pistes\[0\]\.detail_matieres\[1\]\.nom/,
+    );
+    assert.match(
+      String(warn.mock.calls[1]!.arguments[0]),
+      /pistes\[0\]\.detail_matieres\[2\] : objet attendu/,
+    );
+  });
+
+  it('ramène le niveau à tete, coeur ou fond (majuscules, accents, œ)', () => {
+    const detail = detailDe([
+      matiere({ niveau: 'Tête' }),
+      matiere({ niveau: 'Coeur' }),
+      matiere({ niveau: 'cœur' }),
+      matiere({ niveau: ' CŒUR ' }),
+      matiere({ niveau: 'FOND' }),
+    ]);
+    assert.deepEqual(
+      detail.map((m) => m.niveau),
+      ['tete', 'coeur', 'coeur', 'coeur', 'fond'],
+    );
+    assert.equal(warn.mock.callCount(), 0);
+  });
+
+  it('écarte une entrée au niveau inconnu, et garde la piste', () => {
+    const detail = detailDe([
+      matiere({ niveau: 'base' }),
+      matiere({ niveau: 42 }),
+      matiere({ niveau: undefined }),
+      matiere(),
+    ]);
+    assert.deepEqual(
+      detail.map((m) => m.niveau),
+      ['tete'],
+    );
+    assert.equal(warn.mock.callCount(), 3);
+    assert.match(
+      String(warn.mock.calls[0]!.arguments[0]),
+      /detail_matieres\[0\]\.niveau : niveau inconnu/,
+    );
+  });
+
+  it('donne une valeur vide aux champs secondaires mal formés', () => {
+    const [m] = detailDe([
+      matiere({
+        reference: 9023501,
+        famille: null,
+        role: undefined,
+        raison: ['?'],
+        sources: 'S036',
+      }),
+    ]);
+    assert.deepEqual(m, {
+      reference: '',
+      nom: 'Stemone™',
+      famille: '',
+      niveau: 'tete',
+      role: '',
+      raison: '',
+      sources: [],
+      url_fiche: 'https://www.givaudan.com/stemonetm',
+    });
+    assert.equal(warn.mock.callCount(), 0);
+  });
+
+  it('ne garde url_fiche que si c’est une adresse http(s)', () => {
+    const detail = detailDe([
+      matiere({ url_fiche: 'javascript:alert(1)' }),
+      matiere({ url_fiche: 'pas une adresse' }),
+      matiere({ url_fiche: 42 }),
+      matiere({ url_fiche: 'http://exemple.fr/fiche' }),
+    ]);
+    assert.deepEqual(
+      detail.map((m) => m.url_fiche),
+      [undefined, undefined, undefined, 'http://exemple.fr/fiche'],
+    );
+    assert.ok(!('url_fiche' in detail[0]!));
   });
 });

@@ -248,6 +248,61 @@ components:
           examples:
             - [Stemone™, Jasmonyl™]
         photo: { $ref: '#/components/schemas/PhotoPiste' }
+        detail_matieres:
+          type: array
+          description: >-
+            Le détail des matières de la piste (facultatif). Une matière mal
+            formée dans la réponse de l'IA est écartée seule ; sans détail,
+            une liste vide
+          items: { $ref: '#/components/schemas/MatiereDetail' }
+
+    MatiereDetail:
+      type: object
+      description: >-
+        Une matière du catalogue Givaudan dans une piste : son niveau dans la
+        pyramide, son rôle et la raison de son choix
+      required: [reference, nom, famille, niveau, role, raison, sources]
+      properties:
+        reference:
+          type: string
+          description: La référence catalogue ("" si l'IA ne l'a pas donnée)
+          examples: ['9023501']
+        nom:
+          type: string
+          examples: [Stemone™]
+        famille:
+          type: string
+          description: La famille olfactive ("" si l'IA ne l'a pas donnée)
+          examples: [Green]
+        niveau:
+          type: string
+          description: >-
+            Le niveau dans la pyramide : tête, cœur ou fond (l'API ramène
+            « Tête », « Cœur »… à ces valeurs)
+          enum: [tete, coeur, fond]
+          examples: [tete]
+        role:
+          type: string
+          description: Le rôle dans la piste ("" si l'IA ne l'a pas donné)
+          examples: [dominante]
+        raison:
+          type: string
+          examples:
+            - Note verte et fraîche pour l’humidité et la végétation.
+        sources:
+          type: array
+          description: Les sources du RAG qui justifient le choix
+          items: { type: string }
+          examples:
+            - [S036]
+        url_fiche:
+          type: string
+          format: uri
+          description: >-
+            La fiche de la matière (facultative) : seulement une adresse
+            http(s)
+          examples:
+            - https://www.givaudan.com/fragrance-beauty/fragrance-ingredients-business/fragrance-molecules/stemonetm
 
     PhotoPiste:
       type: object

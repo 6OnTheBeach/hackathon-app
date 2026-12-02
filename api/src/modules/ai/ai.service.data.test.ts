@@ -111,6 +111,8 @@ describe('analyze en mode data, les pistes', () => {
           credit: photoPiste.credit,
           lienPixabay: photoPiste.url_pixabay,
         },
+        // Le service n'en a pas envoyé : une liste vide
+        detail_matieres: [],
       },
       {
         id: 'p9-C',
@@ -119,6 +121,7 @@ describe('analyze en mode data, les pistes', () => {
         citation: 'Une citation.',
         composition: [{ famille: 'Marine', pourcentage: 100 }],
         matieres: ['Ultrazur™'],
+        detail_matieres: [],
       },
     ]);
   });

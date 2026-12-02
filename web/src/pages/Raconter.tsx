@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import type { AnalyseState } from '../App.tsx';
-import { getSouvenirsDemo, type Analysis, type SouvenirDemo } from '../api.ts';
+import type { Analysis } from '../api.ts';
 import iconeAssistant from '../assets/icone-assistant.svg';
 import iconeDicter from '../assets/icone-dicter.svg';
 import iconeEcrire from '../assets/icone-ecrire.svg';
@@ -10,7 +10,11 @@ import radio from '../assets/radio.svg';
 import { IconeInfo } from '../components/BandeauDemo.tsx';
 import { Etapes } from '../components/Etapes.tsx';
 import { MentionSource } from '../components/MentionSource.tsx';
-import { SouvenirsDemo } from '../components/SouvenirsDemo.tsx';
+import {
+  SouvenirsDemo,
+  useSouvenirsDemo,
+} from '../components/SouvenirsDemo.tsx';
+import { richesse as calculerRichesse } from '../richesse.ts';
 
 // Écran « 01 · Raconter — écrire » de la maquette Figma
 
@@ -39,23 +43,7 @@ export function Raconter({
     text.trim() !== '' && !loading && (state.kind !== 'done' || perime);
   // On ne passe à la suite qu'avec une analyse terminée et à jour
   const peutContinuer = state.kind === 'done' && !perime;
-  // Les souvenirs de démo, demandés à l'API à l'arrivée sur l'écran. Si
-  // l'appel échoue, aucune rangée : le champ reste utilisable
-  const [souvenirsDemo, setSouvenirsDemo] = useState<SouvenirDemo[]>([]);
-
-  useEffect(() => {
-    let actif = true;
-    getSouvenirsDemo()
-      .then((liste) => {
-        if (actif && Array.isArray(liste)) setSouvenirsDemo(liste);
-      })
-      .catch(() => {
-        // Pas de souvenirs de démo : la rangée ne s'affiche pas
-      });
-    return () => {
-      actif = false;
-    };
-  }, []);
+  const souvenirsDemo = useSouvenirsDemo();
 
   // Ajoute un mot proposé par l'assistant à la fin du souvenir
   function ajouterMot(mot: string) {
@@ -306,17 +294,8 @@ function Comprehension({
     },
   ];
 
-  // Calcul local, pas une sortie de l'IA : la part des cinq champs de la
-  // compréhension qui sont remplis (elements compte à partir de 2 éléments)
-  const champs = [
-    c.lieu.trim() !== '',
-    c.moment.trim() !== '',
-    c.meteo.trim() !== '',
-    c.emotion.trim() !== '',
-    c.elements.length >= 2,
-  ];
-  const remplis = champs.filter(Boolean).length;
-  const richesse = Math.round((remplis / champs.length) * 100);
+  // Calcul local, pas une sortie de l'IA (voir richesse.ts)
+  const { champs, remplis, pourcentage: richesse } = calculerRichesse(c);
 
   const question = analysis.informations_manquantes[0] ?? QUESTION_PAR_DEFAUT;
   const suggestions = c.elements.slice(0, 3);
