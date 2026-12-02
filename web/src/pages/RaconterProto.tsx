@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { AnalyseState } from '../App.tsx';
 import type { Analysis } from '../api.ts';
 import { IconeInfo } from '../components/BandeauDemo.tsx';
@@ -32,6 +32,8 @@ type Props = {
   onAnalyser: () => void;
   onSuivant: () => void;
   onAccueil: () => void;
+  // Sans « Mes modifications » : l'écran Distillation, qui lance l'analyse
+  onDistiller: () => void;
 };
 
 export function RaconterProto({
@@ -42,6 +44,7 @@ export function RaconterProto({
   onAnalyser,
   onSuivant,
   onAccueil,
+  onDistiller,
 }: Props) {
   // « Mes modifications » : interrupteur de l'en-tête proto
   const { modifications } = useReglagesProto();
@@ -54,23 +57,12 @@ export function RaconterProto({
   const souvenirsDemo = useSouvenirsDemo();
 
   // Sans « Mes modifications », comme dans le prototype : « Voir mon
-  // univers » lance l'analyse si elle n'est pas à jour, puis passe à
-  // Explorer dès qu'elle a réussi. enchainer : une analyse lancée par ce
-  // bouton est en cours
-  const [enchainer, setEnchainer] = useState(false);
-
-  useEffect(() => {
-    if (!enchainer || state.kind === 'loading') return;
-    setEnchainer(false);
-    // Erreur ou souvenir hors démo : on reste, le panneau affiche le message
-    if (state.kind === 'done' && !perime) onSuivant();
-  }, [enchainer, state.kind, perime, onSuivant]);
-
+  // univers » passe à Explorer si l'analyse est à jour, sinon mène à la
+  // Distillation, qui lance l'analyse (App.distiller) et occupe l'attente
   function voirMonUnivers() {
     if (peutContinuer) return onSuivant();
     if (modifications || !peutAnalyser) return;
-    setEnchainer(true);
-    onAnalyser();
+    onDistiller();
   }
 
   // Avec « Mes modifications », « Voir mon univers » attend l'analyse,

@@ -1,0 +1,319 @@
+/* Écran Distillation du front « proto » (VITE_FRONT=proto), d'après la
+   section « distillation » de docs/prototype/scent-journey-proto.html. La
+   base commune (badge, pastilles, ligne de boutons) est dans proto.css ;
+   tout ce qui suit ne vaut que pour cet écran. */
+
+/* Le fond sombre avec la photo, sous un voile radial */
+.proto-distillation {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+  background: #16211a;
+  color: #fff;
+}
+
+.proto-distillation-fond {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.proto-distillation-fond img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: proto-dist-kb 28s ease-in-out infinite alternate;
+}
+
+.proto-distillation-fond::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(10, 18, 13, 0.25),
+    rgba(10, 18, 13, 0.72)
+  );
+}
+
+@keyframes proto-dist-kb {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09) translate(-1%, -1%);
+  }
+}
+
+.proto-distillation-corps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px var(--p-px) clamp(120px, 22vh, 220px);
+  text-align: center;
+}
+
+/* Le halo : 4 disques flous qui dérivent, un anneau qui respire. Leurs
+   couleurs (--c) passent des beiges neutres à celles de la roue */
+.proto-slot {
+  position: relative;
+  width: min(380px, 70vw, 42vh);
+  aspect-ratio: 1;
+}
+
+.proto-slot::before {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  animation: proto-respire 4s ease-in-out infinite;
+}
+
+@keyframes proto-respire {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.5;
+  }
+}
+
+.proto-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.proto-aura i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  margin: -35% 0 0 -35%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c) 0%, transparent 68%);
+  filter: blur(30px);
+  opacity: 0.95;
+  transition: background 2s;
+}
+
+.proto-aura i:nth-child(1) {
+  animation: proto-d1 17s ease-in-out infinite;
+}
+
+.proto-aura i:nth-child(2) {
+  width: 60%;
+  margin: -30% 0 0 -30%;
+  animation: proto-d2 21s ease-in-out infinite;
+}
+
+.proto-aura i:nth-child(3) {
+  width: 54%;
+  margin: -27% 0 0 -27%;
+  animation: proto-d3 25s ease-in-out infinite;
+}
+
+.proto-aura i:nth-child(4) {
+  width: 44%;
+  margin: -22% 0 0 -22%;
+  animation: proto-d4 19s ease-in-out infinite;
+}
+
+@keyframes proto-d1 {
+  0%,
+  100% {
+    transform: translate(-14%, -6%);
+  }
+  50% {
+    transform: translate(10%, 8%) scale(1.08);
+  }
+}
+
+@keyframes proto-d2 {
+  0%,
+  100% {
+    transform: translate(16%, -12%);
+  }
+  50% {
+    transform: translate(-10%, 10%) scale(0.92);
+  }
+}
+
+@keyframes proto-d3 {
+  0%,
+  100% {
+    transform: translate(-4%, 18%);
+  }
+  50% {
+    transform: translate(12%, -14%) scale(1.1);
+  }
+}
+
+@keyframes proto-d4 {
+  0%,
+  100% {
+    transform: translate(8%, 4%);
+  }
+  50% {
+    transform: translate(-16%, -8%);
+  }
+}
+
+/* Les mots du souvenir qui volent vers le halo, chacun à son tour */
+.proto-vols {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.proto-vol {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--p-serif);
+  font-size: 24px;
+  font-style: italic;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  animation: proto-vol 2.4s var(--p-ease) both;
+}
+
+@keyframes proto-vol {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+    filter: none;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+    filter: blur(6px);
+  }
+}
+
+/* Le badge, le message qui défile, la jauge */
+.proto-distillation .proto-badge {
+  margin: 6px 0 0;
+  font-family: var(--p-sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.proto-ticker {
+  min-height: 1.6em;
+  margin: 14px 0 0;
+  font-family: var(--p-serif);
+  font-size: clamp(20px, 2vw, 26px);
+  font-style: italic;
+  color: #fff;
+}
+
+.proto-prec {
+  width: min(320px, 80vw);
+  margin: 14px auto 0;
+}
+
+.proto-prec .proto-lbl {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.proto-prec-meter {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.proto-prec-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #fff;
+  transition: width 1s var(--p-ease);
+}
+
+/* La carte de question, en bas */
+.proto-qcard {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(18px, 5vh, 50px);
+  z-index: 3;
+  width: min(620px, calc(100% - 32px));
+  transform: translateX(-50%);
+  color: var(--p-ink);
+  text-align: center;
+}
+
+.proto-qcard-panel {
+  padding: 26px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+}
+
+.proto-qcard .proto-lbl {
+  color: var(--p-acc);
+}
+
+.proto-distillation .proto-qcard h2 {
+  margin: 6px 0 18px;
+  font-family: var(--p-sans);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.proto-qcard .proto-row {
+  justify-content: center;
+  gap: 8px;
+}
+
+.proto-qcard-passer {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 2px;
+  color: var(--p-mute);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--p-line2);
+  text-underline-offset: 5px;
+}
+
+.proto-qcard-passer:hover {
+  color: var(--p-ink);
+}
+
+/* Moins d'animations : ni mots qui volent, ni halo qui dérive, ni anneau
+   qui respire */
+.proto-distillation.reduit .proto-distillation-fond img,
+.proto-distillation.reduit .proto-slot::before,
+.proto-distillation.reduit .proto-aura i {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-distillation-fond img,
+  .proto-slot::before,
+  .proto-aura i,
+  .proto-vol {
+    animation: none;
+  }
+
+  .proto-vol {
+    display: none;
+  }
+}

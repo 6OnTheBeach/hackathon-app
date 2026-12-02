@@ -12,7 +12,7 @@ import { MentionSource } from '../components/MentionSource.tsx';
 // projet à gauche, le brief qui se remplit au fil des réponses à droite
 
 // fond : la couleur de la vignette le temps que la photo se charge
-const PRODUITS = [
+export const PRODUITS = [
   { nom: 'Parfum', src: parfum, fond: '#e9e4dc' },
   { nom: 'Soin du corps', src: soin, fond: '#e8e2d6' },
   { nom: 'Bougie', src: bougie, fond: '#d9d2c8' },
@@ -21,7 +21,7 @@ const PRODUITS = [
   { nom: 'Hygiène, douche', src: hygiene, fond: '#1f4a50' },
 ];
 
-const MARCHES = [
+export const MARCHES = [
   'Europe',
   'Amérique du Nord',
   'Amérique latine',
@@ -47,7 +47,7 @@ type Props = {
 };
 
 // Ajoute ou retire une valeur, en gardant l'ordre de la liste de référence
-function basculer(liste: string[], valeur: string, ordre: string[]) {
+export function basculer(liste: string[], valeur: string, ordre: string[]) {
   const suivante = liste.includes(valeur)
     ? liste.filter((v) => v !== valeur)
     : [...liste, valeur];

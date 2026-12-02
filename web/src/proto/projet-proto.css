@@ -1,0 +1,322 @@
+/* Écran Projet du front « proto » (VITE_FRONT=proto), d'après la section
+   « projet » de docs/prototype/scent-journey-proto.html. La base commune
+   (cadre, barre du bas, boutons, pastilles, détails) est dans proto.css ;
+   tout ce qui suit ne vaut que pour cet écran. */
+
+.proto-projet-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.85fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+
+.proto-projet-intro {
+  margin: 0 0 18px;
+}
+
+/* La question affichée, dans son cadre */
+.proto-qbox {
+  padding: clamp(22px, 2.4vw, 32px);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-r);
+}
+
+.proto-qbox > .proto-lbl {
+  margin: 0 0 10px;
+}
+
+.proto-projet .proto-qbox h1 {
+  margin: 0;
+  font-family: var(--p-sans);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  outline: none;
+}
+
+.proto-sous-titre {
+  margin-top: 20px;
+}
+
+.proto-pastilles {
+  gap: 8px;
+}
+
+.proto-pastilles + .proto-pastilles {
+  margin-top: 8px;
+}
+
+/* Question 1 : les produits, en cartes avec vignette et case à cocher */
+.proto-prods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.proto-prod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-rs);
+  text-align: left;
+  font-size: 14.5px;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.proto-prod img {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.proto-prod span {
+  flex: 1;
+}
+
+.proto-cb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--p-line2);
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 12px;
+  color: #fff;
+}
+
+.proto-prod:hover {
+  border-color: var(--p-line2);
+}
+
+.proto-prod[aria-pressed='true'] {
+  border-color: var(--p-ink);
+  background: var(--p-soft);
+}
+
+.proto-prod[aria-pressed='true'] .proto-cb {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+}
+
+.proto-prod[aria-pressed='true'] .proto-cb::before {
+  content: '✓';
+}
+
+/* Question 2 : la carte du monde en points, puis les marchés */
+.proto-map {
+  margin-top: 22px;
+  padding: 14px;
+  border-radius: var(--p-rs);
+  background: var(--p-soft);
+}
+
+.proto-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.proto-map circle {
+  fill: rgba(28, 25, 22, 0.2);
+  cursor: pointer;
+  transition: fill 0.3s;
+}
+
+.proto-map circle.choisi {
+  fill: #6e2633;
+}
+
+.proto-marches {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Question 3 : lancement et volume */
+.proto-reglage {
+  margin-top: 22px;
+}
+
+.proto-reglage:first-child {
+  margin-top: 4px;
+}
+
+.proto-readout {
+  margin: 4px 0;
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+
+.proto-reglage input[type='range'] {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--p-ink);
+}
+
+/* Question 4 : le texte libre */
+.proto-inp {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--p-line2);
+  border-radius: 12px;
+  background: var(--p-soft);
+  font-size: 15.5px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.proto-inp:focus {
+  outline: none;
+  border-color: var(--p-ink);
+}
+
+/* Le brief à droite : photo et nom, anneau d'avancement, résumé */
+.proto-brief {
+  overflow: hidden;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-r);
+  background: #fff;
+}
+
+.proto-bh {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 150px;
+  padding: 18px 20px;
+  background: #1d2a20;
+  color: #fff;
+}
+
+.proto-bh img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proto-bh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent 70%);
+}
+
+.proto-bh small {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+.proto-bh b {
+  font-family: var(--p-serif);
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.proto-bb {
+  padding: 20px;
+}
+
+.proto-ringrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.proto-ringrow .proto-help {
+  margin: 2px 0 0;
+}
+
+.proto-ring {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--p-acc) calc(var(--p, 0) * 1%),
+    var(--p-soft2) 0
+  );
+  -webkit-mask: radial-gradient(circle, transparent 22px, #000 23px);
+  mask: radial-gradient(circle, transparent 22px, #000 23px);
+}
+
+.proto-big {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.proto-brief-meter {
+  height: 4px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: var(--p-soft2);
+  overflow: hidden;
+}
+
+.proto-brief-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--p-acc);
+  transition: width 1s var(--p-ease);
+}
+
+.proto-brief .mention-source {
+  display: inline-block;
+  background: var(--p-soft);
+}
+
+/* Les points de progression des questions, dans la barre du bas */
+.proto-qdots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.proto-qdots i {
+  width: 22px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--p-line);
+}
+
+.proto-qdots i.on {
+  background: var(--p-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-brief-meter i,
+  .proto-map circle {
+    transition: none;
+  }
+}
+
+/* Écrans étroits */
+@media (max-width: 900px) {
+  .proto-projet-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto-prods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

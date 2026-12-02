@@ -24,10 +24,12 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
   refuse de démarrer sans ce fichier). Dans `api/.env`
   pour `npm run dev`, dans l'environnement du shell pour `docker compose up`.
 - Le front : `VITE_FRONT=maquette` (défaut) ou `VITE_FRONT=proto` (les écrans
-  Accueil, Raconter, Explorer et Ressentir prennent l'interface de `docs/prototype/scent-journey-proto.html`,
+  Accueil, Raconter, Explorer, Ressentir et Projet prennent l'interface de `docs/prototype/scent-journey-proto.html`,
   avec l'en-tête du prototype et ses interrupteurs « À faire » et « Mes
   modifications » ; ce qui reste à faire s'entoure de
-  `<AFaire raison="…">`, de `web/src/proto/AFaire.tsx`). Lue par Vite à la compilation :
+  `<AFaire raison="…">`, de `web/src/proto/AFaire.tsx` ; sans « Mes
+  modifications », « Voir mon univers » passe par l'écran Distillation
+  pendant l'analyse). Lue par Vite à la compilation :
   dans `web/.env` pour `npm run dev` (à relancer), dans l'environnement du
   shell pour `docker compose up --build`. `web/src/config.ts` est le seul
   fichier du front à lire `import.meta.env`.

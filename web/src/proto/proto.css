@@ -392,6 +392,12 @@
   border-color: var(--p-ink);
 }
 
+.proto-chip[aria-pressed='true'] {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: #fff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .proto-modal[open] {
     animation: none;

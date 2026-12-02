@@ -81,9 +81,10 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
-      # Le front des écrans Accueil, Raconter, Explorer et Ressentir : maquette (par défaut) ou proto, pris
-      # dans l'environnement du shell (VITE_FRONT=proto docker compose up
-      # --build) ; fixé à la construction de l'image
+      # Le front : maquette (par défaut) ou proto (les écrans refaits
+      # d'après le prototype), pris dans l'environnement du shell
+      # (VITE_FRONT=proto docker compose up --build) ; fixé à la
+      # construction de l'image
       args:
         VITE_FRONT: ${VITE_FRONT:-maquette}
     init: true

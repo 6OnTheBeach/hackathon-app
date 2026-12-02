@@ -20,11 +20,13 @@ import {
   Confirmation,
   type ConfirmationCommande,
 } from './pages/Confirmation.tsx';
+import { DistillationProto } from './pages/DistillationProto.tsx';
 import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
 import { ExplorerProto } from './pages/ExplorerProto.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
+import { ProjetProto } from './pages/ProjetProto.tsx';
 import { Raconter } from './pages/Raconter.tsx';
 import { RaconterProto } from './pages/RaconterProto.tsx';
 import { Ressentir } from './pages/Ressentir.tsx';
@@ -60,6 +62,8 @@ export type AnalyseState =
 type Ecran =
   | 'accueil'
   | 'raconter'
+  // Front proto seulement : l'attente de l'analyse (voir distiller)
+  | 'distillation'
   | 'explorer'
   | 'ressentir'
   | 'projet'
@@ -74,6 +78,7 @@ type Ecran =
 // L'étape du parcours de chaque écran (0 à 4), pour l'en-tête proto
 const ETAPE_DU_PARCOURS: Partial<Record<Ecran, number>> = {
   raconter: 0,
+  distillation: 0,
   explorer: 1,
   ressentir: 2,
   projet: 3,
@@ -82,7 +87,13 @@ const ETAPE_DU_PARCOURS: Partial<Record<Ecran, number>> = {
 
 // Les écrans déjà refaits en proto qui ont l'en-tête proto (l'accueil
 // affiche le sien, comme dans la maquette)
-const ECRANS_ENTETE_PROTO: Ecran[] = ['raconter', 'explorer', 'ressentir'];
+const ECRANS_ENTETE_PROTO: Ecran[] = [
+  'raconter',
+  'distillation',
+  'explorer',
+  'ressentir',
+  'projet',
+];
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
   const aa = String(date.getFullYear() % 100).padStart(2, '0');
@@ -111,6 +122,9 @@ export function App() {
     produits: [],
     marches: [],
   });
+  // Front proto : la question affichée sur l'écran Projet (1 à 4), qui
+  // pose une question à la fois ; on la retrouve en revenant des pistes
+  const [questionProjet, setQuestionProjet] = useState(1);
   // Les formats choisis dans la maquette, par défaut ; les pistes sont
   // choisies à l'arrivée sur l'écran (voir allerAuxPistes)
   const [commande, setCommande] = useState<Commande>({
@@ -163,7 +177,12 @@ export function App() {
   // « À propos » est hors du parcours : il n'en devient pas le dernier écran
   function aller(suivant: Ecran) {
     setEcran(suivant);
-    if (suivant !== 'accueil' && suivant !== 'apropos') {
+    // La Distillation n'est qu'une attente : on n'y revient pas
+    if (
+      suivant !== 'accueil' &&
+      suivant !== 'apropos' &&
+      suivant !== 'distillation'
+    ) {
       setDernierEcran(suivant);
     }
     window.scrollTo(0, 0);
@@ -199,6 +218,14 @@ export function App() {
       setConfirmation({ date, numero: numeroCommande(date) });
     }
     aller('confirmation');
+  }
+
+  // Front proto, sans « Mes modifications » : l'écran Distillation occupe
+  // l'attente de la même analyse, lancée au clic ; il passe à Explorer si
+  // elle réussit, revient à Raconter sinon
+  function distiller() {
+    aller('distillation');
+    void analyser();
   }
 
   // L'IA met 20 s et plus : l'utilisateur reste sur l'écran Raconter, qui
@@ -310,6 +337,15 @@ export function App() {
             onAnalyser={() => void analyser()}
             onSuivant={() => aller('explorer')}
             onAccueil={() => aller('accueil')}
+            onDistiller={distiller}
+          />
+        )}
+        {ecran === 'distillation' && FRONT === 'proto' && (
+          <DistillationProto
+            state={state}
+            souvenir={text}
+            onReussite={() => aller('explorer')}
+            onEchec={() => aller('raconter')}
           />
         )}
         {ecran === 'explorer' && FRONT === 'maquette' && (
@@ -358,18 +394,34 @@ export function App() {
               onSuivant={() => aller('projet')}
             />
           )}
-        {ecran === 'projet' && state.kind === 'done' && (
-          <Projet
+        {ecran === 'projet' && state.kind === 'done' && FRONT === 'proto' && (
+          <ProjetProto
             analysis={state.analysis}
             source={state.source}
             model={state.model}
             reponses={projet}
             onReponsesChange={setProjet}
             image={premiereImage}
+            question={questionProjet}
+            onQuestionChange={setQuestionProjet}
             onRetour={() => aller('ressentir')}
             onSuivant={allerAuxPistes}
           />
         )}
+        {ecran === 'projet' &&
+          state.kind === 'done' &&
+          FRONT === 'maquette' && (
+            <Projet
+              analysis={state.analysis}
+              source={state.source}
+              model={state.model}
+              reponses={projet}
+              onReponsesChange={setProjet}
+              image={premiereImage}
+              onRetour={() => aller('ressentir')}
+              onSuivant={allerAuxPistes}
+            />
+          )}
         {ecran === 'pistes' && state.kind === 'done' && (
           <Pistes
             signature={state.analysis.signature.nom}
