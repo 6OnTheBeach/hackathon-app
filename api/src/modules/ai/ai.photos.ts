@@ -130,7 +130,8 @@ export function photoPisteCache(photos: Photo[]): PhotoPiste | undefined {
 // Au format Piste d'openapi.yaml : la piste validée, sans sa photo brute,
 // avec sa photo à son adresse finale (aucune : pas de champ photo)
 export function pisteAvecPhoto(brute: PisteBrute, photo?: PhotoPiste): Piste {
-  const { id, lettre, nom, citation, composition, matieres } = brute;
+  const { id, lettre, nom, citation, composition, matieres, detail_matieres } =
+    brute;
   return {
     id,
     lettre,
@@ -139,5 +140,6 @@ export function pisteAvecPhoto(brute: PisteBrute, photo?: PhotoPiste): Piste {
     composition,
     matieres,
     ...(photo ? { photo } : {}),
+    detail_matieres,
   };
 }
