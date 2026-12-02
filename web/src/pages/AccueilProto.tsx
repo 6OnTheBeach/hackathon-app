@@ -28,6 +28,8 @@ type Props = {
   onCommencer: () => void;
   // L'icône panier de l'en-tête ouvre le panneau du panier
   onPanier?: () => void;
+  // L'icône compte de l'en-tête ouvre le panneau « Mon compte »
+  onCompte?: () => void;
 };
 
 // L'ordre d'apparition d'un bloc (animation .ln du prototype)
@@ -123,6 +125,7 @@ export function AccueilProto({
   onAccueil,
   onCommencer,
   onPanier,
+  onCompte,
 }: Props) {
   // <dialog> natif : showModal() gère Échap, le focus et le fond inerte, et
   // rend le focus au lien « Comment ça marche » à la fermeture
@@ -154,6 +157,7 @@ export function AccueilProto({
         onAccueil={onAccueil}
         etape={null}
         onPanier={onPanier}
+        onCompte={onCompte}
       />
 
       <div className="proto proto-accueil">

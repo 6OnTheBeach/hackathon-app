@@ -29,6 +29,7 @@ export function HeaderProto({
   etapes = ETAPES_PARCOURS,
   libelleEtapes = 'Étapes du parcours',
   onPanier,
+  onCompte,
 }: {
   panier?: number;
   onAccueil: () => void;
@@ -38,6 +39,9 @@ export function HeaderProto({
   // L'icône panier ouvre le panneau du panier (PanierProto) ; sans
   // onPanier, une simple icône
   onPanier?: () => void;
+  // L'icône compte ouvre le panneau « Mon compte » (CompteProto) ; sans
+  // onCompte, une simple icône
+  onCompte?: () => void;
 }) {
   const { modifications, setModifications, aFaire, setAFaire } =
     useReglagesProto();
@@ -132,8 +136,8 @@ export function HeaderProto({
           </button>
 
           {/* Le panier : un bouton qui ouvre le panneau du panier (sans
-              onPanier, une icône). Le compte : une icône, comme dans la
-              maquette */}
+              onPanier, une icône). Le compte : un bouton qui ouvre le
+              panneau « Mon compte » (sans onCompte, une icône) */}
           {(() => {
             const libelle =
               nombre > 0
@@ -174,22 +178,39 @@ export function HeaderProto({
               </span>
             );
           })()}
-          <span
-            className="proto-tool proto-compte"
-            role="img"
-            aria-label="Mon compte"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="9" r="3.6" />
-              <path d="M5 20c1-3.4 3.6-5 7-5s6 1.6 7 5" />
-            </svg>
-          </span>
+          {(() => {
+            const icone = (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="9" r="3.6" />
+                <path d="M5 20c1-3.4 3.6-5 7-5s6 1.6 7 5" />
+              </svg>
+            );
+            return onCompte ? (
+              <button
+                type="button"
+                className="proto-tool proto-compte"
+                aria-label="Mon compte"
+                aria-haspopup="dialog"
+                onClick={onCompte}
+              >
+                {icone}
+              </button>
+            ) : (
+              <span
+                className="proto-tool proto-compte"
+                role="img"
+                aria-label="Mon compte"
+              >
+                {icone}
+              </span>
+            );
+          })()}
         </nav>
       </header>
       <p className={message ? 'proto-toast on' : 'proto-toast'} role="status">

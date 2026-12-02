@@ -1,0 +1,103 @@
+/* Le panneau « Mon compte » du front « proto » (VITE_FRONT=proto),
+   d'après « accOv » et renderAccount de
+   docs/prototype/scent-journey-proto.html (.atabs, .li, .det, .chip). Le
+   tiroir est dans tiroir-proto.css, le formulaire dans
+   formulaire-compte-proto.css, le suivi dans suivi-proto.css, .proto-det
+   et .proto-chip dans proto.css. Sans tailles en pixels fixes, sauf les
+   bordures fines. */
+
+.proto-moncompte .proto-moncompte-intro {
+  margin: 0 0 1.125rem;
+}
+
+/* « {prénom} · {email} », sous le titre */
+.proto-moncompte .proto-moncompte-qui {
+  margin: -0.5rem 0 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* Les onglets : une bascule qui défile si elle est trop large */
+.proto-moncompte-onglets {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem;
+  border-radius: 62.4375rem;
+  background: var(--p-soft);
+  overflow-x: auto;
+}
+
+.proto-moncompte-onglets button {
+  flex: none;
+  min-height: 2.375rem;
+  padding: 0 0.875rem;
+  border-radius: 62.4375rem;
+  font-size: 0.8125rem;
+  color: var(--p-mute);
+  white-space: nowrap;
+}
+
+.proto-moncompte-onglets button[aria-selected='true'] {
+  background: #fff;
+  color: var(--p-ink);
+  box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.08);
+}
+
+/* Une ligne de liste (commande, souvenir, adresse) */
+.proto-moncompte-li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--p-line);
+}
+
+.proto-moncompte-li small {
+  display: block;
+  color: var(--p-mute);
+  font-size: 0.78125rem;
+}
+
+.proto-moncompte .proto-moncompte-date {
+  margin: 0;
+}
+
+/* Les avis par piste */
+.proto-moncompte-avis {
+  margin-top: 1rem;
+}
+
+.proto-moncompte-piste {
+  margin: 0.75rem 0;
+}
+
+.proto-moncompte-piste b,
+.proto-moncompte-signature {
+  font-family: var(--p-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.proto-moncompte-piste b {
+  font-size: 1.3125rem;
+}
+
+.proto-moncompte-chips {
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+
+.proto-moncompte-avis .proto-btn {
+  margin-top: 0.375rem;
+}
+
+/* Le souvenir analysé */
+.proto-moncompte-signature {
+  font-size: 1.5rem;
+}
+
+.proto-moncompte-souvenir {
+  margin: 0.375rem 0 0;
+  color: var(--p-mute);
+}
+
+.proto-moncompte-sortir {
+  margin-top: 0.75rem;
+}

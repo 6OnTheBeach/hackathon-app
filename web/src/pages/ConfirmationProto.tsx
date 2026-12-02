@@ -1,8 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import { SuiviProto, DUREE_ETAPE_S } from '../components/SuiviProto.tsx';
 import { ADRESSES, libelleAdresse, ligneAdresse } from '../mocks/adresses.ts';
-import { cleJour, dateLongue, datesSuivi } from '../livraison-dates.ts';
 import type { PisteAffichee } from '../pistes.ts';
-import { AFaire } from '../proto/AFaire.tsx';
 import '../proto/proto.css';
 import '../proto/accueil-proto.css';
 import '../proto/confirmation-proto.css';
@@ -24,18 +23,6 @@ import { nombreEchantillons, type Commande } from './Pistes.tsx';
 // L'ordre d'apparition d'un bloc (animation .ln du prototype)
 const ordre = (i: number) => ({ '--i': i }) as CSSProperties;
 
-// Les étapes du suivi du prototype (ETAPES), et le temps de démonstration
-// d'une étape (CONFIG.DEMO_ETAPE_S)
-const ETAPES = [
-  'Souvenir reçu',
-  'Formulation par nos parfumeurs',
-  'Macération',
-  'Mise en fiole',
-  'Expédiée',
-  'Livrée',
-];
-const DUREE_ETAPE_S = 40;
-
 type Props = {
   // La signature du souvenir analysé
   signature: string;
@@ -47,25 +34,11 @@ type Props = {
   // L'adresse saisie dans le formulaire du prototype (Livraison proto)
   adresse: AdresseProto;
   confirmation: ConfirmationCommande;
+  // « Suivre dans mon compte » : le panneau « Mon compte », onglet Commandes
+  onSuivreCompte: () => void;
   // Remet le parcours à zéro, puis Raconter
   onNouveauSouvenir: () => void;
 };
-
-// L'étape du suivi simulé : une de plus toutes les 40 secondes depuis la
-// confirmation, jusqu'à « Livrée »
-function etapeSimulee(confirmation: Date, maintenant: Date): number {
-  const secondes = (maintenant.getTime() - confirmation.getTime()) / 1000;
-  return Math.min(
-    ETAPES.length - 1,
-    Math.max(0, Math.floor(secondes / DUREE_ETAPE_S)),
-  );
-}
-
-const deuxChiffres = (n: number) => String(n).padStart(2, '0');
-
-function heure(date: Date): string {
-  return `${deuxChiffres(date.getHours())}:${deuxChiffres(date.getMinutes())}:${deuxChiffres(date.getSeconds())}`;
-}
 
 // La ligne de livraison : la remise en main propre, sinon le mode et
 // l'adresse réellement choisie (le formulaire du prototype, ou les adresses
@@ -99,17 +72,10 @@ export function ConfirmationProto({
   livraison,
   adresse,
   confirmation,
+  onSuivreCompte,
   onNouveauSouvenir,
 }: Props) {
   const { modifications } = useReglagesProto();
-  const [maintenant, setMaintenant] = useState(() => new Date());
-
-  // L'horloge et le suivi simulé avancent chaque seconde
-  useEffect(() => {
-    const minuteur = window.setInterval(() => setMaintenant(new Date()), 1000);
-    return () => window.clearInterval(minuteur);
-  }, []);
-
   const pistes = toutes.filter((p) => p.id in commande.pistes);
   // Les pistes du souvenir affiché seulement, comme le compteur du panier
   const echantillons = nombreEchantillons({
@@ -118,8 +84,6 @@ export function ConfirmationProto({
     ),
     formats: commande.formats,
   });
-  const dates = datesSuivi(confirmation.date, livraison.mode);
-  const etape = etapeSimulee(confirmation.date, maintenant);
   const prenom = compte.prenom.trim();
 
   return (
@@ -149,64 +113,15 @@ export function ConfirmationProto({
             </p>
 
             <div className="ln" style={ordre(3)}>
-              <AFaire raison="Simulation : aucun suivi réel" bloc>
+              <SuiviProto
+                confirmation={confirmation}
+                modeLivraison={livraison.mode}
+              >
                 <p className="proto-lead">
                   Démonstration : le suivi avance d'une étape toutes les{' '}
                   {DUREE_ETAPE_S} secondes.
                 </p>
-                <div className="proto-ok-suivi">
-                  {/* Le trait qui relie l'étape 1 à l'étape en cours */}
-                  <span
-                    className="proto-ok-progression"
-                    aria-hidden="true"
-                    style={{
-                      width: `${(etape / (ETAPES.length - 1)) * 83.4}%`,
-                    }}
-                  />
-                  <ol aria-label="Suivi de la commande">
-                    {ETAPES.map((nom, i) => (
-                      <li
-                        key={nom}
-                        className={
-                          i < etape ? 'done' : i === etape ? 'now' : undefined
-                        }
-                        aria-current={i === etape ? 'step' : undefined}
-                      >
-                        <i aria-hidden="true" />
-                        {nom}
-                        {i < etape && <span className="sr-only"> (faite)</span>}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </AFaire>
-
-              <dl className="proto-ok-reperes">
-                <div>
-                  <dt className="proto-lbl">Commande</dt>
-                  <dd className="proto-ok-chiffres">{confirmation.numero}</dd>
-                </div>
-                <div>
-                  <dt className="proto-lbl">Livraison estimée</dt>
-                  <dd>
-                    {dates.livree ? (
-                      <time dateTime={cleJour(dates.livree)}>
-                        {dateLongue(dates.livree)}
-                      </time>
-                    ) : (
-                      'À convenir avec votre interlocuteur'
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="proto-lbl">Heure</dt>
-                  <dd className="proto-ok-chiffres">
-                    <time dateTime={maintenant.toISOString()}>
-                      {heure(maintenant)}
-                    </time>
-                  </dd>
-                </div>
-              </dl>
+              </SuiviProto>
 
               <p className="proto-help proto-ok-livraison">
                 {ligneLivraison(
@@ -219,12 +134,14 @@ export function ConfirmationProto({
             </div>
 
             <div className="proto-row proto-ok-actions ln" style={ordre(4)}>
-              <AFaire raison="Pas encore disponible">
-                {/* Sans effet pour l'instant */}
-                <button type="button" className="proto-btn">
-                  Suivre dans mon compte
-                </button>
-              </AFaire>
+              <button
+                type="button"
+                className="proto-btn"
+                aria-haspopup="dialog"
+                onClick={onSuivreCompte}
+              >
+                Suivre dans mon compte
+              </button>
               <button
                 type="button"
                 className="proto-link"

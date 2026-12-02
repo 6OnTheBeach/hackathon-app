@@ -4,6 +4,7 @@ import type { PisteAffichee } from '../pistes.ts';
 import { AFaire } from '../proto/AFaire.tsx';
 import { prix } from '../proto/estimations.ts';
 import '../proto/proto.css';
+import '../proto/tiroir-proto.css';
 import '../proto/panier-proto.css';
 import {
   contenuDuPanier,
@@ -60,7 +61,7 @@ export function PanierProto({
   return (
     <dialog
       ref={fenetre}
-      className="proto proto-panier"
+      className="proto proto-tiroir proto-panier"
       aria-labelledby="proto-panier-titre"
       onClose={onFermer}
     >

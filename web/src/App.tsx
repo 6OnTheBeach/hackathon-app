@@ -22,6 +22,12 @@ import {
   type ConfirmationCommande,
 } from './pages/Confirmation.tsx';
 import { ConfirmationProto } from './pages/ConfirmationProto.tsx';
+import {
+  CompteProto,
+  type Avis,
+  type OngletCompte,
+} from './components/CompteProto.tsx';
+import { SAISIE_VIDE } from './components/FormulaireCompteProto.tsx';
 import { DistillationProto } from './pages/DistillationProto.tsx';
 import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
 import { ExplorerProto } from './pages/ExplorerProto.tsx';
@@ -179,16 +185,17 @@ export function App() {
     useState<AdresseProto>(ADRESSE_PROTO_VIDE);
   // Front proto : le compte a été créé sur l'écran « Identification »
   const [compteCree, setCompteCree] = useState(false);
-  const [compte, setCompte] = useState<CompteSaisie>({
-    prenom: '',
-    nom: '',
-    societe: '',
-    email: '',
-    telephone: '',
-    motDePasse: '',
-    conditions: false,
-    sms: false,
-  });
+  const [compte, setCompte] = useState<CompteSaisie>(SAISIE_VIDE);
+  // Front proto : le panneau « Mon compte », ouvert par l'icône compte de
+  // l'en-tête, et son onglet (gardé d'une ouverture à l'autre, comme dans le
+  // prototype)
+  const [compteOuvert, setCompteOuvert] = useState(false);
+  const [ongletCompte, setOngletCompte] = useState<OngletCompte>('commandes');
+  // Front proto : les avis sur les pistes commandées (onglet Commandes du
+  // panneau « Mon compte »), et s'ils ont été « envoyés ». Rien n'est
+  // transmis
+  const [avis, setAvis] = useState<Record<string, Avis>>({});
+  const [avisEnvoye, setAvisEnvoye] = useState(false);
   // Les choix de l'écran Livraison : retrouvés tels quels après un passage
   // par l'écran Compte. Rien n'est enregistré
   const [livraison, setLivraison] = useState<LivraisonChoix>({
@@ -281,8 +288,31 @@ export function App() {
     setAuPanier(null);
     setLivraison({ ...livraison, note: '', conditions: false });
     setConfirmation(null);
+    setAvis({});
+    setAvisEnvoye(false);
     setPanierOuvert(false);
     aller('raconter');
+  }
+
+  // Front proto, « Me déconnecter » du panneau « Mon compte » : comme « Ce
+  // n'est pas moi » sur Identification, la saisie est vidée. Pendant la
+  // Livraison proto, l'utilisateur n'a plus de compte : retour à
+  // Identification. Ailleurs, l'écran ne change pas
+  function deconnecter() {
+    setCompte(SAISIE_VIDE);
+    setCompteCree(false);
+    setOngletCompte('commandes');
+    if (ecran === 'livraisonProto') {
+      setCompteOuvert(false);
+      aller('identification');
+    }
+  }
+
+  // Front proto : le panneau « Mon compte » ; « Suivre dans mon compte » de
+  // la Confirmation l'ouvre sur les commandes
+  function ouvrirCompte(onglet?: OngletCompte) {
+    if (onglet) setOngletCompte(onglet);
+    setCompteOuvert(true);
   }
 
   // Front proto, sans « Mes modifications » : l'écran Distillation occupe
@@ -385,6 +415,7 @@ export function App() {
                 }
               : {})}
             onPanier={() => setPanierOuvert(true)}
+            onCompte={() => ouvrirCompte()}
           />
         )}
         {!sansEntete && !enteteProto && (
@@ -397,6 +428,7 @@ export function App() {
             onAccueil={() => aller('accueil')}
             onCommencer={() => aller(dernierEcran)}
             onPanier={() => setPanierOuvert(true)}
+            onCompte={() => ouvrirCompte()}
           />
         )}
         {ecran === 'accueil' && FRONT === 'maquette' && (
@@ -625,6 +657,7 @@ export function App() {
               livraison={livraison}
               adresse={adresseProto}
               confirmation={confirmation}
+              onSuivreCompte={() => ouvrirCompte('commandes')}
               onNouveauSouvenir={nouveauSouvenir}
             />
           )}
@@ -653,6 +686,37 @@ export function App() {
             commande={commande}
             onCommandeChange={setCommande}
             onCommander={() => aller('selection')}
+          />
+        )}
+        {/* Le panneau « Mon compte » : la même saisie que l'écran
+            Identification */}
+        {FRONT === 'proto' && (
+          <CompteProto
+            ouvert={compteOuvert}
+            onFermer={() => setCompteOuvert(false)}
+            onglet={ongletCompte}
+            onOngletChange={setOngletCompte}
+            saisie={compte}
+            onSaisieChange={setCompte}
+            compteCree={compteCree}
+            onCompteCree={setCompteCree}
+            onDeconnecter={deconnecter}
+            confirmation={confirmation}
+            pistesCommandees={pistes.filter((p) => p.id in commande.pistes)}
+            modeLivraison={livraison.mode}
+            avis={avis}
+            onAvisChange={setAvis}
+            avisEnvoye={avisEnvoye}
+            onEnvoyerAvis={() => setAvisEnvoye(true)}
+            souvenir={
+              state.kind === 'done' && texteAnalyse !== null
+                ? {
+                    signature: state.analysis.signature.nom,
+                    texte: texteAnalyse,
+                  }
+                : null
+            }
+            adresse={adresseProto}
           />
         )}
       </div>

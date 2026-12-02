@@ -1,0 +1,133 @@
+/* Le suivi d'une commande du front « proto » (SuiviProto), d'après
+   .track, .st et .kv de docs/prototype/scent-journey-proto.html : la frise
+   en 6 étapes, puis les cases Commande, Livraison estimée et Heure. Sans
+   tailles en pixels fixes, sauf les bordures fines. */
+
+/* La frise de suivi, en 6 étapes */
+.proto-suivi {
+  position: relative;
+  margin: 1.875rem 0 0.5rem;
+}
+
+.proto-suivi::before,
+.proto-suivi-progression {
+  content: '';
+  position: absolute;
+  left: 8.3%;
+  top: 0.375rem;
+  height: 2px;
+}
+
+.proto-suivi::before {
+  right: 8.3%;
+  background: var(--p-line);
+}
+
+.proto-suivi-progression {
+  background: var(--p-acc);
+  transition: width 1.4s var(--p-ease);
+}
+
+.proto-suivi ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-suivi li {
+  padding: 0 0.25rem;
+  text-align: center;
+  font-size: 0.71875rem;
+  line-height: 1.35;
+  color: var(--p-dim);
+}
+
+.proto-suivi li i {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--p-line2);
+  background: #fff;
+}
+
+.proto-suivi li.done {
+  color: var(--p-mute);
+}
+
+.proto-suivi li.done i {
+  background: var(--p-acc);
+  border-color: var(--p-acc);
+}
+
+.proto-suivi li.now {
+  color: var(--p-ink);
+}
+
+.proto-suivi li.now i {
+  border-color: var(--p-acc);
+  box-shadow: 0 0 0 0.25rem var(--p-accs);
+}
+
+/* Les cases Commande, Livraison estimée et Heure */
+.proto-suivi-reperes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+  gap: 0.625rem;
+  margin: 1.375rem 0 0;
+}
+
+.proto-suivi-reperes div {
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--p-rs);
+  background: var(--p-soft);
+}
+
+.proto-suivi-reperes dt {
+  margin-bottom: 0.125rem;
+}
+
+.proto-suivi-reperes dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.proto-suivi-chiffres {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Écran étroit : la frise à la verticale */
+@media (max-width: 56.25rem) {
+  .proto-suivi::before,
+  .proto-suivi-progression {
+    display: none;
+  }
+
+  .proto-suivi ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .proto-suivi li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  .proto-suivi li i {
+    flex: none;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-suivi-progression {
+    transition: none;
+  }
+}
