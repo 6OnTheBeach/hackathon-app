@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scent Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  maison Givaudan : nature, précision, élégance calme
+   IDEA   la maquette Figma (photos de nature plein cadre, cartes arrondies, pilules) + la retenue du carnet de parfumeur (blanc, serif italique pour les noms)
+   COLOUR blanc, gris pierre #f4f4f2, encre #111, vert forêt #2f5d46 en accent ; couleurs des familles olfactives diluées
+   TYPE   Jost (interface, titres), Cormorant Garamond italique (noms de fragrances, citations) */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5f6360;--dim:#9a9d9a;--line:#e7e7e4;--line2:#d4d5d1;--soft:#f4f4f2;--soft2:#eef0ed;--acc:#2f5d46;--accs:#e4eee7;--r:22px;--rs:14px;--ease:cubic-bezier(.25,.6,.15,1);--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost","Helvetica Neue",Arial,sans-serif;--px:clamp(18px,3.2vw,48px);--gut:clamp(8px,1vw,14px);--hh:72px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+::selection{background:var(--accs)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#gl,#smoke,.veil,#cur{display:none!important}
+h1,h2,h3{font-family:var(--sans);font-weight:400;letter-spacing:-.015em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,78px);font-weight:400}
+h2{font-size:clamp(30px,3.3vw,48px)}
+h3{font-size:clamp(19px,1.5vw,22px);font-weight:500;letter-spacing:-.005em}
+.lead{font-size:clamp(15px,1.15vw,17px);color:var(--mute);max-width:52ch;margin:16px auto 0;font-weight:400}
+.help{color:var(--mute);font-size:13.5px;margin:6px 0 0}
+.lbl{display:block;color:var(--dim);font-size:12px;letter-spacing:.02em;margin-bottom:10px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 14px;border-radius:999px;background:var(--accs);color:var(--acc);font-size:12.5px;margin-bottom:18px}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.it{font-family:var(--serif);font-style:italic;font-weight:400}
+/* en-tête */
+.top{position:fixed;top:0;left:0;right:0;height:var(--hh);z-index:30;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;padding:0 var(--px);background:rgba(255,255,255,.94);backdrop-filter:blur(10px)}
+.brand{grid-column:1;grid-row:1;justify-self:start;text-decoration:none;font-size:19px;font-weight:500;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;display:flex;align-items:baseline;gap:10px}
+.brand small{font-family:var(--serif);font-style:italic;font-size:17px;font-weight:400;color:var(--mute)}
+.brand small::before{content:"· ";font-style:normal;color:var(--dim)}
+.steps{grid-column:2;grid-row:1;display:flex;gap:6px;list-style:none;margin:0;padding:0;font-size:12.5px;color:var(--dim)}
+.steps li{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 8px;border-radius:999px;white-space:nowrap;transition:background .4s,color .4s}
+.steps i{font-style:normal;font-size:11px;width:18px;text-align:center}
+.steps .done{color:var(--acc)}
+.steps .now{background:var(--ink);color:#fff}
+.tools{grid-column:3;grid-row:1;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.tools button{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .3s}
+.tools button:hover{background:var(--soft)}
+.tools .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tools svg{width:20px;height:20px}
+.tools .n{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--ink);color:#fff;font-size:10px;line-height:17px;text-align:center}
+.tools #accB{width:38px;height:38px;margin-left:4px;background:var(--soft2)}
+.mprog{position:fixed;top:var(--hh);left:0;right:0;height:2px;z-index:31}
+.mprog i{display:block;height:100%;background:var(--acc);transition:width 1.2s var(--ease)}
+/* écrans */
+.screen{position:fixed;inset:var(--hh) 0 0 0;z-index:5;display:none;flex-direction:column;background:#fff}
+.screen.on{display:flex}
+.screen.on .ln{animation:fade 1s var(--ease) both;animation-delay:calc(var(--i,0)*90ms + 40ms)}
+.screen.leave{animation:out .3s ease forwards;pointer-events:none}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+@keyframes out{to{opacity:0}}
+.w{display:inline-block;white-space:pre}
+.screen.on .w{animation:fade 1.1s var(--ease) both;animation-delay:var(--d)}
+.lt{display:inline-block;animation:fade 1.3s var(--ease) both;animation-delay:var(--d)}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:clamp(24px,5vh,56px) var(--px) 48px}
+.body.flush{padding:0 0 0}
+.wrap{max-width:1200px;margin:0 auto}
+.center{text-align:center}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--px) max(14px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff}
+.hint{color:var(--dim);flex:1;text-align:center;font-size:13px}
+.back{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border:1px solid var(--line2);border-radius:999px;font-size:14px;transition:border-color .3s}
+.back:hover{border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 28px;border-radius:999px;background:var(--ink);color:#fff;border:1px solid var(--ink);font-size:14.5px;font-weight:500;white-space:nowrap;transition:background .3s,color .3s,transform .3s}
+.btn:hover{background:#2a2a2a}
+.btn.white{background:#fff;color:var(--ink);border-color:#fff}
+.btn.white:hover{background:#f1f1ef}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.28;pointer-events:none}
+.link{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--line2);min-height:44px;padding:0 2px;color:var(--mute);font-size:14px}
+.link:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.link.light{color:#fff;text-decoration-color:rgba(255,255,255,.5)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;transition:border-color .3s,background .3s,color .3s;background:#fff}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.meter{height:4px;background:var(--soft2);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width 1s var(--ease)}
+.meter.seg{height:8px;border-radius:0;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 4px),transparent calc(10% - 4px) 10%);mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 4px),transparent calc(10% - 4px) 10%)}
+.meter.seg i{border-radius:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,2vw,28px)}
+.panel{background:var(--soft);border-radius:var(--r);padding:clamp(20px,2vw,28px)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line2);border-radius:2px}
+input[type=range]::-moz-range-track{height:2px;background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:3px solid #fff;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.inp{width:100%;min-height:48px;padding:12px 16px;border:1px solid var(--line2);background:#fff;font-size:15.5px;border-radius:12px}
+.inp:focus{outline:none;border-color:var(--ink)}
+textarea.inp{resize:vertical;min-height:120px;line-height:1.55;background:var(--soft)}
+.field{display:grid;gap:6px}
+.field label{color:var(--mute);font-size:12.5px}
+.err{color:#9a3b2e;font-size:13.5px;min-height:1.2em;margin:0}
+/* halo (distillation uniquement) */
+.slot{position:relative}
+.aura{position:absolute;inset:0;pointer-events:none;transform:scale(var(--s,1));transition:transform 2.4s var(--ease),opacity 1.6s;mix-blend-mode:screen}
+.aura i{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1;margin:-35% 0 0 -35%;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 68%);filter:blur(30px);opacity:.95;transition:background 2s}
+.aura i:nth-child(1){animation:d1 17s ease-in-out infinite}
+.aura i:nth-child(2){animation:d2 21s ease-in-out infinite;width:60%;margin:-30% 0 0 -30%}
+.aura i:nth-child(3){animation:d3 25s ease-in-out infinite;width:54%;margin:-27% 0 0 -27%}
+.aura i:nth-child(4){animation:d4 19s ease-in-out infinite;width:44%;margin:-22% 0 0 -22%}
+.aura.fast i{animation-duration:5s}
+@keyframes d1{0%,100%{transform:translate(-14%,-6%)}50%{transform:translate(10%,8%) scale(1.08)}}
+@keyframes d2{0%,100%{transform:translate(16%,-12%)}50%{transform:translate(-10%,10%) scale(.92)}}
+@keyframes d3{0%,100%{transform:translate(-4%,18%)}50%{transform:translate(12%,-14%) scale(1.1)}}
+@keyframes d4{0%,100%{transform:translate(8%,4%)}50%{transform:translate(-16%,-8%)}}
+/* photo plein cadre */
+.hero{position:relative;margin:0 var(--gut);border-radius:26px;overflow:hidden;color:#fff;background:#1d2a20;isolation:isolate}
+.hero>img,.bgph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;animation:kb 28s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,14,10,.62),rgba(8,14,10,.18) 62%,rgba(8,14,10,.05)),linear-gradient(0deg,rgba(8,14,10,.45),transparent 40%)}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.09) translate(-1%,-1%)}}
+.hero .lead{color:rgba(255,255,255,.86);margin-left:0}
+.badge{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 14px;border-radius:999px;font-size:12.5px}
+.glass{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff}
+.badge.glass::before{content:"";width:6px;height:6px;border-radius:50%;background:#cfe6d6}
+/* accueil */
+.home{min-height:calc(100svh - var(--hh) - var(--gut));display:flex;flex-direction:column;justify-content:space-between;margin-top:2px}
+.hero-in{padding:clamp(28px,6vw,88px) clamp(24px,5vw,80px) 30px;max-width:860px}
+.hero-in h1{margin-top:22px;max-width:14ch}
+.hero-in .row{margin-top:34px;gap:22px}
+.hero #resume{color:rgba(255,255,255,.8)}
+.hero #resume .link{color:#fff}
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none;margin:0 clamp(16px,2vw,28px) clamp(16px,2vw,28px);padding:8px;border-radius:20px}
+.journey li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;font-size:12px;line-height:1.35;color:rgba(255,255,255,.78)}
+.journey img{width:46px;height:46px;border-radius:11px;object-fit:cover;flex:none}
+.journey b{display:block;font-weight:500;font-size:14px;color:#fff}
+.sec{padding:clamp(56px,9vh,110px) var(--px)}
+.sechead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:30px;align-items:end;margin-bottom:36px}
+.sechead p{color:var(--mute);margin:0;font-size:14.5px}
+.cards5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.c5{border-radius:var(--r);overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}
+.c5 .ph{position:relative;aspect-ratio:4/5;overflow:hidden}
+.c5 .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.c5:hover .ph img{transform:scale(1.05)}
+.c5 .tb{position:absolute;top:12px;left:12px;background:#fff;color:var(--ink);font-size:11.5px;padding:4px 10px;border-radius:999px}
+.c5 div:last-child{padding:16px 16px 18px}
+.c5 b{display:block;font-weight:500;font-size:16px}
+.c5 p{margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+.band{position:relative;margin:0 var(--gut) var(--gut);border-radius:26px;overflow:hidden;min-height:340px;display:grid;place-items:center;text-align:center;color:#fff;isolation:isolate;padding:60px 24px}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.band::after{content:"";position:absolute;inset:0;background:rgba(10,20,14,.5);z-index:-1}
+.band h2{font-size:clamp(34px,4.4vw,64px)}
+.band h2 em{font-family:var(--serif);font-weight:400}
+.band .btn{margin-top:28px}
+/* raconter */
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.85fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:28px 0 14px}
+.tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 16px 14px;border:1px solid var(--line);border-radius:var(--rs);text-align:left;font-size:14.5px;font-weight:500;transition:border-color .3s,background .3s}
+.tabs button svg{width:20px;height:20px;margin-bottom:6px;stroke:currentColor;fill:none;stroke-width:1.4}
+.tabs button small{font-weight:400;font-size:12px;color:var(--mute);line-height:1.35}
+.tabs button:hover{border-color:var(--line2)}
+.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--soft)}
+.tacard{border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 14px}
+.ta{position:relative}
+.ta textarea,.ta .back2{font:400 clamp(20px,1.7vw,25px)/1.5 var(--serif);padding:0;margin:0;border:0;width:100%;white-space:pre-wrap;overflow-wrap:break-word}
+.ta textarea{position:relative;z-index:1;background:transparent;height:clamp(140px,24vh,240px);resize:none;outline:none;caret-color:var(--acc)}
+.ta textarea::placeholder{color:#a9aca9;font-style:italic}
+.ta .back2{position:absolute;inset:0;color:transparent;overflow:hidden;pointer-events:none}
+.back2 mark{color:transparent;background:var(--accs);border-radius:4px;box-shadow:0 0 0 2px var(--accs)}
+.hints{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.hints span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);padding:4px 10px;border-radius:999px;background:var(--soft)}
+.hints span.ok{background:var(--accs);color:var(--acc)}
+.hints span.ok::before{content:"✓"}
+.voice{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 0;border:1px solid var(--line);border-radius:var(--r)}
+.mic{position:relative;width:112px;height:112px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.mic canvas{position:absolute;inset:-64px;width:240px;height:240px;pointer-events:none}
+.mic svg{width:28px;height:28px}
+.mic svg *{stroke:#fff}
+.mic[aria-pressed=true]{background:var(--acc)}
+.live{min-height:48px;font-family:var(--serif);font-style:italic;font-size:20px;color:var(--mute);text-align:center;max-width:50ch;padding:0 16px}
+.dz{position:relative;display:grid;place-items:center;text-align:center;height:clamp(180px,30vh,300px);border:1.5px dashed var(--line2);border-radius:var(--r);color:var(--mute);overflow:hidden;cursor:pointer;background:var(--soft)}
+.dz.over{border-color:var(--acc)}
+.dz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dz .fog{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(255,255,255,.92))}
+.dz .cap{position:relative;z-index:1;font-size:13.5px}
+.dz .lbl{color:var(--ink);font-size:15px;font-weight:500}
+.pal{display:flex;gap:6px;margin-top:12px}
+.pal i{width:22px;height:22px;border-radius:50%}
+details.emo{margin-top:16px}
+details.emo summary{cursor:pointer;color:var(--mute);font-size:13.5px;min-height:36px;display:flex;align-items:center;list-style:none}
+details.emo summary::before{content:"+";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);margin-right:10px;font-size:13px}
+details.emo[open] summary::before{content:"–"}
+.sl{display:grid;grid-template-columns:6.4em minmax(0,1fr) 6.4em;gap:14px;align-items:center;font-size:13.5px;color:var(--mute)}
+.sl span:last-child{text-align:right}
+.ai h3{display:flex;align-items:center;gap:10px}
+.ai h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--accs)}
+.rthumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 6px}
+.rthumbs figure{margin:0;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1}
+.rthumbs img{width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.rthumbs figcaption{position:absolute;left:6px;bottom:6px;right:6px;font-size:10.5px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);line-height:1.2}
+.det{display:grid;gap:0;margin:12px 0}
+.det div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid #e4e5e1}
+.det dt{color:var(--dim);font-size:12.5px}
+.det dd{margin:0;font-size:14.5px}
+.det em{color:var(--dim);font-style:normal}
+.fams{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 20px}
+.fams span{font-size:12.5px;color:var(--ink);display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--fc) 18%,#fff)}
+.fams i{width:7px;height:7px;border-radius:50%}
+/* distillation */
+.screen.dark{background:#16211a;color:#fff}
+.bgph{position:absolute;inset:0;overflow:hidden;z-index:0}
+.bgph::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(10,18,13,.25),rgba(10,18,13,.72))}
+#distillation .body{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#distillation .slot{width:min(380px,70vw);aspect-ratio:1}
+#distillation .slot::before{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid rgba(255,255,255,.35);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06);opacity:.5}}
+#distillation .badge{margin-top:6px}
+.ticker{font-size:clamp(20px,2vw,26px);font-family:var(--serif);font-style:italic;color:#fff;min-height:1.6em;margin-top:14px}
+.prec{width:min(320px,80vw);margin:14px auto 0}
+.prec .lbl{color:rgba(255,255,255,.7)}
+.prec .meter{background:rgba(255,255,255,.2)}
+.prec .meter i{background:#fff}
+.qcard{position:absolute;left:50%;bottom:clamp(18px,5vh,50px);transform:translateX(-50%);width:min(620px,calc(100% - 32px));text-align:center;z-index:3;color:var(--ink)}
+.qcard .panel{background:#fff;border-radius:24px;padding:26px;box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
+.qcard .lbl{color:var(--acc)}
+.qcard h3{font-size:clamp(20px,2vw,26px);margin:6px 0 18px;font-weight:400}
+.qcard .row{justify-content:center;gap:8px}
+.fly{position:fixed;z-index:40;pointer-events:none;font-family:var(--serif);font-style:italic;font-size:24px;color:#fff;white-space:nowrap;transition:transform 2.4s var(--ease),opacity 2.4s ease,filter 2.4s}
+/* explorer */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,16px);margin:32px auto 0;width:min(100%,max(600px,calc((100svh - 420px) * 1.25 + 60px)))}
+.tile{position:relative;text-align:left;border-radius:20px;overflow:hidden;aspect-ratio:419/600;color:#fff;isolation:isolate;transition:transform .5s var(--ease)}
+.tile .ph{position:absolute;inset:0;z-index:-1}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease),filter .5s}
+.tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.6),transparent 48%)}
+.tile:hover img{transform:scale(1.05)}
+.tile .cap{position:absolute;left:14px;right:14px;bottom:13px}
+.tile .cap b{display:block;font-weight:500;font-size:15px;line-height:1.25}
+.tile .cap small{font-size:11px;color:rgba(255,255,255,.78)}
+.tile .ord{position:absolute;top:12px;left:12px;min-width:28px;height:28px;padding:0 9px;border-radius:999px;display:grid;place-items:center;font-size:12px;background:#fff;color:var(--ink);opacity:0;transform:scale(.7);transition:all .35s var(--ease)}
+.tile .plus{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;transition:all .35s var(--ease)}
+.tile .plus::before{content:"+"}
+.tile[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.tile[aria-pressed=true] .ord{opacity:1;transform:none}
+.tile[aria-pressed=true] .plus{background:var(--ink);border-color:var(--ink)}
+.tile[aria-pressed=true] .plus::before{content:"✓";font-size:13px}
+.tiles:has([aria-pressed=true]) .tile[aria-pressed=false] img{filter:saturate(.7) brightness(.92)}
+/* ressentir */
+.hero.sm{margin:0;min-height:clamp(300px,44vh,440px);display:flex;align-items:flex-end}
+.hero.sm .hero-in{padding:clamp(24px,4vw,56px)}
+.signame{font-family:var(--serif);font-size:clamp(48px,6vw,92px);font-style:italic;font-weight:400;letter-spacing:-.01em;margin-top:18px}
+.hand{font-family:var(--serif);font-style:italic;font-size:clamp(17px,1.4vw,20px);color:rgba(255,255,255,.88);margin:10px 0 0;max-width:46ch}
+.feelhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;margin:clamp(34px,6vh,60px) 0 22px}
+.feelhead p{color:var(--mute);margin:8px 0 0;font-size:14.5px}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ftabs button{min-height:40px;padding:0 18px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;transition:all .3s}
+.ftabs button:hover{border-color:var(--ink)}
+.ftabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fpane{min-height:300px;border-top:1px solid var(--line);padding-top:26px}
+.wheelwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.wheelbox{position:relative;aspect-ratio:1;width:100%;max-width:400px;touch-action:none;cursor:grab;justify-self:center}
+.wheelbox svg{width:100%;height:100%;display:block}
+.seg{transition:fill-opacity .5s}
+.wtip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;max-width:220px;opacity:0;transition:opacity .2s;z-index:3;box-shadow:0 10px 30px -10px rgba(0,0,0,.2)}
+.legend{display:grid}
+.legend button{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;text-align:left;font-size:15px;min-height:48px}
+.legend i{width:10px;height:10px;border-radius:50%;flex:none}
+.legend b{margin-left:auto;font-weight:400;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strata{display:grid;gap:10px}
+.stratum{position:relative;display:grid;grid-template-columns:11em minmax(0,1fr);gap:16px;align-items:center;padding:18px 20px;border-radius:var(--rs);background:var(--soft)}
+.stratum .lbl{margin:0}
+.stratum .lbl b{display:block;font-size:17px;font-weight:500;color:var(--ink);margin-top:2px}
+.notes{display:flex;flex-wrap:wrap;gap:8px}
+.note{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 6px;border-radius:999px;background:#fff;text-align:left}
+.note i{width:28px;height:28px;border-radius:50%;flex:none}
+.note b{font-weight:500;font-size:13.5px;display:block;line-height:1.2}
+.note small{font-size:11.5px;color:var(--dim)}
+.note:hover{box-shadow:0 0 0 1px var(--ink)}
+.bub{display:none}
+.poles{display:grid;gap:4px;max-width:760px}
+.pole{display:grid;grid-template-columns:7em minmax(0,1fr) 7em;gap:16px;align-items:center;font-size:14px;color:var(--mute);padding:14px 0;border-bottom:1px solid var(--line)}
+.pole span:last-child{text-align:right}
+.pole .tr{position:relative;height:2px;background:var(--line);border-radius:2px}
+.pole .dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);transition:left 1.4s var(--ease)}
+.bars{display:grid;gap:12px;margin-top:22px;max-width:620px}
+.bar2{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:13.5px;color:var(--mute)}
+.bar2 b{font-weight:500;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.prodtxt{font-family:var(--serif);font-size:clamp(20px,1.8vw,24px);font-style:italic;margin:22px 0 0;max-width:50ch}
+/* projet */
+.qhead .lbl{margin:0 0 10px}
+#qbox{border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,2.4vw,32px)}
+#qbox h2{font-size:clamp(24px,2.4vw,32px)!important;font-weight:400}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.prod{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;min-height:64px;border:1px solid var(--line);border-radius:var(--rs);text-align:left;font-size:14.5px;transition:all .3s}
+.prod img{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none}
+.prod span{flex:1}
+.prod .cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+.prod:hover{border-color:var(--line2)}
+.prod[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.prod[aria-pressed=true] .cb{background:var(--ink);border-color:var(--ink)}
+.prod[aria-pressed=true] .cb::before{content:"✓"}
+.map{margin-top:22px;background:var(--soft);border-radius:var(--rs);padding:14px}
+.map svg{display:block;width:100%;height:auto}
+.map circle{cursor:pointer;transition:fill .3s}
+.readout{font-size:clamp(22px,2.2vw,28px);margin:4px 0 4px}
+.qdots{display:flex;gap:6px;justify-content:center}
+.qdots i{width:22px;height:4px;border-radius:4px;background:var(--line)}
+.qdots i.on{background:var(--ink)}
+.brief{padding:0;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.brief .bh{position:relative;height:150px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;isolation:isolate}
+.brief .bh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.brief .bh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 70%);z-index:-1}
+.brief .bh small{font-size:11.5px;opacity:.85}
+.brief .bh b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:28px;line-height:1.1}
+.brief .bb{padding:20px}
+.ringrow{display:flex;gap:16px;align-items:center}
+.ring{--p:0;width:58px;height:58px;border-radius:50%;flex:none;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--soft2) 0);-webkit-mask:radial-gradient(circle,transparent 22px,#000 23px);mask:radial-gradient(circle,transparent 22px,#000 23px);transition:--p 1s}
+.big{font-size:15px;font-weight:500}
+#pBar{display:none}
+/* pistes */
+.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);margin-top:30px}
+.piste{position:relative;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;background:#fff;transition:box-shadow .4s,border-color .4s,transform .5s var(--ease)}
+.piste.sel{border-color:var(--ink);box-shadow:0 24px 50px -30px rgba(0,0,0,.35)}
+.pph{position:relative;aspect-ratio:16/11;overflow:hidden}
+.pph img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.piste:hover .pph img{transform:scale(1.04)}
+.pph .pill{position:absolute;top:12px;left:12px;background:#fff;border-radius:999px;font-size:12px;padding:5px 12px}
+.fav{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);font-size:15px;color:var(--ink);z-index:2}
+.fav[aria-pressed=true]{background:var(--ink);color:#fff}
+.pbody{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;flex:1}
+.ptype{font-size:12px;color:var(--acc)}
+.piste h3{font-family:var(--serif);font-size:clamp(26px,2.1vw,32px);font-style:italic;font-weight:400;letter-spacing:0}
+.piste .cit{margin:2px 0 8px;color:var(--mute);font-size:13.5px;line-height:1.5}
+.comp{display:flex;height:5px;gap:2px;border-radius:5px;overflow:hidden}
+.comp i{display:block;height:100%}
+.compt{font-size:12px;color:var(--mute);margin:2px 0 6px}
+.mini{display:grid;gap:3px;font-size:12.5px;color:var(--mute)}
+.mini b{color:var(--ink);font-weight:500}
+.gz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.gz div{font-size:11px;color:var(--dim)}
+.gz b{display:block;font-size:14px;color:var(--ink);font-weight:500}
+.dots5{display:flex;gap:3px;margin-top:4px}.dots5 i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots5 i.f{background:var(--ink)}
+.pact{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+.check{flex:1 1 160px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;transition:all .3s}
+.check i{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;flex:none;display:grid;place-items:center;font-style:normal;font-size:10px}
+.check[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.check[aria-checked=true] i::before{content:"✓"}
+.adj{min-height:46px;padding:0 18px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;color:var(--mute)}
+.adj:hover{border-color:var(--ink);color:var(--ink)}
+.formats{margin-top:34px}
+.formats h3{margin-bottom:14px}
+#formats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px!important}
+#formats .chip{border-radius:var(--rs);min-height:58px;justify-content:space-between;padding:0 18px;font-size:14px}
+#formats .chip::after{content:"";width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);flex:none}
+#formats .chip[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+#formats .chip[aria-pressed=true]::after{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--ink)}
+/* commande */
+.co{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:clamp(24px,4vw,56px);align-items:start}
+.citem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.vial{width:56px;height:56px;border-radius:12px;background:var(--pc) center/cover;display:block}
+.citem b{font-family:var(--serif);font-size:20px;font-weight:400;font-style:italic;display:block;line-height:1.2}
+.citem small{color:var(--mute);font-size:12.5px}
+.qty{display:flex;align-items:center;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.qty button{width:30px;height:30px;border-radius:50%;background:var(--soft)}
+.qty span{min-width:2em;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
+.sum{display:flex;justify-content:space-between;padding:8px 0;color:var(--mute);font-size:14px}
+.sum.t{color:var(--ink);font-size:20px;font-weight:500;border-top:1px solid var(--line2);margin-top:10px;padding-top:14px}
+.labs{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
+.lab{width:128px;padding:12px;border-radius:var(--rs);background:#fff;font-size:11.5px;color:var(--mute);line-height:1.5;position:relative}
+.lab::before{content:"";display:block;width:100%;height:56px;border-radius:9px;background:var(--pc) center/cover;margin-bottom:8px}
+.lab b{display:block;font-family:var(--serif);font-size:17px;font-style:italic;font-weight:400;color:var(--ink);margin:1px 0}
+.modes{display:grid;gap:8px;margin-top:8px}
+.mode{display:flex;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:var(--rs);cursor:pointer}
+.mode:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.mode input{accent-color:#111;width:16px;height:16px}
+.mode small{display:block;color:var(--mute);font-size:12.5px}
+.mode .pr{margin-left:auto;white-space:nowrap;font-size:13px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.form{display:grid;gap:16px}
+.cons{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--mute)}
+.cons input{width:16px;height:16px;margin-top:3px;accent-color:#111;flex:none}
+.strength{display:flex;gap:4px;margin-top:8px}
+.strength i{flex:1;height:3px;border-radius:3px;background:var(--line);transition:background .3s}
+.seg2{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);margin-bottom:22px}
+.seg2 button{min-height:38px;padding:0 18px;border-radius:999px;font-size:13.5px;color:var(--mute)}
+.seg2 button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+/* confirmation */
+.thanks{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,80px);align-items:center}
+.okstrips{position:relative;height:min(56vh,480px)}
+.okstrips figure{position:absolute;margin:0;width:52%;aspect-ratio:3/4;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);border:5px solid #fff;animation:fade 1.2s var(--ease) both}
+.okstrips figure:nth-child(1){left:0;top:12%;transform:rotate(-5deg)}
+.okstrips figure:nth-child(2){left:24%;top:0;z-index:2;animation-delay:.15s}
+.okstrips figure:nth-child(3){left:48%;top:14%;transform:rotate(5deg);animation-delay:.3s}
+.okstrips img{width:100%;height:100%;object-fit:cover}
+.okstrips figcaption{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:999px;font-size:11.5px;padding:3px 10px}
+.track{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:30px 0 8px}
+.track::before{content:"";position:absolute;left:8.3%;right:8.3%;top:6px;height:2px;background:var(--line)}
+.track .prog{position:absolute;left:8.3%;top:6px;height:2px;background:var(--acc);transition:width 1.4s var(--ease)}
+.st{position:relative;text-align:center;font-size:11.5px;color:var(--dim);padding:0 4px;line-height:1.35}
+.st i{display:block;width:14px;height:14px;margin:0 auto 12px;border-radius:50%;border:2px solid var(--line2);background:#fff}
+.st.done{color:var(--mute)}.st.done i{background:var(--acc);border-color:var(--acc)}
+.st.now{color:var(--ink)}.st.now i{border-color:var(--acc);box-shadow:0 0 0 4px var(--accs)}
+.clock{font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:22px}
+.kv div{background:var(--soft);border-radius:var(--rs);padding:12px 14px}
+.kv .lbl{margin-bottom:2px}
+.kv b{display:block;font-weight:500;font-size:16px}
+/* fenêtres */
+.ov{position:fixed;inset:0;z-index:60;visibility:hidden}
+.ov.open{visibility:visible}
+.scrim{position:absolute;inset:0;background:rgba(17,17,17,.28);opacity:0;transition:opacity .5s}
+.ov.open .scrim{opacity:1}
+.drawer{position:absolute;top:var(--gut);right:var(--gut);bottom:var(--gut);width:min(480px,calc(100% - 2*var(--gut)));background:#fff;border-radius:24px;display:flex;flex-direction:column;padding:26px clamp(20px,2.4vw,32px);transform:translateX(110%);transition:transform .6s var(--ease);overflow:auto}
+.ov.open .drawer{transform:none}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.dhead h3{font-size:24px;font-weight:500}
+.x{width:40px;height:40px;border-radius:50%;background:var(--soft);font-size:14px;color:var(--ink);flex:none}
+.atabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);margin-bottom:12px;overflow-x:auto}
+.atabs button{flex:none;padding:0 14px;border-radius:999px;color:var(--mute);white-space:nowrap;min-height:38px;font-size:13px}
+.atabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.li{padding:16px 0;border-bottom:1px solid var(--line)}
+.li small{display:block;color:var(--mute);font-size:12.5px}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-47%);opacity:0;transition:all .5s var(--ease);width:min(560px,calc(100% - 32px));max-height:86vh;overflow:auto;background:#fff;border-radius:26px;padding:clamp(24px,3vw,38px)}
+.ov.open .modal{transform:translate(-50%,-50%);opacity:1}
+.modal h3{font-weight:400}
+.how{display:grid;gap:8px;margin-top:18px}
+.how div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;padding:14px;border-radius:var(--rs);background:var(--soft)}
+.how span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;font-size:12.5px}
+.how b{font-size:15px;font-weight:500;display:block}
+.how p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.how em{display:block;font-style:normal;font-size:12.5px;margin-top:4px;color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:90;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;opacity:0;transition:all .5s var(--ease);pointer-events:none;max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* responsive */
+@media(max-width:1180px){.steps li span{display:none}.steps li{padding:0 8px}.steps .now span{display:inline}}
+@media(max-width:1000px){.cards5{grid-template-columns:repeat(3,minmax(0,1fr))}.journey{grid-template-columns:repeat(3,minmax(0,1fr))}.journey li:nth-child(n+4){display:none}}
+@media(max-width:900px){
+ .two,.co,.thanks,.sechead,.feelhead{grid-template-columns:minmax(0,1fr)}
+ .ftabs{justify-content:flex-start}
+ .rail{grid-template-columns:minmax(0,1fr)}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .wheelwrap{grid-template-columns:minmax(0,1fr)}
+ .prods{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .okstrips{height:min(44vh,360px);max-width:460px;width:100%;margin:0 auto}
+ .steps{display:none}
+}
+@media(max-width:700px){
+ :root{--hh:62px}
+ .top{grid-template-columns:minmax(0,1fr) auto}
+ .brand{font-size:17px}.brand small{font-size:15px}
+ .tools{grid-column:2}
+ .bar .hint{display:none}.bar .btn{flex:1;padding:0 16px}
+ .f2{grid-template-columns:minmax(0,1fr)}
+ .sl,.pole{grid-template-columns:5.4em minmax(0,1fr) 5.4em;font-size:13px}
+ .stratum{grid-template-columns:minmax(0,1fr)}
+ .tabs{grid-template-columns:minmax(0,1fr)}.tabs button{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}.tabs button svg{margin:0}.tabs button small{display:none}
+ .cards5{grid-template-columns:repeat(2,minmax(0,1fr))}.c5:last-child{display:none}
+ .journey{display:none}
+ .hero-in{padding-top:40px}
+ .prods{grid-template-columns:minmax(0,1fr)}
+ .qdots{display:none}
+ .track{grid-template-columns:minmax(0,1fr);gap:8px}.track::before,.track .prog{display:none}.st{display:flex;gap:12px;align-items:center;text-align:left}.st i{margin:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="smoke" aria-hidden="true"></canvas><div class="veil" aria-hidden="true"></div><div id="cur" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#accueil">Givaudan<small data-name>Scent Journey</small></a>
+  <ol class="steps" id="steps" aria-label="Progression"></ol>
+  <nav class="tools" aria-label="Outils">
+    <button id="sndB" aria-pressed="false" aria-label="Ambiance sonore"><span class="t">Son</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndW" d="M16 9c1.5 1.5 1.5 4.5 0 6" opacity=".3"/></svg></button>
+    <button id="cartB" aria-label="Panier"><span class="t">Panier</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="n" id="cartN">0</span></button>
+    <button id="accB" aria-label="Compte"><span class="t">Compte</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="9" r="3.6"/><path d="M5 20c1-3.4 3.6-5 7-5s6 1.6 7 5"/></svg></button>
+  </nav>
+</header>
+<div class="mprog" aria-hidden="true"><i id="mprog"></i></div>
+
+<section class="screen" id="accueil" aria-labelledby="h-acc">
+  <div class="body flush">
+    <div class="hero home ln">
+      <img src="img/hero-brume.jpg" alt="">
+      <div class="hero-in">
+        <span class="badge glass"><span data-name>Scent Journey</span>&nbsp;· création guidée</span>
+        <h1 id="h-acc" data-split>Et si votre souvenir devenait une fragrance&nbsp;?</h1>
+        <p class="lead ln" style="--i:3">Racontez un moment vécu, traduit en univers sensoriel, sans jargon. En moins de 10 minutes.</p>
+        <div class="row ln" style="--i:4"><button class="btn white" data-to="raconter">Commencer l'expérience</button><button class="link light" id="howB">Comment ça marche</button></div>
+        <p class="help ln" id="resume" style="--i:5;margin-top:14px"></p>
+      </div>
+      <ol class="journey glass ln" style="--i:6">
+        <li><img src="img/mousse.jpg" alt=""><span><b>Racontez</b>écrit, voix ou photo</span></li>
+        <li><img src="img/brume.jpg" alt=""><span><b>Explorez</b>choisissez des images</span></li>
+        <li><img src="img/hero-pluie.jpg" alt=""><span><b>Ressentez</b>découvrez votre fragrance</span></li>
+        <li><img src="img/bougie.jpg" alt=""><span><b>Précisez</b>vos produits et marchés</span></li>
+        <li><img src="img/frangipanier.jpg" alt=""><span><b>Sentez</b>recevez vos échantillons</span></li>
+      </ol>
+    </div>
+    <section class="sec">
+      <div class="wrap">
+        <div class="sechead"><h2>Cinq étapes en ligne, puis vous sentez vos échantillons chez vous.</h2><p>Un souvenir, quelques images, quatre questions sur votre projet : nos parfumeurs s'occupent du reste.</p></div>
+        <div class="cards5">
+          <article class="c5"><div class="ph"><img src="img/mousse.jpg" alt="" loading="lazy"><span class="tb">2 min</span></div><div><b>Racontez votre souvenir</b><p>Écrivez, dictez ou ajoutez une photo.</p></div></article>
+          <article class="c5"><div class="ph"><img src="img/lilas.jpg" alt="" loading="lazy"><span class="tb">1 min</span></div><div><b>Explorez votre univers</b><p>Choisissez les images qui vous ramènent à ce souvenir.</p></div></article>
+          <article class="c5"><div class="ph"><img src="img/eau.jpg" alt="" loading="lazy"><span class="tb">2 min</span></div><div><b>Ressentez votre signature</b><p>Découvrez de quoi est faite votre fragrance.</p></div></article>
+          <article class="c5"><div class="ph"><img src="img/refuge.jpg" alt="" loading="lazy"><span class="tb">2 min</span></div><div><b>Précisez votre projet</b><p>Quatre questions rapides sur vos produits et vos marchés.</p></div></article>
+          <article class="c5"><div class="ph"><img src="img/bois.jpg" alt="" loading="lazy"><span class="tb">1 min</span></div><div><b>Choisissez vos pistes</b><p>Trois pistes inspirées de votre souvenir : choisissez celles à sentir.</p></div></article>
+        </div>
+      </div>
+    </section>
+    <section class="band"><img src="img/foret.jpg" alt="" loading="lazy"><div><h2>Human by nature.<br><em>Créé avec vous.</em></h2><button class="btn white" data-to="raconter">Commencer l'expérience</button></div></section>
+  </div>
+</section>
+
+<section class="screen" id="raconter" aria-labelledby="h-rac">
+  <div class="body"><div class="wrap two">
+    <div>
+      <span class="eyebrow ln">Étape 1 · Racontez</span>
+      <h2 id="h-rac" data-split>Racontez votre souvenir</h2>
+      <p class="lead ln" style="--i:3;margin-left:0">Écrivez, dictez ou ajoutez une photo. Vous pouvez combiner les trois.</p>
+      <div class="tabs ln" style="--i:4" role="tablist" aria-label="Façon de raconter">
+        <button role="tab" id="tb-txt" aria-selected="true" aria-controls="pn-txt"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Écrire<small>Décrivez librement, en quelques phrases.</small></button>
+        <button role="tab" id="tb-voc" aria-selected="false" aria-controls="pn-voc" tabindex="-1"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dicter<small>Racontez à voix haute, nous transcrivons.</small></button>
+        <button role="tab" id="tb-img" aria-selected="false" aria-controls="pn-img" tabindex="-1"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Importer une photo<small>Un lieu, une matière, une ambiance.</small></button>
+      </div>
+      <div class="ln" style="--i:5">
+        <div role="tabpanel" id="pn-txt" aria-labelledby="tb-txt">
+          <div class="tacard">
+            <div class="ta"><div class="back2" id="taBack" aria-hidden="true"></div><textarea id="souv" aria-label="Votre souvenir" placeholder="Ex. : Un hôtel en Thaïlande, juste après la pluie. L'air était chaud et humide..."></textarea></div>
+            <div class="hints" id="hints"><span data-h="lieu">le lieu</span><span data-h="moment">le moment</span><span data-h="sens">ce que vous sentiez</span><span data-h="emo">ce que vous ressentiez</span></div>
+          </div>
+        </div>
+        <div role="tabpanel" id="pn-voc" aria-labelledby="tb-voc" hidden>
+          <div class="voice">
+            <button class="mic" id="micB" aria-pressed="false" aria-label="Commencer la dictée"><canvas id="micCv" width="240" height="240"></canvas><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+            <p class="lbl" id="micSt" style="margin:0">Touchez le micro pour commencer</p>
+            <p class="live" id="liveTx" aria-live="polite"></p>
+          </div>
+        </div>
+        <div role="tabpanel" id="pn-img" aria-labelledby="tb-img" hidden>
+          <label class="dz" id="dz"><input type="file" id="imgIn" accept="image/*" class="sr"><span class="cap" id="dzCap"><span class="lbl" style="margin:0">Glissez une image</span>ou touchez pour en choisir une</span></label>
+          <div class="pal" id="pal"></div>
+        </div>
+        <details class="emo"><summary>Ajouter une émotion (facultatif)</summary>
+          <div class="sl"><span>Nostalgie</span><input type="range" id="emoA" min="0" max="100" value="50" aria-label="Nostalgie ou euphorie"><span>Euphorie</span></div>
+          <div class="sl"><span>Intime</span><input type="range" id="emoB" min="0" max="100" value="50" aria-label="Intime ou solaire"><span>Solaire</span></div>
+        </details>
+      </div>
+    </div>
+    <aside class="panel ai ln" style="--i:4" aria-live="polite">
+      <h3>Ce que l'IA comprend</h3>
+      <p class="help">Plus votre souvenir est riche, plus les fragrances proposées seront justes.</p>
+      <div class="rthumbs" id="rthumbs" aria-hidden="true"></div>
+      <dl class="det" id="det"></dl>
+      <div class="fams" id="fams"></div>
+      <span class="lbl">Richesse de votre souvenir · <span id="richN">0</span> %</span>
+      <div class="meter seg"><i id="rich" style="width:0"></i></div>
+      <p class="help" id="richTip"></p>
+    </aside>
+  </div></div>
+  <div class="bar"><button class="back" data-to="accueil">← Accueil</button><span class="hint">Étape 1 sur 5</span><button class="btn" id="goDist">Voir mon univers →</button></div>
+</section>
+
+<section class="screen dark" id="distillation" aria-label="Distillation de votre souvenir">
+  <div class="bgph" aria-hidden="true"><img src="img/hero-pluie.jpg" alt=""></div>
+  <div class="body">
+    <div class="slot" data-b="0" aria-hidden="true"></div>
+    <span class="badge glass">Distillation de votre souvenir</span>
+    <p class="ticker" id="ticker" aria-live="polite"></p>
+    <div class="prec"><span class="lbl">Précision · <span id="precN">0</span> %</span><div class="meter"><i id="precB" style="width:0"></i></div></div>
+  </div>
+  <div class="qcard" id="qcard"></div>
+</section>
+
+<section class="screen" id="explorer" aria-labelledby="h-exp">
+  <div class="body"><div class="wrap center">
+    <span class="eyebrow ln">Étape 2 · Explorez</span>
+    <h2 id="h-exp" data-split>Quelles images vous ramènent là-bas&nbsp;?</h2>
+    <p class="lead ln" style="--i:3;max-width:60ch">Choisissez celles qui vous parlent, dans l'ordre. La première donne la direction principale de votre fragrance.</p>
+    <p class="help ln" style="--i:3">Ces images ont été choisies à partir de votre souvenir.</p>
+    <div class="tiles ln" style="--i:4" id="tiles"></div>
+  </div></div>
+  <div class="bar"><button class="back" data-to="raconter">← Mon souvenir</button><span class="hint" id="tileN">Étape 2 sur 5</span><button class="btn" data-to="ressentir">Découvrir ma fragrance →</button></div>
+</section>
+
+<section class="screen" id="ressentir" aria-labelledby="h-sig">
+  <div class="body"><div class="wrap">
+    <div class="hero sm ln" id="feelHero"><img id="feelImg" src="img/hero-pluie.jpg" alt="">
+      <div class="hero-in">
+        <span class="badge glass">Votre signature olfactive est prête</span>
+        <h2 id="h-sig" class="signame"></h2>
+        <p class="hand" id="sigQuote"></p>
+      </div>
+    </div>
+    <div class="feelhead ln" style="--i:2">
+      <div><h2 style="font-size:clamp(26px,2.6vw,36px)">Votre souvenir, traduit en parfum</h2><p>Voici votre souvenir traduit en parfum. Nous lui avons donné un nom.</p></div>
+      <div class="ftabs" role="tablist" aria-label="Lire votre fragrance" id="ftabs"></div>
+    </div>
+    <div class="fpane ln" style="--i:3" id="fpane" role="tabpanel"></div>
+  </div></div>
+  <div class="bar"><button class="back" data-to="explorer">← Mes images</button><span class="hint">Étape 3 sur 5</span><button class="btn" data-to="projet">Préciser mon projet →</button></div>
+</section>
+
+<section class="screen" id="projet" aria-labelledby="h-pro">
+  <div class="body"><div class="wrap two">
+    <div>
+      <span class="eyebrow ln">Étape 4 · Précisez votre projet</span>
+      <p class="help ln" style="--i:1;margin:0 0 18px">Quatre questions rapides pour adapter la fragrance à vos produits.</p>
+      <div id="qbox" class="ln" style="--i:2"></div>
+    </div>
+    <aside class="panel brief ln" style="--i:3" aria-live="polite">
+      <div class="bh"><img id="pImg" src="img/hero-pluie.jpg" alt=""><small>Votre demande</small><b id="pName"></b></div>
+      <div class="bb">
+        <div class="ringrow"><span class="ring" id="pRing" aria-hidden="true"></span><div><div class="big" id="pPct">0 %</div><p id="pMsg" class="help" style="margin:2px 0 0"></p></div></div>
+        <div class="meter"><i id="pBar" style="width:0"></i></div>
+        <dl class="det" id="pSum"></dl>
+      </div>
+    </aside>
+  </div></div>
+  <div class="bar"><button class="back" id="qBack">← Ma fragrance</button><div class="qdots" id="qdots" aria-hidden="true"></div><button class="btn" id="qNext">Question suivante →</button></div>
+</section>
+
+<section class="screen" id="pistes" aria-labelledby="h-pis">
+  <div class="body"><div class="wrap">
+    <span class="eyebrow ln">Nouveau : 3 pistes prêtes</span>
+    <h2 id="h-pis" data-split>Trois pistes pour votre souvenir</h2>
+    <p class="lead ln" style="--i:3;max-width:64ch;margin-left:0" id="pSub"></p>
+    <div class="rail ln" style="--i:4" id="rail"></div>
+    <div class="formats ln" style="--i:5"><h3>Sous quelle forme voulez-vous les sentir&nbsp;? <span class="help" style="font-weight:400">Plusieurs choix possibles.</span></h3><div class="row" id="formats"></div></div>
+  </div></div>
+  <div class="bar"><button class="back" data-to="projet">← Mon projet</button><span class="hint" id="pCart"></span><button class="btn" id="orderB">Commander mes échantillons</button></div>
+</section>
+
+<section class="screen" id="commande" aria-labelledby="h-co">
+  <div class="body"><div class="wrap co">
+    <div><span class="eyebrow ln" id="coEye"></span><h2 id="h-co" class="ln" style="--i:1"></h2><div id="coBody" class="ln" style="--i:2;margin-top:26px"></div></div>
+    <aside class="panel ln" style="--i:3"><span class="lbl">Vos échantillons</span><div class="labs" id="coLabs"></div><div id="coSum"></div></aside>
+  </div></div>
+  <div class="bar"><button class="back" id="coBack">← Mes pistes</button><span class="hint" id="coHint"></span><button class="btn" id="coNext">Continuer →</button></div>
+</section>
+
+<section class="screen" id="confirmation" aria-labelledby="h-ok">
+  <div class="body"><div class="wrap thanks">
+    <div class="okstrips" id="okSlots" aria-hidden="true"></div>
+    <div>
+      <span class="eyebrow ln">Commande confirmée</span>
+      <h2 id="h-ok" class="ln" style="--i:1"></h2>
+      <p class="lead ln" style="--i:2;margin-left:0" id="okLead"></p>
+      <div class="ln" style="--i:3" id="okTrack"></div>
+      <div class="row ln" style="--i:4;margin-top:30px;gap:20px"><button class="btn" id="okAcc">Suivre dans mon compte</button><button class="link" id="okNew">Nouveau souvenir</button></div>
+    </div>
+  </div></div>
+</section>
+
+<div class="ov" id="cartOv" role="dialog" aria-modal="true" aria-labelledby="cartT"><div class="scrim" data-close></div><div class="drawer"><div class="dhead"><h3 id="cartT">Votre panier</h3><button class="x" data-close aria-label="Fermer">✕</button></div><div id="cartList" style="flex:1"></div><div id="cartSum"></div><button class="btn" id="cartGo" style="margin-top:18px">Commander mes échantillons</button><p class="help">Vous créerez votre compte à l'étape suivante pour suivre la livraison.</p></div></div>
+<div class="ov" id="accOv" role="dialog" aria-modal="true" aria-labelledby="accT"><div class="scrim" data-close></div><div class="drawer"><div class="dhead"><h3 id="accT">Mon compte</h3><button class="x" data-close aria-label="Fermer">✕</button></div><div id="accBody"></div></div></div>
+<div class="ov" id="modOv" role="dialog" aria-modal="true" aria-labelledby="modT"><div class="scrim" data-close></div><div class="modal" id="modBody"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* =====================================================================
+   SCENT JOURNEY — front de démonstration (HTML + CSS + JS vanilla + Three.js)
+   Parcours en écrans : accueil → raconter → distillation → explorer →
+   ressentir → projet (4 questions) → pistes → commande (panier,
+   identification, livraison) → confirmation. Suivi + avis dans « Compte ».
+   POINT DE BRANCHEMENT BACKEND : objet API ci-dessous. Format des pistes
+   identique au plan Data (answer.pistes …).
+   ===================================================================== */
+const CONFIG={NOM:"Scent Journey",MARQUE:"Givaudan",API_URL:"",DEMO_ETAPE_S:40,SEUIL_PRECISION:65};
+const API={
+  async ask(payload){
+    // À remplacer par :
+    // const r=await fetch(CONFIG.API_URL+"/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    // return (await r.json()).answer;   // /ask_photo et /ask_audio : même chose avec un FormData
+    await wait(600);
+    return moteurLocal(payload);
+  }
+};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rng=seed=>{let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647};
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE=matchMedia("(pointer: fine)").matches;
+const eur=n=>n===0?"Offert":n.toLocaleString("fr-FR")+" €";
+const pad=n=>String(n).padStart(2,"0");
+const fdate=d=>d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+$$("[data-name]").forEach(e=>e.textContent=CONFIG.NOM);
+
+/* ---------- données ---------- */
+const FAM=[
+ {id:"hesperide",nom:"Hespéridé",c:"#ece28a",subs:["Agrumes vifs","Zestes"],fr:.9,vi:.9,so:.9,noms:["Zeste de juillet","Éclat de midi","Verger lumineux"]},
+ {id:"aromatique",nom:"Aromatique",c:"#a7c28e",subs:["Garrigue","Lavandes"],fr:.5,vi:.5,so:.4,noms:["Garrigue blonde","Herbes au soleil","Sentier de thym"]},
+ {id:"vert",nom:"Vert",c:"#8fcf8a",subs:["Herbe coupée","Feuillages"],fr:.8,vi:.7,so:.3,noms:["Herbe du matin","Sève claire","Ombre du figuier"]},
+ {id:"floral",nom:"Floral",c:"#ecb8c3",subs:["Rose & pivoine","Fleurs blanches"],fr:.1,vi:0,so:.4,noms:["Jardin au réveil","Pétales tièdes","Roseraie intime"]},
+ {id:"fruite",nom:"Fruité",c:"#f09a7a",subs:["Fruits d'été","Baies"],fr:.3,vi:.6,so:.7,noms:["Figue au soleil","Fruit de l'été","Verger d'août"]},
+ {id:"aquatique",nom:"Aquatique",c:"#8ec9dc",subs:["Marin","Pluie & ozone"],fr:1,vi:.4,so:.5,noms:["Fraîcheur après l'averse","Sel sur la peau","Brume de rivage"]},
+ {id:"epice",nom:"Épicé",c:"#df8a4e",subs:["Épices chaudes","Poivres"],fr:-.8,vi:.7,so:.1,noms:["Marché d'hiver","Épices dorées","Poivre et braise"]},
+ {id:"boise",nom:"Boisé",c:"#c08a5e",subs:["Bois secs","Bois crémeux"],fr:-.4,vi:-.3,so:-.3,noms:["Bois tiède","Cabane au crépuscule","Écorce et lumière"]},
+ {id:"ambre",nom:"Ambré",c:"#d9a05b",subs:["Résines","Vanillés"],fr:-.9,vi:-.6,so:.1,noms:["Lumière d'ambre","Résine du soir","Or fondu"]},
+ {id:"musque",nom:"Musqué",c:"#ddd3ea",subs:["Muscs propres","Peau"],fr:0,vi:-.8,so:-.6,noms:["Linge au soleil","Peau tiède","Drap blanc"]},
+ {id:"gourmand",nom:"Gourmand",c:"#d7a77d",subs:["Pâtisserie","Lacté"],fr:-.8,vi:-.4,so:-.2,noms:["Goûter chez elle","Caramel d'enfance","Cuisine du dimanche"]},
+ {id:"cuir",nom:"Cuir",c:"#b07a66",subs:["Cuir fumé","Daim"],fr:-.6,vi:.2,so:-.7,noms:["Cuir et fumée","Selle ancienne","Gant de daim"]},
+ {id:"terreux",nom:"Terreux",c:"#a49d86",subs:["Terre mouillée","Mousses"],fr:.2,vi:-.2,so:-.5,noms:["Terre après l'orage","Sous-bois secret","Pierre mouillée"]}
+];
+const FI=Object.fromEntries(FAM.map(f=>[f.id,f]));
+const M=[
+["bergamote","Bergamote","hesperide","t","Calabre, Italie","Un zeste vert et lumineux, l'éclat du premier instant."],
+["citron","Citron","hesperide","t","Sicile, Italie","La vivacité acidulée d'un matin d'été."],
+["mandarine","Mandarine","hesperide","t","Italie","Une douceur juteuse, presque sucrée."],
+["pamplemousse","Pamplemousse","hesperide","t","Floride, États-Unis","Amer et pétillant, comme une gorgée froide."],
+["lavande","Lavande","aromatique","c","Haute-Provence, France","Le linge rangé dans l'armoire, l'été en sachet."],
+["romarin","Romarin","aromatique","t","Maroc","Une herbe sèche chauffée par le soleil."],
+["sauge","Sauge sclarée","aromatique","c","France","Herbacée, ronde, un peu ambrée."],
+["menthe","Menthe poivrée","aromatique","t","États-Unis","Un souffle froid et net, qui réveille."],
+["galbanum","Galbanum","vert","t","Iran","Le vert le plus intense : une tige cassée, la sève."],
+["herbe","Accord herbe coupée","vert","t","Accord de laboratoire","La pelouse fraîchement tondue."],
+["figuier","Feuille de figuier","vert","c","Accord, Méditerranée","Lactée et verte, l'ombre sous l'arbre."],
+["the","Thé vert","vert","c","Chine","Une infusion claire et apaisante."],
+["rose","Rose centifolia","floral","c","Grasse, France","La rose de mai, miellée et poudrée."],
+["jasmin","Jasmin sambac","floral","c","Inde","Une fleur blanche, chaude et solaire."],
+["iris","Iris","floral","f","Toscane, Italie","Poudré, comme un fard ancien."],
+["oranger","Fleur d'oranger","floral","c","Tunisie","Lumineuse et douce, un dimanche matin."],
+["muguet","Accord muguet","floral","c","Accord de laboratoire","Le printemps, frais et transparent."],
+["figue","Accord figue","fruite","c","Accord, Méditerranée","Un fruit mûr, sucré et lacté."],
+["peche","Accord pêche","fruite","c","Accord de laboratoire","Une peau veloutée chauffée au soleil."],
+["cassis","Bourgeon de cassis","fruite","t","Bourgogne, France","Fruité, vert, un peu sauvage."],
+["marin","Accord marin","aquatique","t","Accord de laboratoire","L'air iodé, le sel sur la peau."],
+["pluie","Accord pluie","aquatique","t","Accord de laboratoire","L'ozone juste avant l'averse."],
+["algue","Absolue d'algue","aquatique","c","Bretagne, France","Une marée basse, minérale et salée."],
+["poivre","Baie rose","epice","t","La Réunion","Pétillante, poivrée, un peu fruitée."],
+["cardamome","Cardamome","epice","t","Guatemala","Fraîche et chaude à la fois, comme un thé épicé."],
+["cannelle","Cannelle","epice","c","Sri Lanka","Une écorce chaude, sucrée, réconfortante."],
+["girofle","Clou de girofle","epice","c","Madagascar","Épicé, sombre, presque médicinal."],
+["cedre","Cèdre de l'Atlas","boise","f","Maroc","Un bois sec et droit, comme un crayon taillé."],
+["santal","Santal","boise","f","Australie","Un bois crémeux, lacté, enveloppant."],
+["vetiver","Vétiver","boise","f","Haïti","Des racines terreuses, fumées et fraîches."],
+["patchouli","Patchouli","boise","f","Indonésie","Une terre sombre, humide, profonde."],
+["labdanum","Labdanum","ambre","f","Andalousie, Espagne","Une résine chaude, presque animale."],
+["benjoin","Benjoin","ambre","f","Laos","Une résine vanillée, douce comme un baume."],
+["vanille","Vanille","ambre","f","Madagascar","Une gousse noire, sucrée, rassurante."],
+["oliban","Encens oliban","ambre","f","Oman","Une fumée claire qui monte lentement."],
+["muscs","Muscs blancs","musque","f","Molécules de synthèse","Une peau propre, un drap tiède."],
+["ambrette","Graine d'ambrette","musque","f","Équateur","Un musc végétal, doux et poiré."],
+["linge","Accord linge propre","musque","t","Accord de laboratoire","Le coton qui sèche au soleil."],
+["tonka","Fève tonka","gourmand","f","Brésil","Amande, foin, caramel léger."],
+["cacao","Cacao","gourmand","f","Côte d'Ivoire","Amer et poudré, une tasse fumante."],
+["miel","Absolue de miel","gourmand","c","France","Doré, cireux, ensoleillé."],
+["bouleau","Bouleau","cuir","f","Finlande","Le cuir fumé, une selle, un feu éteint."],
+["daim","Accord daim","cuir","f","Accord de laboratoire","Un cuir souple et doux, comme un gant."],
+["mousse","Mousse de chêne","terreux","f","Balkans","Le sous-bois humide, l'écorce et l'ombre."],
+["petrichor","Accord terre mouillée","terreux","c","Accord de laboratoire","L'odeur de la terre après la pluie."]
+].map(([id,nom,f,n,o,p],i)=>({id,nom,f,n,o,p,ref:"M-"+String(i+101)}));
+const MI=Object.fromEntries(M.map(m=>[m.id,m]));
+const NIV={t:"Notes de tête",c:"Notes de cœur",f:"Notes de fond"};
+/* lexique : racine (= mot exact), familles, catégorie, matières liées */
+const LX=[];
+function L(stems,fams,cat,mats){stems.split(" ").forEach(s=>LX.push({s:s.replace("=",""),ex:s.endsWith("="),fams,cat,mats:mats?mats.split(" "):[]}))}
+L("plage mer= ocean vague port= ile= iles= cote=",{aquatique:1,musque:.15},"lieu","marin");
+L("foret bois= sous-bois",{boise:1,terreux:.5},"lieu","cedre mousse");
+L("jardin roseraie",{floral:.7,vert:.5},"lieu");
+L("maison chez= chambre salon appartement grenier",{musque:.4,boise:.2},"lieu");
+L("cuisine",{gourmand:1,epice:.2},"lieu");
+L("grand-mere grand-pere mamie papi",{gourmand:.5,musque:.4,floral:.2},"lieu","linge");
+L("marche= souk",{epice:.8,fruite:.4},"lieu","cannelle");
+L("hotel",{musque:.4,floral:.2},"lieu");
+L("montagne",{vert:.6,boise:.4},"lieu");
+L("campagne prairie champ= champs= village",{vert:.7,floral:.2},"lieu","herbe");
+L("terrasse cabane balcon",{boise:.5},"lieu","cedre");
+L("eglise",{ambre:.9},"lieu","oliban");
+L("voiture",{cuir:.8},"lieu","daim");
+L("thailande bali tropique tropical",{floral:.5,fruite:.5,epice:.2},"lieu","jasmin");
+L("provence garrigue",{aromatique:1},"lieu","lavande");
+L("bretagne",{aquatique:.9},"lieu","algue");
+L("grasse",{floral:1},"lieu","rose");
+L("desert",{ambre:.8},"lieu","labdanum");
+L("verger",{fruite:1},"lieu");
+L("riviere lac= etang",{aquatique:.6,vert:.3},"lieu");
+L("bibliotheque livre",{boise:.5,cuir:.4,floral:.15},"lieu","iris");
+L("parc= ville=",{vert:.3},"lieu");
+L("ete= juillet aout=",{hesperide:.6,fruite:.3},"moment");
+L("hiver decembre",{epice:.5,ambre:.4},"moment");
+L("automne",{terreux:.5,boise:.4},"moment");
+L("printemps",{floral:.5,vert:.5},"moment","muguet");
+L("matin aube",{hesperide:.4,vert:.3},"moment");
+L("soir crepuscule coucher nuit",{ambre:.4,musque:.3},"moment");
+L("enfance enfant ans= vacances",{gourmand:.3,musque:.2},"moment");
+L("noel",{epice:1,ambre:.4},"moment","cannelle girofle");
+L("dimanche apres-midi midi=",{musque:.3,gourmand:.2},"moment");
+L("pluie pluvieux averse orage",{aquatique:1.2,terreux:.6},"sens","pluie petrichor");
+L("chaud chaude chaleur brulant",{ambre:.4,epice:.3},"sens");
+L("humide moite",{aquatique:.4,terreux:.4,vert:.2},"sens");
+L("frais fraiche fraicheur",{hesperide:.4,aquatique:.4,vert:.3},"sens");
+L("froid glace",{aquatique:.3,aromatique:.3},"sens","menthe");
+L("sale= salee sel= iode embruns",{aquatique:.9},"sens","marin algue");
+L("sucre sucree",{gourmand:.8},"sens");
+L("doux douce douceur",{musque:.5,ambre:.3},"sens");
+L("soleil ensoleill lumiere",{hesperide:.6,fruite:.3},"sens");
+L("vent= venteux",{aquatique:.4,vert:.2},"sens");
+L("sable",{ambre:.3,musque:.3},"sens");
+L("fume fumee feu= feux= cheminee braise",{boise:.7,cuir:.5},"sens","bouleau");
+L("terre",{terreux:1},"sens","petrichor");
+L("mousse",{terreux:.7},"sens","mousse");
+L("herbe pelouse gazon",{vert:1},"sens","herbe");
+L("fleur fleuri",{floral:1},"sens");
+L("rose= roses=",{floral:1},"sens","rose");
+L("jasmin frangipan",{floral:1},"sens","jasmin");
+L("lilas muguet pivoine violette tilleul",{floral:1},"sens","muguet");
+L("lavande",{aromatique:1},"sens","lavande");
+L("thym romarin basilic",{aromatique:1},"sens","romarin");
+L("menthe",{aromatique:1},"sens","menthe");
+L("citron orange= agrume pamplemousse mandarine bergamot",{hesperide:1},"sens","citron");
+L("figu",{fruite:.8,vert:.5},"sens","figue figuier");
+L("peche= abricot fraise pomme fruit mangue",{fruite:1},"sens","peche");
+L("vanill",{ambre:1,gourmand:.4},"sens","vanille");
+L("gateau biscuit crepe caramel chocolat pain= brioche confiture tarte",{gourmand:1},"sens","tonka");
+L("cafe",{gourmand:.6,epice:.2},"sens","cacao");
+L("the= tisane",{vert:.5,epice:.3},"sens","the");
+L("cannelle epice poivr",{epice:1},"sens","cannelle poivre");
+L("cuir selle=",{cuir:1},"sens","daim");
+L("tabac",{cuir:.5,ambre:.5},"sens");
+L("encens",{ambre:.8},"sens","oliban");
+L("savon linge drap draps lessive coton propre",{musque:1},"sens","linge muscs");
+L("peau",{musque:.6},"sens","muscs");
+L("cedre sapin pin= resine",{boise:1},"sens","cedre");
+L("miel",{gourmand:.7},"sens","miel");
+L("lait=",{gourmand:.5,musque:.3},"sens");
+L("pierre mineral poussiere",{terreux:.5,aquatique:.2},"sens");
+L("algue",{aquatique:1},"sens","algue");
+L("joie heureux heureuse rire bonheur",{hesperide:.2},"emo");
+L("nostalg melancol",{musque:.2,ambre:.2},"emo");
+L("calme serein apais paisible",{musque:.2,aromatique:.2},"emo");
+L("liberte libre",{aquatique:.2},"emo");
+L("amour tendresse",{floral:.2,musque:.2},"emo");
+L("securite rassur reconfort cocon",{ambre:.3,gourmand:.2},"emo");
+L("triste",{terreux:.2},"emo");
+L("excit euphor emerveill",{hesperide:.2,floral:.1},"emo");
+function lx(tok){const n=norm(tok);for(const e of LX){if(e.ex?n===e.s:(n.startsWith(e.s)&&(e.s.length>=4||n.length<=e.s.length+2)))return e}return null}
+const SCENES=[
+ {id:"vitre",t:"Forêt sous la pluie",fams:{aquatique:1,terreux:.5},ph:"hero-pluie"},
+ {id:"sousbois",t:"Sous-bois dans la brume",fams:{terreux:1,boise:.7,vert:.3},ph:"brume"},
+ {id:"mer",t:"Sous la surface de l'eau",fams:{aquatique:1,musque:.2},ph:"eau"},
+ {id:"verger",t:"Agrumes fraîchement coupés",fams:{fruite:1,hesperide:.5},ph:"agrumes"},
+ {id:"roses",t:"Lilas en fleur",fams:{floral:1,vert:.2},ph:"lilas"},
+ {id:"garrigue",t:"Feuillage tropical",fams:{aromatique:1,vert:.6},ph:"monstera"},
+ {id:"cuisine",t:"Bougie au coin du feu",fams:{gourmand:1,ambre:.4,epice:.2},ph:"bougie"},
+ {id:"draps",t:"Soie et draps propres",fams:{musque:1,hesperide:.2},ph:"soie"},
+ {id:"epices",t:"Marché aux épices",fams:{epice:1,ambre:.3},ph:"epices"},
+ {id:"feu",t:"Refuge dans les arbres",fams:{boise:.8,cuir:.6,ambre:.3},ph:"refuge-large"},
+ {id:"prairie",t:"Mousse et écorce",fams:{vert:1,terreux:.4},ph:"mousse"},
+ {id:"resine",t:"Lumière d'ambre",fams:{ambre:1,musque:.3},ph:"refuge"},
+ {id:"citron",t:"Frangipanier après la pluie",fams:{floral:.9,hesperide:.5,vert:.3},ph:"frangipanier"},
+ {id:"biblio",t:"Bois flotté",fams:{boise:1,musque:.3},ph:"bois"}
+];
+const PRODS=[
+ {id:"eau",nom:"Eau de parfum",t:1,c:1,f:1,ic:'<path d="M9 4h6v3H9zM7 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>',txt:"Sur la peau, la tête s'ouvre en quelques minutes, le cœur tient plusieurs heures et le fond reste jusqu'au lendemain."},
+ {id:"bougie",nom:"Bougie",t:.6,c:1,f:1.45,ic:'<path d="M12 3c2 2 2 4 0 5-2-1-2-3 0-5zM8 10h8v11H8z"/>',txt:"À froid, on sent surtout le cœur. Une fois allumée, la chaleur fait monter le fond et le diffuse dans la pièce."},
+ {id:"diffuseur",nom:"Diffuseur",t:1.15,c:1,f:.8,ic:'<path d="M8 12h8v9H8zM10 12 7 3M12 12V3M14 12l3-9"/>',txt:"Le parfum s'évapore en continu : les notes légères dominent d'abord, puis la fragrance s'arrondit au fil des semaines."},
+ {id:"soin",nom:"Soin corps",t:.9,c:1.1,f:.9,ic:'<path d="M9 3h6v4H9zM7 7h10l-1 14H8z"/>',txt:"Plus discret qu'un parfum : la fragrance reste près de la peau, douce et enveloppante."},
+ {id:"lessive",nom:"Lessive, textile",t:.5,c:1.1,f:1.3,ic:'<path d="M4 7h16v13H4zM4 11h16M8 4h8"/><circle cx="12" cy="15" r="2.5"/>',txt:"Le lavage emporte une partie des notes de tête. Sur le linge sec, il reste un cœur doux et un fond propre, musqué."},
+ {id:"cosmetique",nom:"Cosmétique",t:.9,c:1.1,f:.9,ic:'<path d="M10 3h4v6h-4zM8 9h8v12H8z"/>',txt:"La fragrance accompagne la texture : elle doit rester légère et ne pas masquer le produit."},
+ {id:"savon",nom:"Savon",t:1.2,c:1,f:.7,ic:'<rect x="4" y="8" width="16" height="10" rx="4"/><path d="M8 5h1M12 4h1M16 5h1"/>',txt:"Sous l'eau, la tête éclate tout de suite ; il en reste une trace légère sur la peau."},
+ {id:"autre",nom:"Autre",t:1,c:1,f:1,ic:'<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>',txt:"Nos parfumeurs adapteront la formule à votre support."}
+];
+const PI=Object.fromEntries(PRODS.map(p=>[p.id,p]));
+/* Photos (dossier img/) : une image par famille, par produit, par scène */
+const IMG=n=>"img/"+n+".jpg";
+const FPH={hesperide:["agrumes"],aromatique:["monstera"],vert:["monstera","mousse"],floral:["frangipanier","lilas"],fruite:["agrumes"],aquatique:["eau","hero-pluie"],epice:["epices"],boise:["bois","refuge"],ambre:["bougie","refuge"],musque:["soie"],gourmand:["bougie"],cuir:["refuge"],terreux:["mousse","brume"]};
+const PPH={eau:"frangipanier",bougie:"bougie",diffuseur:"refuge",soin:"mousse",lessive:"soie",cosmetique:"lilas",savon:"eau",autre:"agrumes"};
+const FRESH=["aquatique","vert","terreux","aromatique","hesperide","musque"];
+function photoFor(fams,used){for(const f of fams)for(const n of (FPH[f]||[]))if(!used.includes(n)){used.push(n);return IMG(n)}const n=["brume","monstera","eau","bois","soie","lilas"].find(x=>!used.includes(x))||"brume";used.push(n);return IMG(n)}
+const ZONES=[{id:"france",nom:"France"},{id:"europe",nom:"Europe"},{id:"ameriques",nom:"Amériques"},{id:"afrique",nom:"Afrique"},{id:"moyen-orient",nom:"Moyen-Orient"},{id:"asie",nom:"Asie"},{id:"oceanie",nom:"Océanie"}];
+const ELL=[["france",2,46.5,5,4],["europe",14,50,17,9],["europe",25,62,12,6],["moyen-orient",46,27,11,8],["afrique",19,4,17,24],["afrique",5,22,14,8],["ameriques",-100,46,28,15],["ameriques",-110,62,30,8],["ameriques",-95,22,10,7],["ameriques",-60,-14,14,20],["asie",95,47,38,15],["asie",80,22,9,8],["asie",105,16,12,10],["asie",138,38,6,7],["oceanie",134,-25,15,9],["oceanie",172,-42,3,5]];
+const CANAUX=["Boutique","E-commerce","Grande distribution","Usage personnel ou cadeau"];
+const FORMATS=[{id:"mouillettes",nom:"Mouillettes parfumées",p:0},{id:"mini",nom:"Mini-flacon 2 ml",p:9},{id:"bougie",nom:"Bougie test 60 g",p:14},{id:"textile",nom:"Carré textile parfumé",p:6}];
+const FMI=Object.fromEntries(FORMATS.map(f=>[f.id,f]));
+const SHIP=[{id:"standard",nom:"Standard",d:"3 à 5 jours ouvrés",p:0,j:5},{id:"express",nom:"Express",d:"24 h, avant 13 h",p:12,j:1},{id:"retrait",nom:"Retrait chez Givaudan, Grasse",d:"Sur rendez-vous",p:0,j:3}];
+const ETAPES=["Souvenir reçu","Formulation par nos parfumeurs","Macération","Mise en fiole","Expédiée","Livrée"];
+const EXEMPLE="Un hôtel en Thaïlande, juste après la pluie. L'air était chaud et humide, la terrasse en bois fumait au soleil et le jasmin du jardin revenait par vagues. Je me sentais calme, presque heureuse.";
+const QUESTIONS=[
+ {id:"marque",q:"Pour affiner : qu'est-ce qui vous a le plus marqué dans ce souvenir ?",ch:[["Une odeur précise","parfum"],["La lumière","soleil lumiere"],["Une matière","bois coton pierre"],["Une personne","peau tendresse"]]},
+ {id:"lieu",q:"C'était plutôt dedans ou dehors ?",ch:[["Dedans","maison drap"],["Dehors","herbe vent"]],skip:"lieu"},
+ {id:"saison",q:"Quelle saison ?",ch:[["Printemps","printemps"],["Été","ete"],["Automne","automne"],["Hiver","hiver"]],skip:"moment"},
+ {id:"odeur",q:"Une odeur plutôt fraîche, chaude, sucrée ou terreuse ?",ch:[["Fraîche","frais"],["Chaude","chaud vanille"],["Sucrée","sucre caramel"],["Terreuse","terre mousse"]]},
+ {id:"objet",q:"Y avait-il de la nourriture, des fleurs, du bois, la mer ?",ch:[["De la nourriture","gateau"],["Des fleurs","fleur"],["Du bois","bois cedre"],["La mer","mer sel"]]}
+];
+
+/* ---------- état ---------- */
+const KEY="scentjourney.v2";
+const DEF={souvenir:"",palette:[],img:null,emoA:50,emoB:50,rep:{},images:[],revele:"eau",projet:{produits:[],zones:[],canaux:[],launch:9,vol:40,age:"25–40 ans",genre:"Non genré",budget:"",texte:""},choisies:[],formats:["mouillettes"],ajust:{},favoris:[],cart:[],user:null,adresses:[],commandes:[],historique:[],avis:{},ship:"standard",analysed:false};
+let S;
+try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=structuredClone(DEF)}
+S.projet=Object.assign(structuredClone(DEF.projet),S.projet||{});
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{const c={...S,img:null};localStorage.setItem(KEY,JSON.stringify(c))}catch(e2){}}},250)}
+
+/* ---------- moteur de correspondance (souvenir → familles → notes) ---------- */
+function texteSource(){return S.souvenir.trim()||EXEMPLE}
+function analyse(p){
+  const txt=p.souvenir.trim()||EXEMPLE, toks=txt.match(/[\p{L}-]+/gu)||[];
+  const sc={}, det={lieu:[],moment:[],sens:[],emo:[]}, kw=[], mats={};
+  FAM.forEach(f=>sc[f.id]=.02);
+  const add=(fams,w)=>{for(const k in fams)sc[k]+=fams[k]*w};
+  toks.forEach(t=>{const e=lx(t);if(!e)return;add(e.fams,1);const lo=t.toLowerCase();if(!det[e.cat].includes(lo))det[e.cat].push(lo);if(!kw.includes(lo))kw.push(lo);e.mats.forEach(m=>mats[m]=(mats[m]||0)+1)});
+  Object.values(p.rep||{}).forEach(w=>w.split(" ").forEach(t=>{const e=lx(t);if(e){add(e.fams,.8);e.mats.forEach(m=>mats[m]=(mats[m]||0)+.6)}}));
+  (p.palette||[]).forEach(([h,s,l,share])=>{const w=share*1.6;if(s<.15){if(l>.7)add({musque:.5},w);else if(l<.25)add({cuir:.3,boise:.3},w);else add({terreux:.3},w)}else if(h<20||h>=340)add({fruite:.4,floral:.3},w);else if(h<45)add({ambre:.4,boise:.3,epice:.2},w);else if(h<70)add({hesperide:.6},w);else if(h<160)add({vert:.6,aromatique:.3},w);else if(h<200)add({aquatique:.5,vert:.2},w);else if(h<260)add({aquatique:.7},w);else add({floral:.6,musque:.2},w)});
+  const a=(p.emoA-50)/50,b=(p.emoB-50)/50;
+  if(a<0)add({ambre:.4,musque:.3,gourmand:.3},-a*.6);else add({hesperide:.4,fruite:.4},a*.6);
+  if(b<0)add({musque:.4,boise:.3,ambre:.2},-b*.6);else add({hesperide:.3,floral:.3,aquatique:.3},b*.6);
+  (p.images||[]).forEach((id,i)=>{const s=SCENES.find(x=>x.id===id);if(s)add(s.fams,[.9,.55,.35,.25][i]||.2)});
+  const cats=["lieu","moment","sens","emo"].filter(k=>det[k].length).length;
+  const prec=Math.round(clamp(cats*14+Math.min(24,kw.length*4)+(p.palette&&p.palette.length?10:0)+(p.emoA!=50||p.emoB!=50?5:0)+Math.min(10,txt.length/25)+Object.keys(p.rep||{}).length*12,0,100));
+  return {sc,det,kw,mats,prec,cats,txt};
+}
+function parts(sc,max=6){
+  const arr=Object.entries(sc).sort((x,y)=>y[1]-x[1]);const tot=arr.reduce((s,x)=>s+x[1],0);
+  let keep=arr.filter(([,v],i)=>i<3||v/tot>=.06).slice(0,max);
+  const t2=keep.reduce((s,x)=>s+x[1],0);
+  let out=keep.map(([f,v])=>({famille:f,pourcentage:Math.max(1,Math.round(v/t2*100))}));
+  const d=100-out.reduce((s,x)=>s+x.pourcentage,0);out[0].pourcentage+=d;return out;
+}
+function pyramide(comp,mats,prod){
+  const share=Object.fromEntries(comp.map(c=>[c.famille,c.pourcentage/100]));
+  const P=PI[prod]||PI.eau;let lv={t:22*P.t,c:36*P.c,f:42*P.f};const lt=lv.t+lv.c+lv.f;for(const k in lv)lv[k]=lv[k]/lt*100;
+  const res={};
+  for(const n of ["t","c","f"]){
+    let cand=M.filter(m=>m.n===n).map(m=>({m,w:(share[m.f]||0)*(1+1.6*(mats[m.id]||0))+(mats[m.id]?.05:0)})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w);
+    const pick=[],per={};
+    for(const x of cand){if(pick.length>=3)break;if((per[x.m.f]||0)>=2)continue;per[x.m.f]=(per[x.m.f]||0)+1;pick.push(x)}
+    const fb={t:["bergamote","linge"],c:["oranger","rose"],f:["muscs","santal"]}[n];
+    for(const id of fb){if(pick.length>=2)break;if(!pick.some(x=>x.m.id===id))pick.push({m:MI[id],w:.04})}
+    const sw=pick.reduce((s,x)=>s+x.w,0);
+    res[n]={pct:Math.round(lv[n]),notes:pick.map(x=>({...x.m,pct:Math.max(2,Math.round(lv[n]*x.w/sw)),hit:!!mats[x.m.id]}))};
+  }
+  return res;
+}
+function caractere(comp,emoB){
+  const g=k=>comp.reduce((s,c)=>s+FI[c.famille][k]*c.pourcentage/100,0);
+  const div=comp.length;
+  return [["Chaude","Fraîche",g("fr")],["Douce","Vive",g("vi")],["Intime","Solaire",g("so")*.7+(emoB-50)/50*.3],["Classique","Audacieuse",(div-4)/3]].map(([a,b,v])=>[a,b,clamp(50+v*45,6,94)]);
+}
+function nomPour(fid,seed,avoid=[]){const l=FI[fid].noms;for(let i=0;i<l.length;i++){const n=l[(seed+i)%l.length];if(!avoid.includes(n))return n}return l[0]}
+function jauges(comp,pyr){
+  const s=Object.fromEntries(comp.map(c=>[c.famille,c.pourcentage/100]));const g=k=>s[k]||0;
+  const heavy=g("ambre")+g("boise")+g("cuir")+g("gourmand")+g("musque")*.6,light=g("hesperide")+g("aquatique")+g("vert")+g("aromatique")*.6;
+  return {intensite:1+4*clamp(.3+heavy*.6+g("epice")*.5-light*.3,0,1),sillage:1+4*clamp(.25+g("floral")*.5+g("ambre")*.6+g("epice")*.5+g("gourmand")*.4-g("musque")*.3,0,1),tenue:1+4*clamp(.15+heavy*.8+pyr.f.pct/200-g("hesperide")*.3,0,1)};
+}
+function moteurLocal(p){
+  const A=analyse(p), seed=hash(A.txt), prod=(p.projet&&p.projet.produits[0])||p.revele||"eau";
+  const base={...A.sc};
+  const pj=p.projet||{};
+  (pj.produits||[]).forEach(id=>{if(id==="lessive"||id==="savon")base.musque+=.5;if(id==="bougie"||id==="diffuseur"){base.ambre+=.25;base.boise+=.25}if(id==="soin"||id==="cosmetique"){base.musque+=.3;base.floral+=.2}});
+  (pj.zones||[]).forEach(z=>{if(z==="moyen-orient")base.ambre+=.5;if(z==="asie"){base.hesperide+=.25;base.vert+=.2;base.musque+=.2}if(z==="ameriques"){base.gourmand+=.25;base.fruite+=.25}if(z==="france"||z==="europe")base.floral+=.15});
+  const sig=parts(A.sc),PREF={aquatique:"pluie",terreux:"petrichor",gourmand:"tonka",musque:"linge",floral:"rose",ambre:"vanille",epice:"cannelle",boise:"cedre",hesperide:"citron",aromatique:"lavande",vert:"herbe",fruite:"figue",cuir:"daim"},sigNom=A.mats[PREF[sig[0].famille]]?FI[sig[0].famille].noms[0]:nomPour(sig[0].famille,seed);
+  const variant=(k)=>{const s={...base};
+    if(k==="B"){["hesperide","aquatique","musque","vert"].forEach((f,i)=>s[f]+=[.9,.5,.5,.4][i]*1.4);["ambre","cuir","gourmand","terreux"].forEach(f=>s[f]*=.55)}
+    if(k==="C"){(CONTRA).forEach((f,i)=>s[f]+=[1.6,1.1,.7][i])}
+    const a=(p.ajust||{})[k];if(a){["hesperide","aquatique","vert"].forEach(f=>s[f]*=1+a.fr*.35);["ambre","boise","epice","cuir"].forEach(f=>s[f]*=1+a.in*.35);["musque","floral","gourmand"].forEach(f=>s[f]*=1+a.dx*.35);for(const f in s)s[f]=Math.max(.01,s[f])}
+    return s};
+  const CONTRA=sig.reduce((x,c)=>x+FI[c.famille].fr*c.pourcentage,0)>0?["epice","cuir","ambre"]:["vert","aquatique","hesperide"];
+  const types={A:"Fidèle au souvenir",B:"Plus lumineuse",C:"Plus audacieuse"};
+  const used=[],usedPh=[],firstSc=(p.images||[]).map(id=>SCENES.find(s=>s.id===id)).filter(Boolean)[0];
+  const pistes=["A","B","C"].map((k,i)=>{
+    const comp=parts(variant(k),5),pyr=pyramide(comp,A.mats,prod),dom=comp[0].famille;
+    const LIGHT=["hesperide","aquatique","musque","vert"],nf=k==="C"?(comp.find(c=>CONTRA.includes(c.famille))||comp[0]).famille:k==="B"?(comp.find(c=>LIGHT.includes(c.famille))||comp[0]).famille:dom,nom=k==="A"?sigNom:nomPour(nf,seed+i*3,used.concat(sigNom));used.push(nom);
+    const notes=[...pyr.t.notes,...pyr.c.notes,...pyr.f.notes];
+    const ph=k==="A"&&firstSc?(usedPh.push(firstSc.ph),IMG(firstSc.ph)):photoFor([nf,...comp.map(c=>c.famille)],usedPh);
+    const FEM={hesperide:"hespéridée",aromatique:"aromatique",vert:"verte",floral:"florale",fruite:"fruitée",aquatique:"aquatique",epice:"épicée",boise:"boisée",ambre:"ambrée",musque:"musquée",gourmand:"gourmande",cuir:"cuirée",terreux:"terreuse"},f2=FEM[comp[1]?comp[1].famille:dom];
+    const cit={A:`Au plus près de votre souvenir : une dominante ${FEM[dom]}, prolongée d'une touche ${f2}.`,B:`La même scène, en plus clair : une touche ${FEM[nf]} ouvre la fenêtre, l'air circule.`,C:`Un pas de côté : une touche ${FEM[nf]} qui rend le souvenir inattendu.`}[k];
+    return {id:"piste-"+k.toLowerCase(),lettre:k,type:types[k],nom,citation:cit,composition:comp,matieres:notes.map(n=>n.nom),
+      detail_matieres:notes.map(n=>({reference:n.ref,nom:n.nom,famille:FI[n.f].nom,niveau:NIV[n.n],role:{t:"Ouverture",c:"Cœur",f:"Sillage"}[n.n],raison:n.hit?"Évoquée directement par votre souvenir.":`Renforce la famille ${FI[n.f].nom.toLowerCase()} (${(comp.find(c=>c.famille===n.f)||{pourcentage:0}).pourcentage} %).`,sources:[],url_fiche:"#"})),
+      mot_image:A.kw[0]||"souvenir",photo:ph,pyramide:pyr,jauges:jauges(comp,pyr),couleur:FI[dom].c};
+  });
+  return {analyse:A,signature:{nom:sigNom,composition:sig,pyramide:pyramide(sig,A.mats,p.revele||"eau"),caractere:caractere(sig,p.emoB)},pistes};
+}
+const payload=()=>({souvenir:S.souvenir,palette:S.palette,emoA:S.emoA,emoB:S.emoB,rep:S.rep,images:S.images,projet:S.projet,revele:S.revele,ajust:S.ajust});
+let R=moteurLocal(payload());
+
+/* état complémentaire */
+S.screen=S.screen||"accueil";S.q=S.q||1;S.co=S.co||"panier";S.ftab=S.ftab||"roue";
+
+/* =====================  SCÈNE 3D : flacons de verre  ===================== */
+/* couleurs des familles, ajustées pour un fond clair */
+{const FC={hesperide:"#d4bd45",aromatique:"#7f9a6a",vert:"#6a9f62",floral:"#d78fa1",fruite:"#df7d5e",aquatique:"#6aa6be",epice:"#bd6c37",boise:"#94674a",ambre:"#c38a3e",musque:"#b4a5c8",gourmand:"#b8865f",cuir:"#86574a",terreux:"#8a8370"};FAM.forEach(f=>f.c=FC[f.id]||f.c)}
+/* Le parfum rendu visible : halos de couleur diluée (aucune 3D) */
+const Stage=(()=>{
+  const B=[0,1,2].map(()=>({c1:"#e3c9a6",c2:"#cdbad3",fill:.7,notes:null,pour:false,suck:false}));
+  const soft=h=>{const v=[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16));if(v.some(isNaN))return"rgba(225,205,185,.4)";const mx=Math.max(...v),mn=Math.min(...v),k=mx-mn<40?.25:0;const w=v.map(c=>Math.round(c+(255-c)*.28));const s2=w.map(c=>Math.round(c+(c-(w[0]+w[1]+w[2])/3)*(.6+k)));return`rgba(${s2.map(c=>Math.max(0,Math.min(255,c))).join(",")},.4)`};
+  function render(i){const b=B[i];let cols=(b.notes&&b.notes.length?[...new Set(b.notes)]:[b.c1,b.c2]).slice(0,4);const base=cols.slice();while(cols.length<4)cols.push(base[cols.length%base.length]);
+    $$(`.slot[data-b="${i}"]`).forEach(el=>{let a=el.querySelector(".aura");if(!a){el.insertAdjacentHTML("beforeend",'<div class="aura"><i></i><i></i><i></i><i></i></div>');a=el.querySelector(".aura")}
+      $$("i",a).forEach((n,k)=>n.style.setProperty("--c",soft(cols[k])));a.style.setProperty("--s",(.45+b.fill*.75).toFixed(3));a.classList.toggle("fast",!!(b.pour||b.suck))})}
+  return{init(){},set(i,p){Object.assign(B[i],p);render(i)},get:i=>B[i],spin(){},mist(){},mood(){},sync(){B.forEach((b,i)=>render(i))},ok:false};
+})();
+
+/* =====================  NAVIGATION  ===================== */
+const ORDER=["accueil","raconter","distillation","explorer","ressentir","projet","pistes","commande","confirmation"];
+const STEP={raconter:1,distillation:1,explorer:2,ressentir:3,projet:4,pistes:5};
+const STEPS=["Raconter","Explorer","Ressentir","Projet","Envoi"];
+const CO=[["panier","Panier"],["id","Identification"],["livraison","Livraison"]];
+function header(id){
+  const ol=$("#steps");let html="",pct=0;
+  if(id==="commande"){const k=CO.findIndex(c=>c[0]===S.co);html=CO.map((c,i)=>`<li class="${i<k?"done":i===k?"now":""}"><i>${i<k?"✓":i+1}</i><span>${c[1]}</span></li>`).join("");pct=(k+1)/3*100}
+  else if(STEP[id]){const k=STEP[id]-1;html=STEPS.map((s,i)=>`<li class="${i<k?"done":i===k?"now":""}"${i===k?' aria-current="step"':""}><i>${i<k?"✓":i+1}</i><span>${s}</span></li>`).join("");pct=(k+1)/5*100}
+  ol.innerHTML=html;$("#mprog").style.width=pct+"%";
+}
+function show(id,opt={}){
+  if(!ORDER.includes(id))id="accueil";
+  if(id==="distillation"&&!opt.run)id="raconter";
+  if(id==="confirmation"&&!S.commandes.length)id="accueil";
+  const cur=$(".screen.on:not(.leave)"),el=$("#"+id);
+  S.screen=id;save();header(id);if(id==="ressentir")feelFresh=true;render(id);
+  if(location.hash!=="#"+id){skipHash=true;location.hash=id}
+  if(cur===el)return;
+  Stage.mist(0,90);
+  if(cur&&cur.id!=="intro"&&!RM){const v=$(".veil");v.classList.remove("go");void v.offsetWidth;v.classList.add("go")}
+  if(cur){cur.classList.add("leave");setTimeout(()=>{cur.classList.remove("on","leave")},cur.id==="intro"?1100:420)}
+  setTimeout(()=>{$$("[data-split]",el).forEach(splitW);el.classList.add("on");$(".body",el)&&($(".body",el).scrollTop=0);const h=el.querySelector("h1,h2");if(h&&!opt.nofocus){h.tabIndex=-1;h.focus({preventScroll:true})}if(id==="accueil"||id==="ressentir")Stage.spin(0)},cur?330:0);
+  moodFor(id);
+}
+let skipHash=false,feelFresh=true;
+function splitW(hd){const t=hd.dataset.txt||(hd.dataset.txt=hd.textContent);hd.setAttribute("aria-label",t);hd.innerHTML=t.split(" ").map((w,i)=>`<span class="w" aria-hidden="true" style="--d:${140+i*90}ms">${esc(w)}</span>`).join(" ")}
+addEventListener("hashchange",()=>{if(skipHash){skipHash=false;return}const id=location.hash.slice(1);if(id&&id!==S.screen)show(id)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-to]");if(b){e.preventDefault();closeOv();show(b.dataset.to)}});
+function moodFor(id){
+  const sig=R.signature.composition,c=FI[sig[0].famille].c;
+  const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B2=p(b);return"#"+A.map((v,i)=>Math.round(v+(B2[i]-v)*k).toString(16).padStart(2,"0")).join("")};
+  const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)).join(",");
+  if(["ressentir","pistes","confirmation"].includes(id)){Stage.mood(mix("#f7f2ec",c,.32),1,1);SMOKE=rgb(c)}
+  else if(id==="distillation"){Stage.mood("#f0e3d8",.8,1.4);SMOKE="150,105,95"}
+  else if(id==="raconter"||id==="projet"||id==="commande"){Stage.mood("#f5f0ea",0,.6);SMOKE="140,100,95"}
+  else{Stage.mood("#f3e8de",.6,1);SMOKE="140,100,95"}
+}
+function render(id){
+  ({accueil:renderHome,raconter:renderDetect,explorer:renderTiles,ressentir:renderFeel,projet:renderQ,pistes:renderPistes,commande:renderCo,confirmation:renderOk}[id]||(()=>{}))();
+}
+function bottlesFor(){
+  const sig=R.signature;const c=sig.composition;
+  if(S.screen==="pistes"||S.screen==="confirmation")return;
+  if(false){const list=S.screen==="confirmation"&&S.commandes[0]?[...new Set(S.commandes[0].items.map(i=>i.l))].map(l=>R.pistes.find(p=>p.lettre===l)).filter(Boolean):R.pistes;
+    R.pistes.forEach((p,i)=>{const q=list[i]||p,k=R.pistes.indexOf(q);Stage.set(i,{c1:FI[q.composition[0].famille].c,c2:FI[(q.composition[1]||q.composition[0]).famille].c,fill:.74,name:q.nom,sub:"Piste "+q.lettre,num:"0"+(k+1),cap:["noir","porcelaine","fume"][k]||"noir"})})}
+  else if(S.screen==="accueil")Stage.set(0,{c1:"#dcb98a",c2:"#b98758",fill:.7,name:"Votre souvenir",sub:"Création sur mesure",num:"00",cap:"noir",notes:["#e6bcc6","#e8d2a8","#bccdb3","#bcd4e0"]});
+  else if(S.screen!=="distillation")Stage.set(0,{c1:FI[c[0].famille].c,c2:FI[(c[1]||c[0]).famille].c,fill:.76,name:sig.nom,sub:"Signature olfactive",num:"01",cap:"noir",notes:[...sig.pyramide.t.notes,...sig.pyramide.c.notes,...sig.pyramide.f.notes].map(x=>FI[x.f].c)});
+}
+
+/* =====================  ACCUEIL  ===================== */
+function renderHome(){bottlesFor();const h=S.historique[0];$("#resume").innerHTML=h?`Reprendre « <button class="link" data-to="ressentir" style="min-height:0">${esc(h.nom)}</button> »`:""}
+$("#howB").addEventListener("click",()=>openModal(`<span class="eyebrow">Votre parcours, étape par étape</span><h3 id="modT" style="font-size:36px">Cinq étapes en ligne, puis vous sentez vos échantillons chez vous.</h3><div class="how">${[
+ ["Racontez votre souvenir","Écrivez, dictez ou ajoutez une photo.","→ L'IA repère le lieu, le moment, les sensations et l'émotion."],
+ ["Explorez votre univers","Choisissez les images qui vous ramènent à ce souvenir.","→ Un univers visuel qui vous ressemble."],
+ ["Ressentez votre signature","Découvrez de quoi est faite votre fragrance.","→ Votre signature olfactive."],
+ ["Précisez votre projet","Quatre questions rapides sur vos produits et vos marchés.","→ Une demande complète pour nos parfumeurs."],
+ ["Choisissez vos pistes","Trois pistes inspirées de votre souvenir : choisissez celles à sentir.","→ Vos échantillons commandés."],
+ ["Sentez, puis donnez votre avis","Recevez vos échantillons, sentez-les et dites-nous ce que vous en pensez.","→ Votre brief olfactif final en PDF."]].map((c,i)=>`<div><span>${i+1}</span><div><b>${c[0]}</b><p>${c[1]}</p><em>${c[2]}</em></div></div>`).join("")}</div><div class="row" style="margin-top:22px"><button class="btn" data-to="raconter">Commencer l'expérience</button></div>`));
+
+/* =====================  1 RACONTER  ===================== */
+const ta=$("#souv");ta.value=S.souvenir;$("#emoA").value=S.emoA;$("#emoB").value=S.emoB;
+function backdrop(){const p=ta.value.split(/([\p{L}-]+)/u);$("#taBack").innerHTML=p.map((s,i)=>i%2&&lx(s)?`<mark>${esc(s)}</mark>`:esc(s)).join("")+"\n";$("#taBack").scrollTop=ta.scrollTop}
+function renderDetect(){
+  const A=analyse(payload()),empty=!S.souvenir.trim();
+  const row=(k,l)=>`<div><dt>${l}</dt><dd>${!empty&&A.det[k].length?A.det[k].map(esc).join(", "):"<em>à préciser</em>"}</dd></div>`;
+  $("#det").innerHTML=row("lieu","Lieu")+row("moment","Moment")+row("sens","Sensations")+row("emo","Émotion");
+  $("#fams").innerHTML=empty?"":parts(A.sc,4).map(c=>`<span style="--fc:${FI[c.famille].c}"><i style="background:${FI[c.famille].c}"></i>${FI[c.famille].nom} ${c.pourcentage} %</span>`).join("");
+  $$("#hints [data-h]").forEach(h=>h.classList.toggle("ok",!empty&&A.det[h.dataset.h].length>0));
+  const top=SCENES.map(s=>({s,v:Object.entries(s.fams).reduce((x,[f,w])=>x+w*(A.sc[f]||0),0)})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.s),tk=top.map(s=>s.id).join();
+  if($("#rthumbs").dataset.k!==tk){$("#rthumbs").dataset.k=tk;$("#rthumbs").innerHTML=top.map(s=>`<figure><img src="${IMG(s.ph)}" alt=""><figcaption>${esc(s.t)}</figcaption></figure>`).join("")}
+  const p=empty?0:A.prec;$("#richN").textContent=p;$("#rich").style.width=p+"%";
+  $("#richTip").textContent=empty?"Commencez à écrire : les mots qui évoquent une odeur s'illuminent.":p<CONFIG.SEUIL_PRECISION?"Ajoutez le moment ou ce que vous ressentiez.":"Votre souvenir est assez riche pour être distillé.";
+}
+let inT;
+ta.addEventListener("input",()=>{S.souvenir=ta.value;backdrop();clearTimeout(inT);inT=setTimeout(()=>{renderDetect();save();recompute()},200)});
+ta.addEventListener("scroll",()=>$("#taBack").scrollTop=ta.scrollTop);
+["emoA","emoB"].forEach(id=>$("#"+id).addEventListener("input",e=>{S[id]=+e.target.value;renderDetect();save();recompute()}));
+const tabs=$$("#raconter [role=tab]");
+function selTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$("#"+x.getAttribute("aria-controls")).hidden=!on})}
+tabs.forEach((t,i)=>{t.addEventListener("click",()=>selTab(t));t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];selTab(n);n.focus()}})});
+let rec=null,stream=null,actx=null,an=null,micRaf=0;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function micDraw(){const c=$("#micCv"),x=c.getContext("2d"),d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d);x.clearRect(0,0,240,240);for(let ring=0;ring<2;ring++){x.beginPath();for(let i=0;i<=72;i++){const v=d[Math.floor(i/72*d.length*.55)%d.length]/255,a=i/72*Math.PI*2,r=80+ring*10+v*(26-ring*8);const px=120+Math.cos(a)*r,py=120+Math.sin(a)*r;i?x.lineTo(px,py):x.moveTo(px,py)}x.strokeStyle=ring?"rgba(138,109,59,.3)":"#1c1916";x.lineWidth=1;x.stroke()}micRaf=requestAnimationFrame(micDraw)}
+function micStop(){$("#micB").setAttribute("aria-pressed","false");$("#micSt").textContent="Dictée terminée · votre texte est dans « Écrire »";cancelAnimationFrame(micRaf);if(rec)try{rec.stop()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+function micFail(m){$("#micSt").textContent=m;toast("Le micro n'est pas disponible ici : écrivez votre souvenir.");setTimeout(()=>{selTab($("#tb-txt"));ta.focus()},1500)}
+$("#micB").addEventListener("click",async()=>{
+  if($("#micB").getAttribute("aria-pressed")==="true")return micStop();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return micFail("Ce navigateur ne permet pas la dictée");
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return micFail("Micro refusé ou indisponible dans cet aperçu")}
+  $("#micB").setAttribute("aria-pressed","true");$("#micSt").textContent="J'écoute…";
+  actx=actx||new AudioContext();const src=actx.createMediaStreamSource(stream);an=actx.createAnalyser();an.fftSize=256;src.connect(an);micDraw();
+  if(!SR){$("#liveTx").textContent="La transcription n'est pas prise en charge par ce navigateur : écrivez votre texte dans « Écrire ».";return}
+  rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.continuous=true;const base=ta.value?ta.value.trim()+" ":"";let fin="";
+  rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+" ";else it+=r[0].transcript}$("#liveTx").textContent=fin+it;ta.value=base+fin;S.souvenir=ta.value;backdrop();renderDetect();save()};
+  rec.onerror=()=>micStop();rec.onend=()=>{if($("#micB").getAttribute("aria-pressed")==="true")micStop();recompute()};
+  try{rec.start()}catch(e){}
+});
+const dz=$("#dz");
+["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("over")}));
+dz.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)readImg(f)});
+$("#imgIn").addEventListener("change",e=>{const f=e.target.files[0];if(f)readImg(f)});
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function readImg(f){if(!f.type.startsWith("image/"))return toast("Choisissez une image.");const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),x=c.getContext("2d");c.width=64;c.height=64;x.drawImage(im,0,0,64,64);const d=x.getImageData(0,0,64,64).data,b={};for(let i=0;i<d.length;i+=4){const k=[d[i]>>5,d[i+1]>>5,d[i+2]>>5].join();(b[k]=b[k]||{n:0,r:0,g:0,b:0}).n++;b[k].r+=d[i];b[k].g+=d[i+1];b[k].b+=d[i+2]}
+  const top=Object.values(b).sort((a,z)=>z.n-a.n).slice(0,5),tot=top.reduce((s,x)=>s+x.n,0);
+  S.palette=top.map(x=>{const r=x.r/x.n,g=x.g/x.n,bb=x.b/x.n;return[...rgb2hsl(r,g,bb),x.n/tot,`rgb(${r|0},${g|0},${bb|0})`]});
+  const k=Math.min(1,480/Math.max(im.width,im.height)),c2=document.createElement("canvas");c2.width=im.width*k;c2.height=im.height*k;c2.getContext("2d").drawImage(im,0,0,c2.width,c2.height);S.img=c2.toDataURL("image/jpeg",.7);
+  showImg();renderDetect();save();recompute();toast("Les couleurs de votre photo nourrissent la fragrance.")};im.src=fr.result};fr.readAsDataURL(f)}
+function showImg(){if(!S.img)return;dz.querySelectorAll("img,.fog").forEach(e=>e.remove());dz.insertAdjacentHTML("afterbegin",`<img alt="Votre photo, en sépia"><span class="fog"></span>`);$("img",dz).src=S.img;$("#dzCap").innerHTML='<span class="lbl" style="margin:0;color:var(--ink)">Photo ajoutée</span>touchez pour la changer';$("#pal").innerHTML=S.palette.map(p=>`<i style="background:${p[4]}"></i>`).join("")}
+
+/* =====================  DISTILLATION  ===================== */
+$("#goDist").addEventListener("click",distill);
+let distilling=false;
+async function distill(){
+  if(distilling)return;distilling=true;
+  show("distillation",{run:true});
+  const tick=["Extraction des notes…","Lecture de l'émotion…","Lecture des couleurs de l'image…","Croisement avec 1 000 articles scientifiques…","Recherche dans le catalogue de matières…","Condensation des gouttes…"];
+  let A=analyse(payload());const setP=p=>{$("#precN").textContent=p;$("#precB").style.width=p+"%"};setP(S.souvenir.trim()?A.prec:Math.min(A.prec,40));
+  const target=parts(A.sc,2);Stage.set(0,{fill:.04,c1:"#dcb98a",c2:"#b98758",name:"Distillation",sub:"En cours",num:"··",cap:"noir",pour:true,notes:parts(A.sc,6).map(x=>FI[x.famille].c).concat(A.kw.slice(0,4).map((w,i)=>FI[parts(A.sc,6)[i%parts(A.sc,6).length].famille].c))});
+  $("#qcard").innerHTML="";await wait(450);
+  const words=[...A.kw.slice(0,10)];if(!words.length)words.push("pluie","jasmin","bois","chaleur");
+  words.forEach((w,i)=>setTimeout(()=>{if(RM)return;const sl=$("#distillation .slot").getBoundingClientRect(),s=document.createElement("span");s.className="fly";s.textContent=w;const a=Math.random()*Math.PI*2;const sx=innerWidth/2+Math.cos(a)*innerWidth*.44,sy=innerHeight/2+Math.sin(a)*innerHeight*.4;s.style.left=sx+"px";s.style.top=sy+"px";document.body.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.transform=`translate(${sl.left+sl.width/2-sx}px,${sl.top+sl.height*.06-sy}px) scale(.2)`;s.style.opacity="0";s.style.filter="blur(6px)"}));setTimeout(()=>s.remove(),2500)},i*300));
+  const job=API.ask(payload());let ti=0,fill=.04;
+  const tk=tick.filter(t=>S.palette.length||!t.includes("image"));const step=async n=>{for(let i=0;i<n;i++){$("#ticker").textContent=tk[ti++%tk.length];fill=Math.min(.8,fill+.11);const k=fill/.8;Stage.set(0,{fill,c1:k>.5?FI[target[0].famille].c:"#dcb98a",c2:k>.5?FI[(target[1]||target[0]).famille].c:"#b98758"});await wait(RM?150:900)}};
+  await step(3);
+  const asked=[];
+  for(const q of QUESTIONS){
+    A=analyse(payload());if(A.prec>=CONFIG.SEUIL_PRECISION&&S.souvenir.trim())break;if(asked.length>=4)break;if(S.rep[q.id])continue;if(q.skip&&A.det[q.skip].length)continue;
+    asked.push(q.id);$("#ticker").textContent="Précisons ensemble";
+    const ans=await new Promise(res=>{$("#qcard").innerHTML=`<div class="panel"><span class="lbl">Question ${asked.length} · pour affiner</span><h3>${esc(q.q.replace(/^Pour affiner : /,""))}</h3><div class="row">${q.ch.map((c,i)=>`<button class="chip" data-i="${i}">${esc(c[0])}</button>`).join("")}</div><button class="link" data-i="-1" style="margin-top:12px">Passer</button></div>`;$$("#qcard [data-i]").forEach(b=>b.addEventListener("click",()=>res(+b.dataset.i)));$("#qcard .chip").focus()});
+    if(ans>=0)S.rep[q.id]=q.ch[ans][1];$("#qcard").innerHTML="";setP(analyse(payload()).prec);Stage.mist(0,50);
+  }
+  await step(3);
+  const r=await job;R=moteurLocal(payload());
+  $("#ticker").textContent="Votre signature est prête";Stage.set(0,{fill:.78,name:R.signature.nom,sub:"Signature olfactive",num:"01",pour:false});await wait(RM?50:1300);Stage.spin(0);Stage.mist(0,240);
+  await wait(RM?200:1400);
+  S.analysed=true;const ex=texteSource();if(!S.historique.some(h=>h.txt===ex))S.historique.unshift({txt:ex,nom:R.signature.nom,date:Date.now()});
+  save();distilling=false;show("explorer");
+}
+
+/* =====================  2 EXPLORER  ===================== */
+const PAINT={};
+function paint(sc,i){if(PAINT[sc.id])return PAINT[sc.id];const c=document.createElement("canvas"),W=360,H=480;c.width=W;c.height=H;const x=c.getContext("2d"),R2=rng(hash(sc.id));const [a,b,g]=sc.pal;
+  let gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,a);gr.addColorStop(1,b);x.fillStyle=gr;x.fillRect(0,0,W,H);
+  const blur=v=>{x.filter=v?`blur(${v}px)`:"none"};
+  const glow=(cx,cy,r,col,al=1)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,"rgba(0,0,0,0)");x.globalAlpha=al;x.fillStyle=q;x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1};
+  const bokeh=(n,cols,r0,r1,y0=0,y1=H,al=.4)=>{for(let k=0;k<n;k++){x.globalAlpha=.1+R2()*al;x.fillStyle=cols[k%cols.length];x.beginPath();x.arc(R2()*W,y0+R2()*(y1-y0),r0+R2()*(r1-r0),0,7);x.fill()}x.globalAlpha=1};
+  const strokes=(n,col,f,lw=1)=>{x.strokeStyle=col;x.lineWidth=lw;for(let k=0;k<n;k++){x.beginPath();f(k);x.stroke()}};
+  switch(sc.m){
+   case"rain":glow(W*.62,H*.32,300,"rgba(230,240,242,.55)");blur(9);bokeh(30,["#e6eef0","#9fb6bf","#f3e3c6"],8,26);blur(0);strokes(120,"rgba(240,246,248,.22)",()=>{const px=R2()*W,py=R2()*H;x.moveTo(px,py);x.lineTo(px-4,py+14+R2()*30)});blur(.6);bokeh(40,["#ffffff"],1,3.5,0,H,.5);blur(0);break;
+   case"trees":x.save();x.globalCompositeOperation="screen";for(let k=0;k<4;k++){const q=x.createLinearGradient(0,0,W,H);q.addColorStop(0,"rgba(255,236,190,.0)");q.addColorStop(.5,"rgba(255,236,190,.18)");q.addColorStop(1,"rgba(255,236,190,0)");x.fillStyle=q;x.beginPath();const o=40+k*70;x.moveTo(o,0);x.lineTo(o+30,0);x.lineTo(o+170,H);x.lineTo(o+90,H);x.fill()}x.restore();blur(6);for(let k=0;k<9;k++){x.fillStyle=`rgba(${12+k*2},${16+k*2},${8},.${6+k%3})`;const w=10+R2()*26;x.fillRect(R2()*W,0,w,H)}blur(0);bokeh(20,["#c9d79a","#e8d79c"],2,5,H*.2,H*.7,.5);break;
+   case"waves":glow(W*.5,H*.36,140,"rgba(255,240,210,.95)");for(let k=0;k<7;k++){x.fillStyle=`rgba(${40+k*6},${90+k*8},${110+k*6},${.25+k*.08})`;x.fillRect(0,H*.48+k*H*.075,W,H*.08)}blur(2);strokes(50,"rgba(255,244,220,.35)",()=>{const py=H*.5+R2()*H*.45,px=R2()*W;x.moveTo(px,py);x.lineTo(px+20+R2()*50,py)});blur(0);break;
+   case"fruits":blur(14);bokeh(26,["#f0a24a","#f6d05a","#e07a3a","#5b6a26"],16,46,0,H,.6);blur(0);glow(W*.3,H*.25,180,"rgba(255,235,190,.6)");blur(1.5);bokeh(8,["#f5b85a","#f2d36a"],10,18,H*.2,H*.8,.8);blur(0);break;
+   case"blooms":for(let k=0;k<9;k++){const cx=R2()*W,cy=R2()*H,r=40+R2()*80;blur(k<5?12:2);x.fillStyle=["#e8a9b8","#c97085","#f3cdd6","#8e4a5b"][k%4];x.globalAlpha=.55;for(let p=0;p<6;p++){x.beginPath();x.ellipse(cx+Math.cos(p)*r*.35,cy+Math.sin(p)*r*.35,r*.55,r*.32,p,0,7);x.fill()}x.globalAlpha=1}blur(0);glow(W*.7,H*.2,200,"rgba(255,230,220,.45)");break;
+   case"hills":glow(W*.66,H*.3,200,"rgba(255,236,190,.9)");blur(3);[["#b69462",.52],["#8f7748",.62],["#6c6a45",.74]].forEach(([c,y])=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);x.lineTo(0,H*y);for(let k=0;k<=6;k++)x.lineTo(k/6*W,H*y-Math.sin(k*1.3+y*9)*24);x.lineTo(W,H);x.fill()});blur(0);bokeh(40,["#5a5a32","#7a7442"],2,5,H*.7,H,.6);break;
+   case"steam":glow(W*.5,H*.75,220,"rgba(255,190,120,.55)");blur(5);strokes(26,"rgba(250,235,215,.12)",k=>{const px=W*.3+R2()*W*.4;x.moveTo(px,H*.78);x.bezierCurveTo(px-60,H*.55,px+60,H*.35,px-10+R2()*40,H*.05)},6);blur(0);x.fillStyle="#2a190e";x.beginPath();x.ellipse(W*.5,H*.84,120,26,0,0,7);x.fill();break;
+   case"lines":glow(W*.7,H*.2,240,"rgba(255,255,245,.8)");for(let k=0;k<3;k++){blur(k?1:5);const px=30+k*110,q=x.createLinearGradient(px,0,px+100,0);q.addColorStop(0,"rgba(255,252,244,.95)");q.addColorStop(.5,"rgba(230,225,214,.85)");q.addColorStop(1,"rgba(255,252,244,.95)");x.fillStyle=q;x.beginPath();x.moveTo(px,H*.12+k*8);x.lineTo(px+96,H*.12+k*8);x.bezierCurveTo(px+110,H*.5,px+70,H*.7,px+98,H*.78);x.lineTo(px,H*.8);x.bezierCurveTo(px+20,H*.6,px-14,H*.4,px,H*.12+k*8);x.fill()}blur(0);break;
+   case"piles":glow(W*.5,H*.2,260,"rgba(255,200,130,.5)");blur(2);["#c8703c","#e0b040","#9c3d2a","#d98d3a","#6b4a2a"].forEach((c,k)=>{x.fillStyle=c;x.beginPath();const px=-20+k*85,h=110+R2()*70;x.moveTo(px,H*.86);x.quadraticCurveTo(px+50,H*.86-h*1.4,px+100,H*.86);x.fill()});blur(10);bokeh(20,["#f0a04a","#ffd28a"],6,18,0,H*.5,.4);blur(0);break;
+   case"embers":glow(W*.5,H*.72,260,"rgba(255,130,40,.75)");glow(W*.5,H*.8,120,"rgba(255,210,140,.9)");blur(1);bokeh(70,["#ffb35a","#ffd9a0","#ff7a2a"],.8,2.4,0,H*.8,.8);blur(0);break;
+   case"grass":glow(W*.5,H*.28,260,"rgba(255,248,215,.85)");blur(10);bokeh(16,["#f4f0c8","#d9e4a8"],10,26,0,H*.5,.5);blur(0);strokes(160,"rgba(80,110,50,.7)",()=>{const px=R2()*W;x.moveTo(px,H);x.quadraticCurveTo(px+R2()*20-10,H*.75,px+R2()*40-20,H*(.45+R2()*.3))},1.2);break;
+   case"glow":for(let k=0;k<6;k++)glow(W*.5,H*.45,260-k*36,`rgba(230,${150+k*14},${70+k*10},.35)`);blur(12);bokeh(14,["#ffd08a","#e8a050"],10,30,0,H,.35);blur(0);break;
+   case"citrus":glow(W*.4,H*.3,240,"rgba(255,250,215,.8)");blur(8);bokeh(14,["#f2df58","#f7ea86"],18,40,0,H,.6);blur(0);for(let k=0;k<12;k++){x.save();x.translate(R2()*W,R2()*H);x.rotate(R2()*6);x.fillStyle="rgba(50,66,26,.75)";x.beginPath();x.ellipse(0,0,46,14,0,0,7);x.fill();x.restore()}blur(1);bokeh(6,["#f4d84a"],10,16,H*.2,H*.8,.9);blur(0);break;
+   case"shelves":glow(W*.75,H*.2,200,"rgba(255,200,130,.55)");blur(3);for(let r=0;r<5;r++){let px=0;while(px<W){const w=8+R2()*16,h=60+R2()*24;x.fillStyle=["#5a2e1c","#3e2414","#6e4a2a","#2a1a12","#7a3a22"][Math.floor(R2()*5)];x.fillRect(px,r*96+90-h,w,h);px+=w+1}x.fillStyle="#1a100a";x.fillRect(0,r*96+90,W,6)}blur(0);break;
+  }
+  const id=x.getImageData(0,0,W,H),d=id.data;for(let k=0;k<d.length;k+=4){const n=(R2()-.5)*16;d[k]+=n;d[k+1]+=n;d[k+2]+=n}x.putImageData(id,0,0);
+  const v=x.createRadialGradient(W/2,H*.45,H*.15,W/2,H*.5,H*.78);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(30,22,16,.35)");x.fillStyle=v;x.fillRect(0,0,W,H);
+  return PAINT[sc.id]=c.toDataURL("image/jpeg",.84)}
+let tileIds="";
+function renderTiles(){
+  const A=analyse({...payload(),images:[]});
+  const ranked=SCENES.map(s=>({s,v:Object.entries(s.fams).reduce((x,[f,w])=>x+w*(A.sc[f]||0),0)})).sort((a,b)=>b.v-a.v).slice(0,8).map(x=>x.s);
+  S.images.forEach(id=>{if(!ranked.some(s=>s.id===id)){const s=SCENES.find(x=>x.id===id);if(s)ranked[ranked.length-1]=s}});
+  const ids=ranked.map(s=>s.id).join();
+  if(ids!==tileIds){tileIds=ids;$("#tiles").innerHTML=ranked.map((s,i)=>`<button class="tile" data-id="${s.id}" aria-pressed="false"><span class="ph"><img alt="" src="${IMG(s.ph)}"></span><span class="ord"></span><span class="plus glass" aria-hidden="true"></span><span class="cap"><small>${Object.keys(s.fams).map(f=>FI[f].nom).slice(0,2).join(" · ")}</small><b>${esc(s.t)}</b></span></button>`).join("");
+    $$("#tiles .tile").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.id,i=S.images.indexOf(id);if(i<0){b.classList.remove("bloom");void b.offsetWidth;b.classList.add("bloom")}i>=0?S.images.splice(i,1):S.images.push(id);save();markTiles();recompute()}))}
+  markTiles();
+}
+function markTiles(){$$("#tiles .tile").forEach(b=>{const i=S.images.indexOf(b.dataset.id);b.setAttribute("aria-pressed",i>=0);$(".ord",b).textContent=i>=0?i+1:"";b.setAttribute("aria-label",$(".cap b",b).textContent+(i>=0?`, choisie en position ${i+1}`:""))});const n=S.images.length;$("#tileN").textContent=n?`${n} image${n>1?"s":""} · la première donne la direction`:"Étape 2 sur 5"}
+
+/* =====================  3 RESSENTIR  ===================== */
+const FTABS=[["roue","La roue"],["pyramide","La pyramide"],["caractere","Le caractère"],["produit","Dans votre produit"]];
+let wRot=0,wSig=null;
+function arc(r0,r1,a0,a1){const p=(r,a)=>[r*Math.cos(a),r*Math.sin(a)].map(v=>v.toFixed(2)).join(" "),l=a1-a0>Math.PI?1:0;return`M${p(r1,a0)}A${r1} ${r1} 0 ${l} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 ${l} 0 ${p(r0,a0)}Z`}
+function renderFeel(){
+  bottlesFor();const sig=R.signature,hs=$("#h-sig");{const fi=$("#feelImg"),s0=IMG(FRESH.includes(sig.composition[0].famille)?"hero-pluie":"hero-brume");if(fi.getAttribute("src")!==s0)fi.src=s0}
+  if(hs.getAttribute("aria-label")!==sig.nom||feelFresh){feelFresh=false;hs.setAttribute("aria-label",sig.nom);let k=0;hs.innerHTML=sig.nom.split(" ").map(w=>`<span style="white-space:nowrap">${[...w].map(ch=>`<span class="lt" aria-hidden="true" style="--d:${250+((k++*7)%13)*85}ms">${esc(ch)}</span>`).join("")}</span>`).join(" ")}
+  const src=texteSource(),first=(src.match(/^[^.!?]+[.!?]?/)||[src])[0].trim();$("#sigQuote").textContent="« "+(first.length>110?first.slice(0,108)+"…":first)+" »";
+  $("#ftabs").innerHTML=FTABS.map(([k,l])=>`<button role="tab" aria-selected="${S.ftab===k}" data-k="${k}" tabindex="${S.ftab===k?0:-1}">${l}</button>`).join("");
+  $$("#ftabs button").forEach(b=>b.addEventListener("click",()=>{S.ftab=b.dataset.k;save();renderFeel()}));
+  const P=$("#fpane");
+  if(S.ftab==="roue"){
+    P.innerHTML=`<p class="help" style="margin:0 0 14px">Chaque couleur est une famille de parfum. Le pourcentage indique sa place dans votre fragrance, les pastilles montrent les matières qui la composent.</p><div class="wheelwrap"><div class="wheelbox" id="wb" tabindex="0" aria-label="Roue olfactive : glissez ou utilisez les flèches pour la faire tourner"><svg id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Roue olfactive"></svg><div class="wtip" id="wtip"></div></div><div class="legend" id="legend"></div></div>`;
+    wheel();wheelEvents();
+  }else if(S.ftab==="pyramide"){
+    P.innerHTML=`<p class="help" style="margin:0 0 10px">Une fragrance se sent en trois temps : la tête (ce qu'on sent d'abord), le cœur, puis le fond (ce qui reste).</p><div class="strata">${["t","c","f"].map(n=>`<div class="stratum">${Array.from({length:5},(_,i)=>`<i class="bub" style="left:${30+i*14}%;animation-duration:${{t:2.4,c:4,f:6.5}[n]}s;animation-delay:${i*.6}s"></i>`).join("")}<span class="lbl">${{t:"Tête",c:"Cœur",f:"Fond"}[n]} · ${sig.pyramide[n].pct} %<b>${{t:"Les premières minutes",c:"Quelques heures",f:"Ce qui reste"}[n]}</b></span><div class="notes">${sig.pyramide[n].notes.map(x=>`<button class="note" data-m="${x.id}"><i style="background:radial-gradient(circle at 35% 30%,#fff8,${FI[x.f].c} 55%)"></i><span><b>${esc(x.nom)} · ${x.pct} %</b><small>${esc(x.o)}</small></span></button>`).join("")}</div></div>`).join("")}</div>`;
+  }else if(S.ftab==="caractere"){
+    P.innerHTML=`<p class="help" style="margin:0 0 22px">Le point montre de quel côté penche votre fragrance. Exemple : plus il est à droite, plus elle est fraîche.</p><div class="poles">${sig.caractere.map(([a,b,v])=>`<div class="pole"><span>${a}</span><div class="tr"><i class="dot" style="left:50%" data-v="${v}"></i></div><span>${b}</span></div>`).join("")}</div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#fpane .dot").forEach(d=>d.style.left=d.dataset.v+"%")));
+  }else{
+    const Pr=PI[S.revele]||PI.eau,py=sig.pyramide;
+    P.innerHTML=`<p class="help" style="margin:0 0 14px">Un parfum ne se sent pas pareil dans une bougie ou une lessive. Choisissez un produit pour voir comment le vôtre évolue.</p><div class="row" style="gap:8px">${PRODS.filter(p=>!["autre","cosmetique"].includes(p.id)).map(p=>`<button class="chip" aria-pressed="${S.revele===p.id}" data-p="${p.id}">${p.nom}</button>`).join("")}</div><p class="prodtxt">${esc(Pr.txt)}</p><div class="bars">${["t","c","f"].map(n=>`<div class="bar2"><span>${{t:"Tête",c:"Cœur",f:"Fond"}[n]}</span><div class="meter"><i style="width:${py[n].pct*1.6}%"></i></div><b>${py[n].pct} %</b></div>`).join("")}</div>`;
+    $$("#fpane [data-p]").forEach(b=>b.addEventListener("click",()=>{S.revele=b.dataset.p;save();R=moteurLocal(payload());renderFeel()}));
+  }
+}
+function wheel(){
+  const sig=R.signature,pc=Object.fromEntries(sig.composition.map(c=>[c.famille,c.pourcentage])),n=FAM.length,st=Math.PI*2/n,notes=[...sig.pyramide.t.notes,...sig.pyramide.c.notes,...sig.pyramide.f.notes];let segs="",dots="";
+  FAM.forEach((f,i)=>{const a0=i*st-Math.PI/2,a1=a0+st,on=pc[f.id]>0;
+    segs+=`<path class="seg${on?" on":""}" data-f="${f.id}" d="${arc(56,132,a0+.008,a1-.008)}" fill="${f.c}" fill-opacity="${on?.88:.12}"/>`;
+    f.subs.forEach((s,j)=>segs+=`<path data-f="${f.id}" d="${arc(137,166,a0+j*st/2+.008,a0+(j+1)*st/2-.008)}" fill="${f.c}" fill-opacity="${on?.35:.05}"/>`);
+    const ns=notes.filter(x=>x.f===f.id);ns.forEach((x,k)=>{const a=a0+st*(k+1)/(ns.length+1);dots+=`<circle cx="${(151*Math.cos(a)).toFixed(1)}" cy="${(151*Math.sin(a)).toFixed(1)}" r="5" fill="#f5f1ea" stroke="${f.c}" stroke-width="1.6"/>`})});
+  wSig=pc;
+  $("#wheel").innerHTML=`<g id="wrot" transform="rotate(${wRot})">${segs}${dots}</g><g id="wlab"></g><circle r="52" fill="#f8f5f0" stroke="rgba(28,25,22,.12)"/><text y="-6" text-anchor="middle" font-family="Jost" font-size="8" letter-spacing="2.5" fill="#8f857a">DOMINANTE</text><text y="16" text-anchor="middle" font-family="Bodoni Moda" font-style="italic" font-size="19" fill="#1c1916">${esc(FI[sig.composition[0].famille].nom)}</text>`;
+  wheelLabels();
+  $("#legend").innerHTML=sig.composition.map(c=>`<button data-f="${c.famille}"><i style="background:${FI[c.famille].c}"></i>${FI[c.famille].nom}<b>${c.pourcentage} %</b></button>`).join("");
+  $$("#legend button").forEach(b=>b.addEventListener("click",()=>{const i=FAM.findIndex(f=>f.id===b.dataset.f);wRot=-(i+.5)*360/FAM.length;$("#wrot").style.transition=RM?"":"transform 1.1s cubic-bezier(.22,.7,.12,1)";$("#wrot").setAttribute("transform",`rotate(${wRot})`);wheelLabels();const r=$("#wb").getBoundingClientRect();tip(b.dataset.f,r.width/2,r.height*.1)}));
+}
+function wheelLabels(){if(!wSig||!$("#wlab"))return;const st=360/FAM.length;$("#wlab").innerHTML=FAM.map((f,i)=>{if(!wSig[f.id])return"";const a=((i+.5)*st+wRot-90)*Math.PI/180;return`<text x="${(95*Math.cos(a)).toFixed(1)}" y="${(95*Math.sin(a)+4).toFixed(1)}" text-anchor="middle" font-family="Jost" font-size="11" font-weight="500" fill="#fff">${wSig[f.id]}%</text>`}).join("")}
+function tip(fid,x,y){const f=FI[fid],ms=M.filter(m=>m.f===fid).map(m=>m.nom),t=$("#wtip");if(!t)return;t.innerHTML=`<b style="color:${f.c};font-weight:400">${f.nom}${wSig[fid]?" · "+wSig[fid]+" %":""}</b><br><span style="color:var(--mute)">${f.subs.join(" · ")}</span><br>${ms.map(esc).join(", ")}`;const wb=$("#wb");t.style.left=clamp(x-110,0,wb.clientWidth-220)+"px";t.style.top=clamp(y+14,0,wb.clientHeight-90)+"px";t.style.opacity=1}
+function wheelEvents(){const wb=$("#wb");let drag=null;const ang=e=>{const r=wb.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+  wb.addEventListener("pointerdown",e=>{drag={a:ang(e),r:wRot};wb.setPointerCapture(e.pointerId);$("#wrot").style.transition=""});
+  wb.addEventListener("pointermove",e=>{const r=wb.getBoundingClientRect();if(drag){wRot=drag.r+ang(e)-drag.a;$("#wrot").setAttribute("transform",`rotate(${wRot})`);wheelLabels();$("#wtip").style.opacity=0;return}const s=e.target.closest&&e.target.closest("[data-f]");if(s)tip(s.dataset.f,e.clientX-r.left,e.clientY-r.top);else $("#wtip").style.opacity=0});
+  wb.addEventListener("pointerup",()=>drag=null);wb.addEventListener("pointerleave",()=>{drag=null;$("#wtip").style.opacity=0});
+  wb.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();wRot+=e.key==="ArrowRight"?15:-15;$("#wrot").setAttribute("transform",`rotate(${wRot})`);wheelLabels()}})}
+document.addEventListener("click",e=>{const n=e.target.closest(".note");if(n)fiche(n.dataset.m)});
+function fiche(id){const m=MI[id],f=FI[m.f];openModal(`<span class="eyebrow" style="color:${f.c}">${f.nom} · ${NIV[m.n]}</span><h3 id="modT" style="font-size:40px;font-style:italic">${esc(m.nom)}</h3><p style="font-family:var(--serif);font-size:22px;margin:14px 0 18px">${esc(m.p)}</p><dl class="det"><div><dt>Origine</dt><dd>${esc(m.o)}</dd></div><div><dt>Référence</dt><dd>${m.ref}</dd></div><div><dt>Son rôle</dt><dd>${{t:"Ouvre le parfum : ce qu'on sent dans les premières minutes.",c:"Donne son caractère au parfum pendant plusieurs heures.",f:"Reste le plus longtemps : la trace qu'on garde."}[m.n]}</dd></div></dl><button class="btn ghost" data-close style="margin-top:12px">Fermer</button>`)}
+
+/* =====================  4 PROJET (une question à la fois)  ===================== */
+function tog(a,v){const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}
+const volN=v=>{const n=Math.round(10**(3+v/100*3)/100)*100;return n.toLocaleString("fr-FR")+" unités"};
+let MAPDOTS="";{for(let lat=78;lat>=-56;lat-=4)for(let lon=-170;lon<=180;lon+=4){const z=ELL.find(([,cx,cy,rx,ry])=>((lon-cx)/rx)**2+((lat-cy)/ry)**2<=1);if(z)MAPDOTS+=`<circle cx="${(lon+180).toFixed(1)}" cy="${(85-lat).toFixed(1)}" r="1.2" data-z="${z[0]}"/>`}}
+function renderQ(){
+  const P=S.projet,q=S.q,box=$("#qbox");const chips=(list,key,multi)=>list.map(v=>`<button class="chip" data-k="${key}" data-v="${esc(v)}" data-m="${multi?1:0}" aria-pressed="${multi?P[key].includes(v):P[key]===v}">${esc(v)}</button>`).join("");
+  const head=(t,h)=>`<div class="qhead"><span class="lbl">Question ${q} sur 4</span></div><h2 id="h-pro" style="font-size:clamp(32px,3.4vw,48px)">${t}</h2>${h?`<p class="help">${h}</p>`:""}`;
+  if(q===1)box.innerHTML=head("Dans quels produits l'imaginez-vous&nbsp;?","Plusieurs choix possibles.")+`<div class="prods">${PRODS.map(p=>`<button class="prod" data-p="${p.id}" aria-pressed="${P.produits.includes(p.id)}"><img src="${IMG(PPH[p.id]||"brume")}" alt=""><span>${p.nom}</span><i class="cb" aria-hidden="true"></i></button>`).join("")}</div>`;
+  if(q===2)box.innerHTML=head("Où sera-t-elle vendue&nbsp;?","Plusieurs choix possibles. Touchez une zone de la carte ou un nom.")+`<div class="map"><svg id="map" viewBox="0 0 360 150" role="group" aria-label="Carte des zones">${MAPDOTS}</svg></div><div class="row" style="gap:8px;margin-top:12px">${ZONES.map(z=>`<button class="chip" data-z="${z.id}" aria-pressed="${P.zones.includes(z.id)}">${z.nom}</button>`).join("")}</div><span class="lbl" style="margin-top:20px">Canal de vente</span><div class="row" style="gap:8px">${chips(CANAUX,"canaux",true)}</div>`;
+  if(q===3){const d=new Date();d.setMonth(d.getMonth()+P.launch);box.innerHTML=head("Quand aimeriez-vous la lancer&nbsp;?")+`<div style="margin-top:26px"><span class="lbl">Lancement</span><p class="readout" id="lv">${d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})} · dans ${P.launch} mois</p><input type="range" id="launch" min="3" max="24" value="${P.launch}" aria-label="Lancement dans combien de mois"></div><div style="margin-top:22px"><span class="lbl">Volume envisagé</span><p class="readout" id="vv">${volN(P.vol)}</p><input type="range" id="vol" min="0" max="100" value="${P.vol}" aria-label="Volume envisagé"></div>`}
+  if(q===4)box.innerHTML=head("Racontez-nous votre projet (facultatif)","Votre marque, votre cible, ce qui compte pour vous.")+`<textarea class="inp" id="projTxt" aria-label="Votre projet" style="margin-top:14px">${esc(P.texte)}</textarea><span class="lbl" style="margin-top:20px">Cible</span><div class="row" style="gap:8px">${chips(["18–25 ans","25–40 ans","40–60 ans","60 ans et plus","Tous âges"],"age")}</div><div class="row" style="gap:8px;margin-top:8px">${chips(["Féminin","Masculin","Non genré"],"genre")}</div><span class="lbl" style="margin-top:20px">Budget indicatif</span><div class="row" style="gap:8px">${chips(["Moins de 10 k€","10 à 50 k€","50 à 200 k€","Plus de 200 k€"],"budget")}</div>`;
+  $$("#qbox .prod").forEach(b=>b.addEventListener("click",()=>{tog(P.produits,b.dataset.p);b.setAttribute("aria-pressed",P.produits.includes(b.dataset.p));qside();recompute()}));
+  $$("#qbox [data-z]").forEach(b=>b.addEventListener("click",()=>{tog(P.zones,b.dataset.z);mapPaint();qside();recompute()}));
+  $$("#qbox .chip[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;if(b.dataset.m==="1")tog(P[k],b.dataset.v);else P[k]=P[k]===b.dataset.v?"":b.dataset.v;$$(`#qbox .chip[data-k="${k}"]`).forEach(c=>c.setAttribute("aria-pressed",Array.isArray(P[k])?P[k].includes(c.dataset.v):P[k]===c.dataset.v));qside()}));
+  const L=$("#launch");if(L)L.addEventListener("input",()=>{P.launch=+L.value;const d=new Date();d.setMonth(d.getMonth()+P.launch);$("#lv").textContent=`${d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})} · dans ${P.launch} mois`;qside()});
+  const Vv=$("#vol");if(Vv)Vv.addEventListener("input",()=>{P.vol=+Vv.value;$("#vv").textContent=volN(P.vol);save()});
+  const T=$("#projTxt");if(T)T.addEventListener("input",()=>{P.texte=T.value;qside()});
+  mapPaint();qside();
+  $("#qdots").innerHTML=[1,2,3,4].map(i=>`<i class="${i<=q?"on":""}"></i>`).join("");
+  $("#qBack").textContent=q===1?"← Ma fragrance":"← Question précédente";$("#qNext").textContent=q===4?"Voir mes pistes →":"Question suivante →";
+}
+function mapPaint(){$$("#qbox #map circle").forEach(c=>{const on=S.projet.zones.includes(c.dataset.z);c.setAttribute("fill",on?"#6e2633":"rgba(28,25,22,.2)");c.setAttribute("r",on?1.6:1.2)});$$("#qbox [data-z].chip").forEach(b=>b.setAttribute("aria-pressed",S.projet.zones.includes(b.dataset.z)))}
+$("#qbox").addEventListener("click",e=>{const c=e.target.closest("circle[data-z]");if(c){tog(S.projet.zones,c.dataset.z);mapPaint();qside();recompute()}});
+function qside(){const P=S.projet,pct=(P.produits.length?25:0)+(P.zones.length?25:0)+25+(P.texte.trim().length>10?25:0);
+  $("#pPct").textContent=pct+" %";$("#pBar").style.width=pct+"%";$("#pRing").style.setProperty("--p",pct);$("#pName").textContent=R.signature.nom;{const s0=IMG(FRESH.includes(R.signature.composition[0].famille)?"hero-pluie":"hero-brume");if($("#pImg").getAttribute("src")!==s0)$("#pImg").src=s0}
+  $("#pMsg").textContent=pct===100?"Votre demande est complète.":pct===75?"Votre demande est presque prête. Quelques mots sur votre projet aideront nos parfumeurs.":"Répondez aux questions pour compléter votre demande.";
+  const d=new Date();d.setMonth(d.getMonth()+P.launch);
+  $("#pSum").innerHTML=`<div><dt>Produits</dt><dd>${P.produits.map(p=>PI[p].nom).join(", ")||"<em>à choisir</em>"}</dd></div><div><dt>Marchés</dt><dd>${P.zones.map(z=>ZONES.find(x=>x.id===z).nom).join(", ")||"<em>à choisir</em>"}</dd></div><div><dt>Lancement</dt><dd>${d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</dd></div>`;save()}
+$("#qNext").addEventListener("click",()=>{if(S.q<4){S.q++;save();swapQ()}else{show("pistes")}});
+$("#qBack").addEventListener("click",()=>{if(S.q>1){S.q--;save();swapQ()}else show("ressentir")});
+function swapQ(){const b=$("#qbox");b.style.animation="none";b.offsetHeight;b.style.animation="";renderQ();b.classList.remove("ln");void b.offsetWidth;b.classList.add("ln");$("#h-pro").tabIndex=-1;$("#h-pro").focus({preventScroll:true})}
+
+/* =====================  5 PISTES  ===================== */
+function stripSVG(p,uid){const c1=FI[p.composition[0].famille].c,c2=FI[(p.composition[1]||p.composition[0]).famille].c,sh="M14 22 L35 3 L56 22 V356 H14Z";
+  return`<div class="strip" data-tilt style="--pc:${c1}"><div class="vap"><i></i><i></i><i></i></div><svg viewBox="0 0 70 360"><defs><linearGradient id="mg${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity=".9"/><stop offset=".55" stop-color="${c2}" stop-opacity=".5"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></linearGradient><filter id="wk${uid}" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".05 .03" numOctaves="2" seed="${hash(uid+p.nom)%97}"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter><clipPath id="mc${uid}"><path d="${sh}"/></clipPath></defs><path d="${sh}" fill="#fff" stroke="rgba(28,25,22,.14)"/><g clip-path="url(#mc${uid})"><rect x="-8" y="-8" width="86" height="140" fill="url(#mg${uid})" filter="url(#wk${uid})"/></g><text transform="translate(39 336) rotate(-90)" font-family="Jost, Arial" font-size="6.5" letter-spacing="2.6" fill="#8f857a">${esc(CONFIG.NOM.toUpperCase())} · PISTE ${p.lettre}</text></svg></div>`}
+function dots5(v){const n=Math.round(v);return`<span class="dots5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"f":""}"></i>`).join("")}</span>`}
+const WORD=v=>["Légère","Douce","Modérée","Affirmée","Intense"][Math.min(4,Math.max(0,Math.round(v)-1))];
+function renderPistes(){
+  bottlesFor();const P=R.pistes;
+  $("#pSub").textContent=`Chacune interprète « ${R.signature.nom} » à sa façon. Cochez celles que vous voulez sentir : elles s'ajoutent à votre panier.`;
+  $("#rail").innerHTML=P.map((p,i)=>{const on=S.choisies.includes(p.lettre),fav=S.favoris.some(f=>f.nom===p.nom);
+    return`<article class="piste${on?" sel":""}" style="--pc:${p.couleur}" aria-label="Piste ${p.lettre}, ${esc(p.nom)}">
+    <div class="pph"><img src="${p.photo||IMG("brume")}" alt=""><span class="pill">Piste ${p.lettre}</span><button class="fav" aria-pressed="${fav}" data-fav="${p.lettre}" aria-label="Favori">${fav?"♥":"♡"}</button></div>
+    <div class="pbody"><span class="ptype">${p.type}</span>
+    <h3>${esc(p.nom)}</h3><p class="cit">« ${esc(p.citation)} »</p>
+    <div class="comp" title="${p.composition.map(c=>FI[c.famille].nom+" "+c.pourcentage+" %").join(", ")}">${p.composition.map(c=>`<i style="width:${c.pourcentage}%;background:${FI[c.famille].c}"></i>`).join("")}</div>
+    <p class="compt">${p.composition.slice(0,3).map(c=>FI[c.famille].nom+" "+c.pourcentage+" %").join(", ")}</p>
+    <div class="mini">${["t","c","f"].map(n=>`<span><b>${{t:"Tête",c:"Cœur",f:"Fond"}[n]}</b> · ${p.pyramide[n].notes.map(x=>esc(x.nom)).join(", ")}</span>`).join("")}</div>
+    <div class="gz"><div>Intensité<b>${WORD(p.jauges.intensite)}</b>${dots5(p.jauges.intensite)}</div><div>Sillage<b>${WORD(p.jauges.sillage)}</b>${dots5(p.jauges.sillage)}</div><div>Tenue<b>${WORD(p.jauges.tenue)}</b>${dots5(p.jauges.tenue)}</div></div>
+    <div class="pact"><button class="check" role="checkbox" aria-checked="${on}" data-l="${p.lettre}"><i></i>Je veux la sentir</button><button class="adj" data-adj="${p.lettre}">Ajuster</button></div></div></article>`}).join("");
+  $$("#rail .check").forEach(b=>b.addEventListener("click",()=>{const l=b.dataset.l;tog(S.choisies,l);syncCart();renderPistes();if(S.choisies.includes(l)){Stage.mist(R.pistes.findIndex(p=>p.lettre===l),160);Stage.spin(R.pistes.findIndex(p=>p.lettre===l))}}));
+  $$("#rail [data-adj]").forEach(b=>b.addEventListener("click",()=>ajuster(b.dataset.adj)));
+  $$("#rail [data-fav]").forEach(b=>b.addEventListener("click",()=>{const p=R.pistes.find(x=>x.lettre===b.dataset.fav),i=S.favoris.findIndex(f=>f.nom===p.nom);i>=0?S.favoris.splice(i,1):S.favoris.push({nom:p.nom,lettre:p.lettre,couleur:p.couleur,composition:p.composition,date:Date.now()});save();renderPistes()}));
+  Stage.sync();
+  $("#formats").innerHTML=FORMATS.map(f=>`<button class="chip" data-v="${f.id}" aria-pressed="${S.formats.includes(f.id)}">${f.nom} · ${eur(f.p)}</button>`).join("");
+  $$("#formats .chip").forEach(b=>b.addEventListener("click",()=>{tog(S.formats,b.dataset.v);if(!S.formats.length)S.formats.push("mouillettes");syncCart();renderPistes()}));
+  const n=S.cart.reduce((s,i)=>s+i.q,0);$("#pCart").textContent=n?`${n} échantillon${n>1?"s":""} · ${eur(total())}`:"Cochez au moins une piste";$("#orderB").disabled=!n;
+}
+function ajuster(l){const a=S.ajust[l]||{fr:0,in:0,dx:0},p=R.pistes.find(x=>x.lettre===l);
+  openModal(`<span class="eyebrow">Piste ${l} · ${esc(p.type)}</span><h3 id="modT" style="font-size:38px;font-style:italic">${esc(p.nom)}</h3><p class="help">Déplacez les curseurs : la composition se recalcule aussitôt.</p><div style="display:grid;gap:10px;margin-top:16px">${[["fr","Plus chaude","Plus fraîche"],["in","Plus légère","Plus intense"],["dx","Plus vive","Plus douce"]].map(([k,x,y])=>`<div class="sl"><span>${x}</span><input type="range" min="-2" max="2" step="1" value="${a[k]}" data-k="${k}" aria-label="${x} ou ${y}"><span>${y}</span></div>`).join("")}</div><div class="row" style="margin-top:24px"><button class="btn" data-close>Valider</button><button class="link" id="adjReset">Revenir à l'original</button></div>`);
+  $$("#modBody input").forEach(i=>i.addEventListener("input",()=>{a[i.dataset.k]=+i.value;S.ajust[l]=a;save();recompute(true)}));
+  $("#adjReset").addEventListener("click",()=>{delete S.ajust[l];$$("#modBody input").forEach(i=>i.value=0);a.fr=a.in=a.dx=0;save();recompute(true)})}
+$("#orderB").addEventListener("click",()=>{S.co="panier";show("commande")});
+
+/* =====================  PANIER  ===================== */
+function syncCart(){const keep=S.cart.filter(i=>S.choisies.includes(i.l)&&S.formats.includes(i.f)),out=[];S.choisies.slice().sort().forEach(l=>S.formats.forEach(f=>out.push(keep.find(i=>i.l===l&&i.f===f)||{l,f,q:1})));S.cart=out;save();renderCart()}
+const total=()=>S.cart.reduce((s,i)=>s+FMI[i.f].p*i.q,0);
+const pisteOf=l=>R.pistes.find(x=>x.lettre===l);
+function cartLines(edit){return S.cart.length?S.cart.map((it,k)=>{const p=pisteOf(it.l);return`<div class="citem" style="--pc:${p.couleur}"><span class="vial" style="background-image:url(${p.photo})"></span><div><b>${esc(p.nom)}</b><small>Piste ${it.l} · ${FMI[it.f].nom} · ${eur(FMI[it.f].p)}</small></div>${edit?`<div class="qty"><button data-k="${k}" data-d="-1" aria-label="Retirer un">−</button><span>${it.q}</span><button data-k="${k}" data-d="1" aria-label="Ajouter un">+</button></div>`:`<span>× ${it.q}</span>`}</div>`}).join(""):`<p class="help">Votre panier est vide. Cochez une piste pour la sentir.</p>`}
+function bindQty(root){$$(".qty button",root).forEach(b=>b.addEventListener("click",()=>{const it=S.cart[+b.dataset.k];it.q+=+b.dataset.d;if(it.q<=0){S.cart.splice(+b.dataset.k,1);if(!S.cart.some(i=>i.l===it.l))tog(S.choisies,it.l)}save();renderCart();if(S.screen==="commande")renderCo();if(S.screen==="pistes")renderPistes()}))}
+function renderCart(){const n=S.cart.reduce((s,i)=>s+i.q,0);$("#cartN").textContent=n;$("#cartList").innerHTML=cartLines(true);bindQty($("#cartList"));$("#cartSum").innerHTML=`<div class="sum t"><span>Total</span><span>${eur(total())}</span></div><p class="help">Tarifs indicatifs de démonstration.</p>`;$("#cartGo").disabled=!n}
+$("#cartB").addEventListener("click",()=>openOv("cartOv"));
+$("#cartGo").addEventListener("click",()=>{closeOv();S.co="panier";show("commande")});
+
+/* =====================  COMMANDE : panier → identification → livraison  ===================== */
+function authForm(root,done){let mode=root.dataset.mode||"create";
+  const draw=()=>{root.innerHTML=`<div class="seg2" role="group" aria-label="Compte"><button aria-pressed="${mode==="create"}" data-m="create">Créer un compte</button><button aria-pressed="${mode==="login"}" data-m="login">J'ai déjà un compte</button></div>
+  <form class="form" novalidate>${mode==="create"?`<div class="f2"><div class="field"><label for="aP">Prénom</label><input class="inp" id="aP" autocomplete="given-name"></div><div class="field"><label for="aN">Nom</label><input class="inp" id="aN" autocomplete="family-name"></div></div>`:""}
+  <div class="field"><label for="aE">Email</label><input class="inp" id="aE" type="email" autocomplete="email"></div>
+  <div class="field"><label for="aM">Mot de passe</label><input class="inp" id="aM" type="password" autocomplete="${mode==="create"?"new-password":"current-password"}">${mode==="create"?`<div class="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div><small class="help" id="aS">8 caractères minimum, avec un chiffre.</small>`:""}</div>
+  ${mode==="create"?`<div class="field"><label for="aEn">Entreprise (facultatif)</label><input class="inp" id="aEn" autocomplete="organization"></div><label class="cons"><input type="checkbox" id="aC">J'accepte que Givaudan conserve mon souvenir et mes réponses pour formuler mes pistes et suivre ma commande.</label>`:""}
+  <p class="err" role="alert"></p><button class="btn" type="submit" style="justify-self:start">${mode==="create"?"Créer mon compte":"Me connecter"}</button><p class="help">Démonstration : rien n'est envoyé, le mot de passe n'est pas conservé.</p></form>`;
+  $$("[data-m]",root).forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.m;root.dataset.mode=mode;draw()}));
+  const pw=$("#aM",root);if(mode==="create")pw.addEventListener("input",()=>{const v=pw.value,sc=Math.min(4,(v.length>=8)+/\d/.test(v)+/[A-Z]/.test(v)+/[^\w]/.test(v)+(v.length>=12));$$(".strength i",root).forEach((i,k)=>i.style.background=k<sc?["#c9704a","#c99a5a","#c9a96e","#a7c28e"][sc-1]:"");$("#aS",root).textContent=["8 caractères minimum, avec un chiffre.","Faible","Correct","Solide","Excellent"][sc]});
+  $("form",root).addEventListener("submit",e=>{e.preventDefault();const em=$("#aE",root).value.trim(),m=pw.value,err=$(".err",root);
+    if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent="Vérifiez l'adresse email.";$("#aE",root).focus();return}
+    if(mode==="create"){if(!$("#aP",root).value.trim()||!$("#aN",root).value.trim()){err.textContent="Indiquez votre prénom et votre nom.";return}if(m.length<8||!/\d/.test(m)){err.textContent="Le mot de passe doit faire 8 caractères et contenir un chiffre.";return}if(!$("#aC",root).checked){err.textContent="Merci d'accepter la conservation de vos données.";return}
+      S.user={prenom:$("#aP",root).value.trim(),nom:$("#aN",root).value.trim(),email:em,entreprise:$("#aEn",root).value.trim()}}
+    else{if(!m){err.textContent="Indiquez votre mot de passe.";return}S.user=S.user&&S.user.email===em?S.user:{prenom:em.split("@")[0].replace(/^\w/,c=>c.toUpperCase()),nom:"",email:em,entreprise:""}}
+    save();toast(`Bienvenue, ${S.user.prenom}.`);done()})};draw()}
+function renderCo(){
+  const k=CO.findIndex(c=>c[0]===S.co);header("commande");
+  $("#coEye").textContent=`Commande · ${k+1} sur 3`;
+  $("#coLabs").innerHTML=S.cart.map(it=>{const p=pisteOf(it.l);return`<div class="lab" style="--pc:url(${p.photo})">Piste ${it.l}<b>${esc(p.nom)}</b>${FMI[it.f].nom}<br>× ${it.q}</div>`}).join("")||`<p class="help">Aucun échantillon.</p>`;
+  const sh=SHIP.find(x=>x.id===S.ship)||SHIP[0];
+  $("#coSum").innerHTML=`<div class="sum"><span>Échantillons</span><span>${eur(total())}</span></div><div class="sum"><span>Envoi · ${esc(sh.nom)}</span><span>${sh.p?sh.p+" €":"Offert"}</span></div><div class="sum t"><span>Total</span><span>${eur(total()+sh.p)}</span></div>`;
+  const B=$("#coBody"),nx=$("#coNext");nx.disabled=false;
+  if(S.co==="panier"){$("#h-co").textContent="Votre sélection";B.innerHTML=cartLines(true);bindQty(B);nx.textContent="Continuer →";nx.disabled=!S.cart.length;$("#coBack").textContent="← Mes pistes";$("#coHint").textContent="Vous créerez votre compte à l'étape suivante pour suivre la livraison."}
+  if(S.co==="id"){$("#h-co").textContent=S.user?`Bonjour ${S.user.prenom}`:"Votre compte";$("#coBack").textContent="← Panier";$("#coHint").textContent="Pour suivre la livraison et retrouver vos souvenirs.";
+    if(S.user){B.innerHTML=`<p class="lead" style="margin-top:0">Vous êtes connecté avec ${esc(S.user.email)}.</p><button class="link" id="coOut">Ce n'est pas moi</button>`;$("#coOut").addEventListener("click",()=>{S.user=null;save();renderCo()});nx.textContent="Continuer →"}
+    else{B.innerHTML=`<div id="coAuth"></div>`;authForm($("#coAuth"),()=>{S.co="livraison";save();renderCo();header("commande")});nx.textContent="Continuer →";nx.disabled=true}}
+  if(S.co==="livraison"){$("#h-co").textContent="Livraison";$("#coBack").textContent="← Compte";$("#coHint").textContent="";nx.textContent="Confirmer l'envoi";
+    const ad=S.adresses[0]||{adr:"",cp:"",ville:"",pays:"France"};
+    B.innerHTML=`<form class="form" id="shipF" novalidate><div class="field"><label for="sAdr">Adresse</label><input class="inp" id="sAdr" autocomplete="street-address" value="${esc(ad.adr)}"></div><div class="f2"><div class="field"><label for="sCp">Code postal</label><input class="inp" id="sCp" inputmode="numeric" autocomplete="postal-code" value="${esc(ad.cp)}"></div><div class="field"><label for="sVille">Ville</label><input class="inp" id="sVille" autocomplete="address-level2" value="${esc(ad.ville)}"></div></div><div class="field"><label for="sPays">Pays</label><select class="inp" id="sPays">${["France","Belgique","Suisse","Luxembourg","Allemagne","Italie","Espagne","Royaume-Uni","Émirats arabes unis","États-Unis"].map(p=>`<option${p===ad.pays?" selected":""}>${p}</option>`).join("")}</select></div><span class="lbl" style="margin:10px 0 0">Mode d'envoi</span><div class="modes">${SHIP.map(s=>`<label class="mode"><input type="radio" name="ship" value="${s.id}"${s.id===S.ship?" checked":""}><span><span style="font-family:var(--serif);font-size:19px">${s.nom}</span><small>${s.d}</small></span><span class="pr">${s.p?s.p+" €":"Offert"}</span></label>`).join("")}</div><p class="err" id="sErr" role="alert"></p></form>`;
+    $$("#shipF input[name=ship]").forEach(i=>i.addEventListener("change",()=>{S.ship=i.value;save();renderCoSum()}))}
+}
+function renderCoSum(){const sh=SHIP.find(x=>x.id===S.ship)||SHIP[0];$("#coSum").innerHTML=`<div class="sum"><span>Échantillons</span><span>${eur(total())}</span></div><div class="sum"><span>Envoi · ${esc(sh.nom)}</span><span>${sh.p?sh.p+" €":"Offert"}</span></div><div class="sum t"><span>Total</span><span>${eur(total()+sh.p)}</span></div>`}
+$("#coNext").addEventListener("click",()=>{
+  if(S.co==="panier"){S.co="id";save();renderCo();return}
+  if(S.co==="id"){if(S.user){S.co="livraison";save();renderCo()}return}
+  const ad={adr:$("#sAdr").value.trim(),cp:$("#sCp").value.trim(),ville:$("#sVille").value.trim(),pays:$("#sPays").value};
+  if(S.ship!=="retrait"&&(!ad.adr||!ad.cp||!ad.ville)){$("#sErr").textContent="Complétez l'adresse, le code postal et la ville.";return}
+  if(ad.adr&&!S.adresses.some(a=>a.adr===ad.adr))S.adresses.unshift(ad);
+  const sh=SHIP.find(x=>x.id===S.ship)||SHIP[0],d=new Date();
+  const o={num:`SJ-${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${1000+(hash(String(Date.now()))%9000)}`,t:Date.now(),est:Date.now()+(7+sh.j)*864e5,ship:sh.nom,items:S.cart.map(it=>{const p=pisteOf(it.l);return{l:it.l,nom:p.nom,f:FMI[it.f].nom,q:it.q,c:p.couleur}}),total:total()+sh.p,adr:ad,souvenir:texteSource().slice(0,140),signature:R.signature.nom};
+  S.commandes.unshift(o);S.cart=[];S.choisies=[];save();renderCart();show("confirmation");
+});
+$("#coBack").addEventListener("click",()=>{const k=CO.findIndex(c=>c[0]===S.co);if(k===0)show("pistes");else{S.co=CO[k-1][0];save();renderCo()}});
+
+/* =====================  CONFIRMATION + SUIVI  ===================== */
+function trackHTML(o){const st=Math.min(ETAPES.length-1,Math.floor((Date.now()-o.t)/1000/CONFIG.DEMO_ETAPE_S));
+  return`<div class="track"><i class="prog" style="width:${st/(ETAPES.length-1)*83.4}%"></i>${ETAPES.map((e,i)=>`<div class="st ${i<st?"done":i===st?"now":""}"${i===st?' aria-current="step"':""}><i></i>${e}</div>`).join("")}</div>
+  <div class="kv"><div><span class="lbl">Commande</span><b style="font-variant-numeric:tabular-nums">${esc(o.num)}</b></div><div><span class="lbl">Livraison estimée</span><b>${fdate(new Date(o.est))}</b></div><div><span class="lbl">Heure</span><b class="clock" data-clock>--:--:--</b></div></div>`}
+function renderOk(){const o=S.commandes[0];if(!o)return;bottlesFor();
+  const ls=[...new Set(o.items.map(i=>i.l))].slice(0,3);$("#okSlots").innerHTML=ls.map((l,i)=>{const p=R.pistes.find(x=>x.lettre===l)||R.pistes[i];return`<figure><img src="${p.photo}" alt=""><figcaption>Piste ${p.lettre} · ${esc(p.nom)}</figcaption></figure>`}).join("");
+  $("#h-ok").textContent=S.user?`Merci, ${S.user.prenom}.`:"Merci.";
+  $("#okLead").textContent=`Nos parfumeurs préparent ${o.items.reduce((s,i)=>s+i.q,0)} échantillon${o.items.length>1?"s":""} inspirés de « ${o.signature||""} ». Démonstration : le suivi avance d'une étape toutes les ${CONFIG.DEMO_ETAPE_S} secondes.`;
+  $("#okTrack").innerHTML=trackHTML(o);tickClock();}
+$("#okAcc").addEventListener("click",()=>{accTab="commandes";openAccount()});
+$("#okNew").addEventListener("click",()=>{S.souvenir="";S.images=[];S.rep={};S.palette=[];S.img=null;S.ajust={};S.choisies=[];S.q=1;ta.value="";backdrop();dz.querySelectorAll("img,.fog").forEach(e=>e.remove());$("#pal").innerHTML="";save();recompute(true);show("raconter")});
+function tickClock(){const d=new Date(),s=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;$$("[data-clock]").forEach(e=>e.textContent=s)}
+let lastSt=-1;setInterval(()=>{tickClock();const o=S.commandes[0];if(!o)return;const st=Math.floor((Date.now()-o.t)/1000/CONFIG.DEMO_ETAPE_S);if(st!==lastSt&&st<=ETAPES.length){lastSt=st;if(S.screen==="confirmation")$("#okTrack").innerHTML=trackHTML(o);if($("#accOv").classList.contains("open")&&accTab==="commandes")renderAccount();tickClock()}},1000);
+
+/* =====================  COMPTE  ===================== */
+let accTab="commandes";
+function openAccount(){openOv("accOv");renderAccount()}
+$("#accB").addEventListener("click",openAccount);
+function renderAccount(){
+  const B=$("#accBody");
+  if(!S.user){B.innerHTML=`<p class="help" style="margin-bottom:18px">Retrouvez vos souvenirs, vos pistes favorites et le suivi de vos échantillons.</p><div id="accAuth"></div>`;authForm($("#accAuth"),renderAccount);return}
+  const T=[["commandes","Commandes"],["souvenirs","Souvenirs"],["favoris","Favoris"],["adresses","Adresses"],["infos","Informations"],["logout","Déconnexion"]];
+  const body={
+    commandes:()=>S.commandes.length?S.commandes.map((o,k)=>`<div class="li"><span class="lbl" style="margin:0">${new Date(o.t).toLocaleDateString("fr-FR")} · ${eur(o.total)}</span>${trackHTML(o)}<div style="margin-top:16px"><span class="lbl">Sentez, puis donnez votre avis</span>${[...new Map(o.items.map(i=>[i.l,i])).values()].map(i=>{const a=S.avis[o.num+i.l]||{};return`<div style="margin:12px 0"><b style="font-family:var(--serif);font-style:italic;font-weight:400;font-size:21px;color:${i.c}">${esc(i.nom)}</b><div class="row" style="gap:6px;margin-top:6px" data-av="${o.num}|${i.l}">${["J'adore","Plutôt oui","Pas pour moi"].map(v=>`<button class="chip" aria-pressed="${a.v===v}" data-v="${v}">${v}</button>`).join("")}</div></div>`}).join("")}<button class="btn ghost" data-send="${o.num}" style="margin-top:6px">Envoyer mon avis</button><p class="help">${S.avis[o.num+"_ok"]?"Merci. Votre brief olfactif final vous sera envoyé par email en PDF.":"Une fois vos échantillons reçus."}</p></div></div>`).join(""):`<p class="help">Aucune commande pour l'instant.</p>`,
+    souvenirs:()=>S.historique.length?S.historique.map(h=>`<div class="li"><b style="font-family:var(--serif);font-size:24px;font-weight:400;font-style:italic;color:var(--gold2)">${esc(h.nom)}</b><small>${new Date(h.date).toLocaleDateString("fr-FR")}</small><p style="margin:6px 0 0;color:var(--mute)">« ${esc(h.txt.slice(0,160))}${h.txt.length>160?"…":""} »</p></div>`).join(""):`<p class="help">Aucun souvenir distillé pour l'instant.</p>`,
+    favoris:()=>S.favoris.length?S.favoris.map(f=>`<div class="li"><b style="color:${f.couleur};font-family:var(--serif);font-size:24px;font-weight:400;font-style:italic">${esc(f.nom)}</b><small>${f.composition.map(c=>FI[c.famille].nom+" "+c.pourcentage+" %").join(" · ")}</small></div>`).join(""):`<p class="help">Touchez ♡ sur une piste pour la retrouver ici.</p>`,
+    adresses:()=>S.adresses.length?S.adresses.map(a=>`<div class="li">${esc(a.adr)}<small>${esc(a.cp)} ${esc(a.ville)} · ${esc(a.pays)}</small></div>`).join(""):`<p class="help">Votre adresse sera enregistrée à la première commande.</p>`,
+    infos:()=>`<dl class="det"><div><dt>Prénom</dt><dd>${esc(S.user.prenom)}</dd></div><div><dt>Nom</dt><dd>${esc(S.user.nom||"—")}</dd></div><div><dt>Email</dt><dd>${esc(S.user.email)}</dd></div><div><dt>Entreprise</dt><dd>${esc(S.user.entreprise||"—")}</dd></div></dl>`,
+    logout:()=>`<p>Vous déconnecter de ce navigateur ? Vos souvenirs et commandes restent enregistrés ici.</p><button class="btn" id="doOut" style="margin-top:12px">Me déconnecter</button>`};
+  B.innerHTML=`<p class="help" style="margin:-8px 0 14px">${esc(S.user.prenom)} · ${esc(S.user.email)}</p><div class="atabs" role="tablist">${T.map(([k,l])=>`<button role="tab" aria-selected="${accTab===k}" data-t="${k}">${l}</button>`).join("")}</div><div role="tabpanel">${body[accTab]()}</div>`;
+  $$("#accBody [data-t]").forEach(b=>b.addEventListener("click",()=>{accTab=b.dataset.t;renderAccount()}));
+  $$("#accBody [data-av] .chip").forEach(b=>b.addEventListener("click",()=>{const [num,l]=b.parentElement.dataset.av.split("|"),k=num+l;S.avis[k]={...(S.avis[k]||{}),v:b.dataset.v};save();$$(".chip",b.parentElement).forEach(c=>c.setAttribute("aria-pressed",c===b))}));
+  $$("#accBody [data-send]").forEach(b=>b.addEventListener("click",()=>{S.avis[b.dataset.send+"_ok"]=1;save();renderAccount();toast("Avis envoyé à nos parfumeurs.")}));
+  const o=$("#doOut");if(o)o.addEventListener("click",()=>{S.user=null;save();accTab="commandes";renderAccount();toast("Vous êtes déconnecté.")});
+  tickClock();
+}
+
+/* =====================  OVERLAYS  ===================== */
+let lastFocus=null;
+function openOv(id){lastFocus=document.activeElement;$$(".ov.open").forEach(o=>o.classList.remove("open"));const o=$("#"+id);o.classList.add("open");setTimeout(()=>{const f=o.querySelector(".x,button,input");if(f)f.focus()},60)}
+function closeOv(){const was=$$(".ov.open").length;$$(".ov.open").forEach(o=>o.classList.remove("open"));if(was&&lastFocus&&lastFocus.focus)lastFocus.focus()}
+function openModal(h){$("#modBody").innerHTML=h;openOv("modOv")}
+document.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeOv()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOv()});
+
+/* =====================  CALCUL GLOBAL  ===================== */
+let rcT;
+function recompute(now){clearTimeout(rcT);const run=()=>{R=moteurLocal(payload());if(S.screen==="explorer")renderTiles();if(S.screen==="ressentir")renderFeel();if(S.screen==="pistes")renderPistes();renderCart()};now?run():rcT=setTimeout(run,220)}
+
+/* =====================  SON  ===================== */
+let snd=null;
+$("#sndB").addEventListener("click",async()=>{const b=$("#sndB");
+  try{if(!snd){const c=new AudioContext(),g=c.createGain(),lp=c.createBiquadFilter(),dl=c.createDelay(),fb=c.createGain();lp.type="lowpass";lp.frequency.value=650;g.gain.value=0;dl.delayTime.value=.45;fb.gain.value=.35;lp.connect(g);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(g);g.connect(c.destination);
+    [110,164.81,220,277.18,329.63,440].forEach((f,i)=>[-5,5].forEach(dt=>{const o=c.createOscillator(),og=c.createGain();o.type=i%2?"triangle":"sine";o.frequency.value=f;o.detune.value=dt;og.gain.value=.1/(i+1);o.connect(og);og.connect(lp);o.start()}));
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.04;lg.gain.value=280;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();snd={c,g,on:false}}
+   if(snd.c.state==="suspended")await snd.c.resume();snd.on=!snd.on;snd.g.gain.cancelScheduledValues(snd.c.currentTime);snd.g.gain.linearRampToValueAtTime(snd.on?.08:0,snd.c.currentTime+2);
+   b.setAttribute("aria-pressed",snd.on);$("#sndW").setAttribute("opacity",snd.on?1:.25)}catch(e){toast("Le son n'est pas disponible ici.")}});
+
+/* =====================  CURSEUR  ===================== */
+if(FINE&&!RM){document.body.classList.add("cc");const c=$("#cur");let x=-99,y=-99,cx=-99,cy=-99;addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY;const t=e.target.closest&&e.target.closest("a,button,label,input,select,textarea,.wheelbox,summary,circle[data-z]");c.classList.toggle("big",!!t)},{passive:true});(function f(){cx+=(x-cx)*.22;cy+=(y-cy)*.22;c.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(f)})()}
+
+/* =====================  DÉMARRAGE  ===================== */
+backdrop();renderDetect();if(S.img)showImg();syncCart();
+/* effets décoratifs retirés pour une expérience sobre */
+let SMOKE="140,100,95";
+if(false){
+  const c=$("#smoke"),x=c.getContext("2d"),k=Math.min(devicePixelRatio,1.5);let W=0,H=0,P=[],lx=0,ly=0;
+  const rs=()=>{W=c.width=innerWidth*k;H=c.height=innerHeight*k};rs();addEventListener("resize",rs);
+  addEventListener("pointermove",e=>{const dx=e.clientX-lx,dy=e.clientY-ly,sp=Math.hypot(dx,dy);lx=e.clientX;ly=e.clientY;if(sp<3||sp>300)return;const n=Math.min(3,1+(sp/28|0));for(let i=0;i<n;i++)P.push({x:(e.clientX-dx*i/n)*k,y:(e.clientY-dy*i/n)*k,vx:(dx*.015+(Math.random()-.5)*.5)*k,vy:(dy*.015-.25-Math.random()*.35)*k,r:(5+Math.random()*7)*k,a:.085});if(P.length>170)P.splice(0,P.length-170)},{passive:true});
+  (function f(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vx*=.975;p.vy=p.vy*.975-.008*k;p.r+=.55*k;p.a*=.968;const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(${SMOKE},${p.a})`);g.addColorStop(1,`rgba(${SMOKE},0)`);x.fillStyle=g;x.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2)}P=P.filter(p=>p.a>.004);requestAnimationFrame(f)})();
+  let mb=null,tl=null;
+  addEventListener("pointermove",e=>{const b=e.target.closest&&e.target.closest(".btn:not([disabled])");if(mb&&mb!==b){mb.style.transform="";mb=null}
+    if(b){const r=b.getBoundingClientRect();b.style.transform=`translate(${((e.clientX-r.left)/r.width-.5)*10}px,${((e.clientY-r.top)/r.height-.5)*8}px)`;mb=b}
+    const t=e.target.closest&&e.target.closest("[data-tilt]");if(tl&&tl!==t){tl.style.transform="";tl=null}
+    if(t){const r=t.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;t.style.transform=`perspective(800px) rotateY(${px*11}deg) rotateX(${-py*9}deg) translateY(-4px)`;tl=t}},{passive:true});
+  document.addEventListener("pointerleave",()=>{if(mb)mb.style.transform="";if(tl)tl.style.transform=""});
+}
+
+/* =====================  INTRO : le flacon se remplit pendant le chargement  ===================== */
+function runIntro(target){
+  const intro=$("#intro");let done=false,t0=performance.now();const D=3400;
+  Stage.set(0,{fill:0,pour:true,c1:"#dcb98a",c2:"#b98758",name:"Votre souvenir",sub:"Création sur mesure",num:"00",cap:"noir"});
+  const lbls=["Préparation du flacon","Sélection des matières","Le flacon se remplit"];
+  const finish=async()=>{if(done)return;done=true;$("#iN").textContent="100";Stage.set(0,{fill:.7,pour:false});$("#iLbl").textContent="Prêt";
+    try{sessionStorage.setItem("sj.intro","1")}catch(e){}
+    await wait(RM?0:1150);Stage.spin(0);Stage.mist(0,220);show(target,{nofocus:true})};
+  (function f(now){if(done)return;const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,2.2);$("#iN").textContent=Math.round(e*100);$("#iLbl").textContent=lbls[Math.min(2,Math.floor(k*3))];Stage.set(0,{fill:.7*e});if(k>=1)finish();else requestAnimationFrame(f)})(t0);
+  $("#iSkip").addEventListener("click",finish);
+}
+
+{const target=location.hash.slice(1)||S.screen||"accueil";let seen=false;try{seen=sessionStorage.getItem("sj.intro")==="1"}catch(e){}
+ show(target,{nofocus:true})}
+}
+</script>
+</body>
+</html>

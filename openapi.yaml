@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API Givaudan Scent Journey
-  version: 0.3.0
+  version: 0.4.0
   description: >-
     Scent Journey : le client raconte un souvenir, l'IA en tire une
     compréhension, une signature olfactive, une roue des familles et un profil
@@ -179,7 +179,17 @@ components:
     Message:
       type: object
       required:
-        [id, journeyId, text, createdAt, model, source, analysis, photos]
+        [
+          id,
+          journeyId,
+          text,
+          createdAt,
+          model,
+          source,
+          analysis,
+          photos,
+          pistes,
+        ]
       properties:
         id: { type: string, format: uuid }
         journeyId: { type: string, format: uuid }
@@ -201,6 +211,122 @@ components:
           type: array
           description: Les photos qui illustrent le souvenir (liste éventuellement vide)
           items: { $ref: '#/components/schemas/Photo' }
+        pistes:
+          type: array
+          description: >-
+            Les pistes de parfum imaginées par l'IA pour le souvenir (liste
+            éventuellement vide : l'IA n'a pas trouvé assez de matières du
+            catalogue ; toujours vide en mode mock). Non enregistrées en base.
+          items: { $ref: '#/components/schemas/Piste' }
+
+    Piste:
+      type: object
+      description: >-
+        Une piste de parfum : un nom, une citation, une composition par
+        familles et les matières du catalogue qui la portent
+      required: [id, lettre, nom, citation, composition, matieres]
+      properties:
+        id:
+          type: string
+          description: Unique pour le souvenir
+          examples: [p1ae545-A]
+        lettre:
+          type: string
+          examples: [A]
+        nom:
+          type: string
+          examples: [Pluie sur jasmin]
+        citation: { type: string }
+        composition:
+          type: array
+          description: Les familles olfactives et leur part, en pourcentage
+          items: { $ref: '#/components/schemas/RoueEntry' }
+        matieres:
+          type: array
+          description: Les noms des matières du catalogue Givaudan
+          items: { type: string }
+          examples:
+            - [Stemone™, Jasmonyl™]
+        photo: { $ref: '#/components/schemas/PhotoPiste' }
+        detail_matieres:
+          type: array
+          description: >-
+            Le détail des matières de la piste (facultatif). Une matière mal
+            formée dans la réponse de l'IA est écartée seule ; sans détail,
+            une liste vide
+          items: { $ref: '#/components/schemas/MatiereDetail' }
+
+    MatiereDetail:
+      type: object
+      description: >-
+        Une matière du catalogue Givaudan dans une piste : son niveau dans la
+        pyramide, son rôle et la raison de son choix
+      required: [reference, nom, famille, niveau, role, raison, sources]
+      properties:
+        reference:
+          type: string
+          description: La référence catalogue ("" si l'IA ne l'a pas donnée)
+          examples: ['9023501']
+        nom:
+          type: string
+          examples: [Stemone™]
+        famille:
+          type: string
+          description: La famille olfactive ("" si l'IA ne l'a pas donnée)
+          examples: [Green]
+        niveau:
+          type: string
+          description: >-
+            Le niveau dans la pyramide : tête, cœur ou fond (l'API ramène
+            « Tête », « Cœur »… à ces valeurs)
+          enum: [tete, coeur, fond]
+          examples: [tete]
+        role:
+          type: string
+          description: Le rôle dans la piste ("" si l'IA ne l'a pas donné)
+          examples: [dominante]
+        raison:
+          type: string
+          examples:
+            - Note verte et fraîche pour l’humidité et la végétation.
+        sources:
+          type: array
+          description: Les sources du RAG qui justifient le choix
+          items: { type: string }
+          examples:
+            - [S036]
+        url_fiche:
+          type: string
+          format: uri
+          description: >-
+            La fiche de la matière (facultative) : seulement une adresse
+            http(s)
+          examples:
+            - https://www.givaudan.com/fragrance-beauty/fragrance-ingredients-business/fragrance-molecules/stemonetm
+
+    PhotoPiste:
+      type: object
+      description: >-
+        La photo d'une piste (facultative). En mode cache, provisoirement, la
+        photo principale du souvenir, à son adresse locale /photos-cache/… ;
+        en mode data, la photo fournie par le service, à son adresse Pixabay
+      required: [url, credit, lienPixabay]
+      properties:
+        url:
+          type: string
+          examples:
+            - /photos-cache/01-image.jpg
+        credit:
+          type: string
+          description: Le crédit à afficher sous la photo
+          examples:
+            - 'Photo : HoangToney sur Pixabay'
+        lienPixabay:
+          type: string
+          format: uri
+          description: La page de la photo sur Pixabay
+          examples:
+            - https://pixabay.com/fr/photos/lac-montagnes-8305673/
 
     Photo:
       type: object

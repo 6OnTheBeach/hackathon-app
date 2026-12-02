@@ -7,8 +7,14 @@ import iconeEcrire from '../assets/icone-ecrire.svg';
 import iconePhoto from '../assets/icone-photo.svg';
 import radioActif from '../assets/radio-actif.svg';
 import radio from '../assets/radio.svg';
+import { IconeInfo } from '../components/BandeauDemo.tsx';
 import { Etapes } from '../components/Etapes.tsx';
-import { SOUVENIRS_EXEMPLES } from '../mocks/souvenirs.ts';
+import { MentionSource } from '../components/MentionSource.tsx';
+import {
+  SouvenirsDemo,
+  useSouvenirsDemo,
+} from '../components/SouvenirsDemo.tsx';
+import { richesse as calculerRichesse } from '../richesse.ts';
 
 // Écran « 01 · Raconter — écrire » de la maquette Figma
 
@@ -37,6 +43,7 @@ export function Raconter({
     text.trim() !== '' && !loading && (state.kind !== 'done' || perime);
   // On ne passe à la suite qu'avec une analyse terminée et à jour
   const peutContinuer = state.kind === 'done' && !perime;
+  const souvenirsDemo = useSouvenirsDemo();
 
   // Ajoute un mot proposé par l'assistant à la fin du souvenir
   function ajouterMot(mot: string) {
@@ -97,20 +104,11 @@ export function Raconter({
               maxLength={5000}
               disabled={loading}
             />
-            <div className="exemples">
-              <span>Exemples (démonstration)&nbsp;:</span>
-              {SOUVENIRS_EXEMPLES.map((ex) => (
-                <button
-                  key={ex.titre}
-                  type="button"
-                  className="exemple"
-                  disabled={loading}
-                  onClick={() => onTextChange(ex.texte)}
-                >
-                  {ex.titre}
-                </button>
-              ))}
-            </div>
+            <SouvenirsDemo
+              souvenirs={souvenirsDemo}
+              onChoisir={onTextChange}
+              disabled={loading}
+            />
             <div className="evoquer">
               <span>Pensez à évoquer&nbsp;:</span>
               <Rappel ok={!!analysis?.comprehension.lieu}>le lieu</Rappel>
@@ -218,10 +216,8 @@ function Perception({
           <h2>Ce que l'IA perçoit</h2>
           <p>Après l'analyse de votre souvenir</p>
         </div>
-        {state.kind === 'done' && state.model === 'mock' && (
-          <span className="simulee" title={DETAIL_SIMULEE}>
-            {MENTION_SIMULEE}
-          </span>
+        {state.kind === 'done' && (
+          <MentionSource source={state.source} model={state.model} />
         )}
       </div>
 
@@ -231,6 +227,15 @@ function Perception({
           perime={perime}
           onAjouterMot={onAjouterMot}
         />
+      ) : state.kind === 'hors-demo' ? (
+        <p className="info-demo">
+          <IconeInfo />
+          <span>
+            Cette demande ne fait pas partie de la démo. En production, l’IA
+            analyserait votre souvenir en direct. Essayez l’un des souvenirs
+            proposés sous le champ.
+          </span>
+        </p>
       ) : (
         <div className="assistant">
           <span className="assistant-icone">
@@ -256,8 +261,6 @@ function Perception({
   );
 }
 
-const MENTION_SIMULEE = 'Réponse simulée';
-const DETAIL_SIMULEE = 'AI_PROVIDER=mock';
 const QUESTION_PAR_DEFAUT =
   'Qu’est-ce qui vous a le plus marqué dans ce souvenir\u00A0?';
 
@@ -291,17 +294,8 @@ function Comprehension({
     },
   ];
 
-  // Calcul local, pas une sortie de l'IA : la part des cinq champs de la
-  // compréhension qui sont remplis (elements compte à partir de 2 éléments)
-  const champs = [
-    c.lieu.trim() !== '',
-    c.moment.trim() !== '',
-    c.meteo.trim() !== '',
-    c.emotion.trim() !== '',
-    c.elements.length >= 2,
-  ];
-  const remplis = champs.filter(Boolean).length;
-  const richesse = Math.round((remplis / champs.length) * 100);
+  // Calcul local, pas une sortie de l'IA (voir richesse.ts)
+  const { champs, remplis, pourcentage: richesse } = calculerRichesse(c);
 
   const question = analysis.informations_manquantes[0] ?? QUESTION_PAR_DEFAUT;
   const suggestions = c.elements.slice(0, 3);

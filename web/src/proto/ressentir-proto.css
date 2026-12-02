@@ -1,0 +1,486 @@
+/* Écran Ressentir du front « proto » (VITE_FRONT=proto), d'après la section
+   « ressentir » de docs/prototype/scent-journey-proto.html. La base commune
+   (cadre, barre du bas, boutons, fenêtre, pastilles, badge) est dans
+   proto.css ; tout ce qui suit ne vaut que pour cet écran. */
+
+/* La grande photo : la première image choisie dans Explorer, sinon un fond
+   vert sombre uni. Badge, nom de la signature, citation */
+.proto-sig-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(18.75rem, 44vh, 27.5rem);
+  border-radius: 1.625rem;
+  overflow: hidden;
+  background: #1d2a20;
+  color: #fff;
+}
+
+.proto-sig-hero > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: proto-sig-kb 28s ease-in-out infinite alternate;
+}
+
+.proto-sig-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 14, 10, 0.62),
+      rgba(8, 14, 10, 0.18) 62%,
+      rgba(8, 14, 10, 0.05)
+    ),
+    linear-gradient(0deg, rgba(8, 14, 10, 0.45), transparent 40%);
+}
+
+@keyframes proto-sig-kb {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.09) translate(-1%, -1%);
+  }
+}
+
+.proto-sig-hero-in {
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+/* Le nom en serif italique, les lettres qui apparaissent une à une */
+.proto-ressentir .proto-signame {
+  margin: 1.125rem 0 0;
+  font-family: var(--p-serif);
+  font-size: clamp(3rem, 6vw, 5.75rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.proto-signame-mot {
+  white-space: nowrap;
+}
+
+.proto-lt {
+  display: inline-block;
+  animation: proto-fade 1.3s var(--p-ease) both;
+  animation-delay: var(--d);
+}
+
+.proto-hand {
+  max-width: 46ch;
+  margin: 0.625rem 0 0;
+  font-family: var(--p-serif);
+  font-style: italic;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-sig-hero > img,
+  .proto-lt {
+    animation: none;
+  }
+}
+
+/* Le titre, la description, la source, et les onglets à droite */
+.proto-feelhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: end;
+  margin: clamp(2.125rem, 6vh, 3.75rem) 0 1.375rem;
+}
+
+.proto-ressentir .proto-feelhead h2 {
+  margin: 0;
+  font-family: var(--p-sans);
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+}
+
+.proto-feelhead p {
+  margin: 0.5rem 0 0;
+  color: var(--p-mute);
+  font-size: 0.90625rem;
+}
+
+.proto-feelhead .mention-source {
+  display: inline-block;
+  margin-top: 0.625rem;
+  background: var(--p-soft);
+}
+
+.proto-ftabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+
+.proto-ftabs button {
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 62.4375rem;
+  font-size: 0.84375rem;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.proto-ftabs button:hover {
+  border-color: var(--p-ink);
+}
+
+.proto-ftabs button[aria-selected='true'] {
+  background: var(--p-ink);
+  border-color: var(--p-ink);
+  color: #fff;
+}
+
+.proto-fpane {
+  min-height: 18.75rem;
+  padding-top: 1.625rem;
+  border-top: 1px solid var(--p-line);
+}
+
+.proto-pane-intro {
+  margin: 0 0 0.875rem;
+}
+
+/* La roue */
+.proto-wheelwrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.75rem);
+  align-items: center;
+}
+
+.proto-wheelbox {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 25rem;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: grab;
+}
+
+.proto-wheelbox:active {
+  cursor: grabbing;
+}
+
+.proto-wheelbox svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.proto-wrot.anime {
+  transition: transform 1.1s cubic-bezier(0.22, 0.7, 0.12, 1);
+}
+
+.proto-wlabel {
+  font-family: var(--p-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  fill: #fff;
+  pointer-events: none;
+}
+
+.proto-wdom {
+  font-family: var(--p-sans);
+  font-size: 0.5rem;
+  letter-spacing: 0.15625rem;
+  fill: #8f857a;
+}
+
+.proto-wdom-nom {
+  font-family: var(--p-serif);
+  font-style: italic;
+  font-size: 1.1875rem;
+  fill: #1c1916;
+}
+
+.proto-wtip {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 0.125rem;
+  max-width: 13.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--p-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.625rem 1.875rem -0.625rem rgba(0, 0, 0, 0.2);
+  font-size: 0.78125rem;
+  pointer-events: none;
+}
+
+.proto-wtip b {
+  font-weight: 400;
+}
+
+.proto-wtip span {
+  color: var(--p-mute);
+}
+
+.proto-legend {
+  display: grid;
+}
+
+.proto-legend button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--p-line);
+  text-align: left;
+  font-size: 0.9375rem;
+}
+
+.proto-legend i {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+.proto-legend b {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 1.625rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-wrot.anime {
+    transition: none;
+  }
+}
+
+/* La pyramide : une strate par niveau, les notes en pastilles */
+.proto-strata {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.proto-stratum {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 1.125rem 1.25rem;
+  border-radius: var(--p-rs);
+  background: var(--p-soft);
+}
+
+.proto-stratum .proto-lbl {
+  margin: 0;
+}
+
+.proto-stratum .proto-lbl b {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--p-ink);
+}
+
+.proto-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.proto-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem 0.25rem 0.375rem;
+  border-radius: 62.4375rem;
+  background: #fff;
+  text-align: left;
+}
+
+/* La famille d'une note n'est pas connue : une pastille neutre */
+.proto-note i {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff88, var(--p-acc) 55%);
+}
+
+.proto-note b {
+  display: block;
+  font-weight: 500;
+  font-size: 0.84375rem;
+  line-height: 1.2;
+}
+
+.proto-note small {
+  font-size: 0.71875rem;
+  color: var(--p-dim);
+}
+
+.proto-note:hover {
+  box-shadow: 0 0 0 1px var(--p-ink);
+}
+
+.proto-pyramide-vide {
+  max-width: 60ch;
+  margin: 0;
+  padding: 1.125rem 1.25rem;
+  border-radius: var(--p-rs);
+  background: var(--p-soft);
+  color: var(--p-mute);
+}
+
+/* La fiche d'une note */
+.proto-ressentir .proto-fiche-nom {
+  margin: 0;
+  font-family: var(--p-sans);
+  font-size: 2.5rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.proto-fiche-raison {
+  margin: 0.875rem 0 1.125rem;
+  font-family: var(--p-serif);
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+
+.proto-ressentir .proto-modal .proto-btn {
+  margin-top: 0.75rem;
+}
+
+/* Le caractère : 4 axes, un point qui glisse */
+.proto-poles {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 47.5rem;
+}
+
+.proto-pole {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) 7em;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--p-line);
+  font-size: 0.875rem;
+  color: var(--p-mute);
+}
+
+.proto-pole span:last-child {
+  text-align: right;
+}
+
+.proto-pole-tr {
+  position: relative;
+  height: 0.125rem;
+  border-radius: 0.125rem;
+  background: var(--p-line);
+}
+
+.proto-pole-tr i {
+  position: absolute;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 -0.375rem;
+  border-radius: 50%;
+  background: var(--p-ink);
+  transition: left 1.4s var(--p-ease);
+}
+
+/* Dans votre produit */
+.proto-prodtxt {
+  max-width: 50ch;
+  margin: 1.375rem 0 0;
+  font-family: var(--p-serif);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-style: italic;
+}
+
+.proto-bars {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 38.75rem;
+  margin-top: 1.375rem;
+}
+
+.proto-bar2 {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr) 3.2em;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.84375rem;
+  color: var(--p-mute);
+}
+
+.proto-bar2 b {
+  font-weight: 500;
+  text-align: right;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-meter-fin {
+  height: 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--p-soft2);
+  overflow: hidden;
+}
+
+.proto-meter-fin i {
+  display: block;
+  height: 100%;
+  border-radius: 0.25rem;
+  background: var(--p-acc);
+  transition: width 1s var(--p-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-pole-tr i,
+  .proto-meter-fin i {
+    transition: none;
+  }
+}
+
+/* Écrans étroits, comme dans le prototype */
+@media (max-width: 56.25rem) {
+  .proto-feelhead,
+  .proto-wheelwrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto-ftabs {
+    justify-content: flex-start;
+  }
+
+  .proto-stratum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

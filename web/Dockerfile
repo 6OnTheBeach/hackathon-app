@@ -11,6 +11,10 @@ COPY web/package.json web/
 # --ignore-scripts : le prepare racine (husky) n'a pas de dépôt git ici
 RUN npm ci -w web --ignore-scripts
 COPY web web
+# Le front (web/src/config.ts) : maquette ou proto (les écrans refaits
+# d'après le prototype). Lu par Vite à la compilation, d'où un argument de
+# build (compose.yaml)
+ARG VITE_FRONT=maquette
 RUN npm run build -w web
 USER node
 EXPOSE 4173

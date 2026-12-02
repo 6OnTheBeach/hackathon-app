@@ -56,3 +56,73 @@ describe('analyze en mode data', () => {
     ]);
   });
 });
+
+describe('analyze en mode data, les pistes', () => {
+  afterEach(() => mock.restoreAll());
+
+  const photoPiste = {
+    requete: 'pétales',
+    url_image: 'https://pixabay.com/get/piste_640.jpg',
+    url_grande: 'https://pixabay.com/get/piste_1280.jpg',
+    credit: 'Photo : Zoé sur Pixabay',
+    url_pixabay: 'https://pixabay.com/fr/photos/petales-9/',
+  };
+  const piste = (lettre: string, champs: Record<string, unknown> = {}) => ({
+    id: `p9-${lettre}`,
+    lettre,
+    nom: `Piste ${lettre}`,
+    citation: 'Une citation.',
+    composition: [{ famille: 'Marine', pourcentage: 100 }],
+    matieres: ['Ultrazur™'],
+    detail_matieres: [],
+    photo: photoPiste,
+    ...champs,
+  });
+
+  it('renvoie les pistes du service, avec la photo qu’il fournit', async () => {
+    mock.method(console, 'warn', () => {});
+    mock.method(globalThis, 'fetch', async () =>
+      Response.json({
+        answer: {
+          ...SCENARIOS[1]!.answer,
+          pistes: [
+            piste('A'),
+            piste('B', { matieres: 'Ultrazur™' }),
+            piste('C', { photo: null }),
+          ],
+          limites_pistes: [],
+        },
+        model: 'ministral-3:8b',
+      }),
+    );
+    const result = await analyze('Une plage en Bretagne');
+    assert.ok(!('horsCache' in result));
+    // B est mal formée : écartée seule ; C n'a pas de photo
+    assert.deepEqual(result.pistes, [
+      {
+        id: 'p9-A',
+        lettre: 'A',
+        nom: 'Piste A',
+        citation: 'Une citation.',
+        composition: [{ famille: 'Marine', pourcentage: 100 }],
+        matieres: ['Ultrazur™'],
+        photo: {
+          url: photoPiste.url_image,
+          credit: photoPiste.credit,
+          lienPixabay: photoPiste.url_pixabay,
+        },
+        // Le service n'en a pas envoyé : une liste vide
+        detail_matieres: [],
+      },
+      {
+        id: 'p9-C',
+        lettre: 'C',
+        nom: 'Piste C',
+        citation: 'Une citation.',
+        composition: [{ famille: 'Marine', pourcentage: 100 }],
+        matieres: ['Ultrazur™'],
+        detail_matieres: [],
+      },
+    ]);
+  });
+});

@@ -1,0 +1,105 @@
+/* Écran « Confirmation » du front « proto » (VITE_FRONT=proto), d'après
+   la section « confirmation » de docs/prototype/scent-journey-proto.html
+   (.thanks, .okstrips, .track, .st, .kv). La base commune est dans
+   proto.css, le bouton lien (.proto-link) dans accueil-proto.css, le suivi
+   dans suivi-proto.css. Sans
+   tailles en pixels fixes, sauf les bordures fines. */
+
+/* Deux colonnes : les photos des pistes, puis le texte */
+.proto-ok {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.875rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.proto-ok h1 {
+  font-size: clamp(1.875rem, 3.3vw, 3rem);
+}
+
+/* Les photos des pistes commandées, légèrement inclinées */
+.proto-ok-photos {
+  position: relative;
+  height: min(56vh, 30rem);
+}
+
+.proto-ok-photos figure {
+  position: absolute;
+  margin: 0;
+  width: 52%;
+  aspect-ratio: 3 / 4;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 0.3125rem solid #fff;
+  background: var(--p-soft2);
+  box-shadow: 0 1.875rem 3.75rem -1.875rem rgba(0, 0, 0, 0.45);
+  animation: proto-fade 1.2s var(--p-ease) both;
+}
+
+.proto-ok-photos figure:nth-child(1) {
+  left: 0;
+  top: 12%;
+  transform: rotate(-5deg);
+}
+
+.proto-ok-photos figure:nth-child(2) {
+  left: 24%;
+  top: 0;
+  z-index: 2;
+  animation-delay: 0.15s;
+}
+
+.proto-ok-photos figure:nth-child(3) {
+  left: 48%;
+  top: 14%;
+  transform: rotate(5deg);
+  animation-delay: 0.3s;
+}
+
+.proto-ok-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proto-ok-photos figcaption {
+  position: absolute;
+  left: 0.625rem;
+  bottom: 0.625rem;
+  right: 0.625rem;
+  width: fit-content;
+  max-width: calc(100% - 1.25rem);
+  padding: 0.1875rem 0.625rem;
+  border-radius: 62.4375rem;
+  background: #fff;
+  font-size: 0.71875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proto-ok-livraison {
+  margin-top: 0.875rem;
+}
+
+.proto-ok-actions {
+  margin-top: 1.875rem;
+  gap: 1.25rem;
+}
+
+/* Écran étroit : une colonne */
+@media (max-width: 56.25rem) {
+  .proto-ok {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto-ok-photos {
+    height: min(40vh, 20rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-ok-photos figure {
+    animation: none;
+  }
+}

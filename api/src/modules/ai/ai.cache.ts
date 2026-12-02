@@ -2,14 +2,21 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { z } from 'zod';
-import { photosDeLaReponse, versPhoto } from './ai.photos.ts';
+import {
+  photoPisteCache,
+  photosDeLaReponse,
+  pisteAvecPhoto,
+  versPhoto,
+} from './ai.photos.ts';
 import type { AnalyzeResult } from './ai.types.ts';
-import { parseAnalysis } from './ai.validate.ts';
+import { parseAnalysis, parsePistes } from './ai.validate.ts';
 
 // Fournisseur cache (AI_PROVIDER=cache) : des réponses pré-calculées par la
 // Data/IA (script generer_cache.py de leur dépôt), lues au démarrage dans
 // cache-ia.json. Autonome, comme le mock : ne contacte jamais le service.
 // Les photos sont dans web/public/photos-cache/, servies avec le front.
+// Les pistes de chaque réponse (answer.pistes) n'ont pas de fichier : elles
+// reprennent la photo du souvenir (photoPisteCache, ai.photos.ts).
 
 // L'adresse locale des photos (web/public/photos-cache/ côté front)
 const PHOTOS_URL = '/photos-cache';
@@ -97,7 +104,8 @@ function formatPath(path: PropertyKey[]): string {
 }
 
 // Lit et valide le fichier du cache, puis prépare chaque réponse (analyse
-// validée par parseAnalysis, photos à leur adresse locale). Lève une Error
+// validée par parseAnalysis, photos à leur adresse locale, pistes validées
+// par parsePistes : une piste mal formée est écartée seule). Lève une Error
 // au message clair si le fichier est absent, illisible ou invalide : l'API
 // refuse alors de démarrer.
 export function chargerCache(chemin: string): CacheIa {
@@ -156,6 +164,11 @@ export function chargerCache(chemin: string): CacheIa {
         : [];
     });
 
+    const photoPiste = photoPisteCache(photos);
+    const pistes = parsePistes(
+      (entree.reponse.answer as Record<string, unknown>).pistes,
+    ).map((piste) => pisteAvecPhoto(piste, photoPiste));
+
     const cle = cleCache(
       entree.souvenir,
       fichier.model,
@@ -169,6 +182,7 @@ export function chargerCache(chemin: string): CacheIa {
       model: fichier.model,
       source: 'cache',
       photos,
+      pistes,
     });
   });
 

@@ -182,3 +182,156 @@ export function parseAnalysis(answer: unknown): Result {
     },
   };
 }
+
+// Le niveau d'une matière, ramené à tete, coeur ou fond : sans majuscules,
+// sans accents, « œ » écrit « oe » (« Tête », « Cœur », « COEUR »…).
+// Renvoie undefined pour un niveau inconnu
+const NIVEAUX = ['tete', 'coeur', 'fond'] as const;
+export type Niveau = (typeof NIVEAUX)[number];
+
+export function normaliserNiveau(value: unknown): Niveau | undefined {
+  if (typeof value !== 'string') return undefined;
+  const niveau = value
+    .trim()
+    .toLowerCase()
+    .replace(/œ/g, 'oe')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '');
+  return NIVEAUX.find((n) => n === niveau);
+}
+
+// Une adresse http(s), seule gardée pour url_fiche : le front en fait un
+// lien (pas de javascript:… venu de l'IA)
+function urlHttp(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? url.href
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Une matière de detail_matieres. Indispensables : nom et niveau (sans
+// eux, la matière ne peut être ni nommée ni placée dans la pyramide). Les
+// autres champs, mal formés, prennent une valeur vide ; url_fiche n'est
+// gardé que s'il est une adresse http(s)
+export const matiereDetailSchema = z
+  .object(
+    {
+      reference: z.string().catch(''),
+      nom: z.string(TEXT).trim().min(1, TEXT),
+      famille: z.string().catch(''),
+      niveau: z.unknown().transform((value, ctx) => {
+        const niveau = normaliserNiveau(value);
+        if (niveau) return niveau;
+        ctx.addIssue({
+          code: 'custom',
+          message: `niveau inconnu (attendu : ${NIVEAUX.join(', ')})`,
+        });
+        return z.NEVER;
+      }),
+      role: z.string().catch(''),
+      raison: z.string().catch(''),
+      sources: z.array(z.string()).catch([]),
+      url_fiche: z.unknown().optional().transform(urlHttp),
+    },
+    OBJECT,
+  )
+  // Même ordre de clés que le contrat ; url_fiche absent s'il est écarté
+  .transform(({ url_fiche, ...matiere }) => ({
+    ...matiere,
+    ...(url_fiche ? { url_fiche } : {}),
+  }));
+
+// Le detail_matieres d'une piste, tolérant : absent ou null, aucune
+// matière ; autre chose qu'une liste, aucune (avec un avertissement) ; une
+// matière mal formée est écartée seule (avec un avertissement). ou : la
+// place de la piste dans la réponse, pour les avertissements (pistes[0])
+export function parseDetailMatieres(
+  value: unknown,
+  ou: string,
+): z.output<typeof matiereDetailSchema>[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) {
+    console.warn(
+      `[ai] ${ou}.detail_matieres ignoré : liste attendue, reçu ${describe(value)}`,
+    );
+    return [];
+  }
+  return value.flatMap((brute: unknown, j) => {
+    const parsed = matiereDetailSchema.safeParse(brute);
+    if (parsed.success) return [parsed.data];
+    const issue = parsed.error.issues[0];
+    console.warn(
+      `[ai] matière écartée : ${ou}.detail_matieres${formatPath([j, ...(issue?.path ?? [])])} : ${issue?.message ?? 'invalide'}`,
+    );
+    return [];
+  });
+}
+
+// Une piste de parfum (answer.pistes). Tous les champs sont obligatoires,
+// sauf la photo et detail_matieres, lus à part (ai.photos.ts,
+// parseDetailMatieres) : mal formés, ils ne font pas écarter la piste.
+// mot_image… est ignoré.
+export const pisteSchema = z.object(
+  {
+    id: z.string(TEXT).trim().min(1, TEXT),
+    lettre: z.string(TEXT).trim().min(1, TEXT),
+    nom: z.string(TEXT).trim().min(1, TEXT),
+    citation: z.string(TEXT),
+    composition: z.array(roueEntrySchema, ROUE).min(1, ROUE),
+    matieres: z.array(z.string(TEXT), { error: 'liste de textes attendue' }),
+    photo: z.unknown().optional(),
+    detail_matieres: z.unknown().optional(),
+  },
+  OBJECT,
+);
+
+// La piste validée, avec son detail_matieres lu par parseDetailMatieres
+export type PisteBrute = Omit<
+  z.output<typeof pisteSchema>,
+  'detail_matieres'
+> & { detail_matieres: z.output<typeof matiereDetailSchema>[] };
+
+// Les pistes de l'answer, tolérant comme la compréhension : absentes ou
+// null, aucune ; autre chose qu'une liste, aucune (avec un avertissement).
+// Une piste mal formée, ou dont l'id est déjà pris, est écartée seule (avec
+// un avertissement) : les autres sont gardées, l'analyse n'échoue pas.
+export function parsePistes(value: unknown): PisteBrute[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) {
+    console.warn(
+      `[ai] pistes ignorées : liste attendue, reçu ${describe(value)}`,
+    );
+    return [];
+  }
+  const pistes: PisteBrute[] = [];
+  value.forEach((brute: unknown, i) => {
+    const parsed = pisteSchema.safeParse(brute);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const ou = issue ? formatPath([i, ...issue.path]) : `[${i}]`;
+      console.warn(
+        `[ai] piste écartée : pistes${ou} : ${issue?.message ?? 'invalide'}`,
+      );
+      return;
+    }
+    if (pistes.some((p) => p.id === parsed.data.id)) {
+      console.warn(
+        `[ai] piste écartée : pistes[${i}].id : « ${parsed.data.id} » en double`,
+      );
+      return;
+    }
+    pistes.push({
+      ...parsed.data,
+      detail_matieres: parseDetailMatieres(
+        parsed.data.detail_matieres,
+        `pistes[${i}]`,
+      ),
+    });
+  });
+  return pistes;
+}

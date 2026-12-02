@@ -8,8 +8,8 @@ import {
   ligneAdresse,
   type IdAdresse,
 } from '../mocks/adresses.ts';
-import { pistesPour } from '../mocks/pistes.ts';
 import type { CompteSaisie } from './Compte.tsx';
+import type { PisteAffichee } from '../pistes.ts';
 import type { Commande } from './Pistes.tsx';
 
 // Écran « 09 · Livraison et récapitulatif » de la maquette Figma : les
@@ -33,7 +33,7 @@ export type LivraisonChoix = {
 
 // Dans l'ordre d'affichage. detail : sous le titre de la carte ; recap :
 // dans la ligne Livraison du récapitulatif, après le titre
-const MODES: Record<
+export const MODES: Record<
   ModeLivraison,
   { id: ModeLivraison; titre: string; detail: string; recap: string }
 > = {
@@ -61,7 +61,8 @@ const ID_CONDITIONS = 'livraison-conditions';
 const ID_ERREUR = 'livraison-conditions-erreur';
 
 type Props = {
-  signature: string;
+  // Les pistes du souvenir (pistes.ts) : la commande dit lesquelles
+  pistes: PisteAffichee[];
   commande: Commande;
   compte: CompteSaisie;
   choix: LivraisonChoix;
@@ -99,7 +100,7 @@ function TitreCarte({ numero, titre }: { numero: number; titre: string }) {
 }
 
 export function Livraison({
-  signature,
+  pistes: toutes,
   commande,
   compte,
   choix,
@@ -112,7 +113,7 @@ export function Livraison({
   const [erreur, setErreur] = useState(false);
   const caseRef = useRef<HTMLInputElement>(null);
 
-  const pistes = pistesPour(signature).filter((p) => p.id in commande.pistes);
+  const pistes = toutes.filter((p) => p.id in commande.pistes);
   const mode = MODES[choix.mode];
   const adresse = ADRESSES[choix.adresse];
   const nom = `${compte.prenom.trim()} ${compte.nom.trim()}`.trim();

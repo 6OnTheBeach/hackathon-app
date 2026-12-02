@@ -15,6 +15,7 @@ RUN npm ci -w api -w web --ignore-scripts
 COPY api api
 RUN npm run build -w api
 COPY web web
+ARG VITE_FRONT=maquette
 RUN npm run build -w web
 
 # --- Étape 2 : l'image qui tourne, sans outils de dev ni sources TypeScript

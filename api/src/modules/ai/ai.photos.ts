@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { Photo, PhotoRole } from './ai.types.ts';
+import type { Photo, Piste, PhotoPiste, PhotoRole } from './ai.types.ts';
+import type { PisteBrute } from './ai.validate.ts';
 
 // Les photos de la réponse de /ask (service Data/IA) : la photo principale
 // (image) et celles des mots de la compréhension (images.lieu, …,
@@ -94,4 +95,51 @@ export function photosPixabay(reponse: {
   images?: unknown;
 }): Photo[] {
   return photosDeLaReponse(reponse).map((t) => versPhoto(t, t.image.url_image));
+}
+
+// Mode data : la photo d'une piste, fournie par le service (piste.photo :
+// url_image, credit, url_pixabay), à son adresse Pixabay. Absente ou mal
+// formée : la piste n'a pas de photo.
+export function photoPisteDirect(photo: unknown): PhotoPiste | undefined {
+  const parsed = imagePixabaySchema.safeParse(photo);
+  if (!parsed.success) return undefined;
+  return {
+    url: parsed.data.url_image,
+    credit: parsed.data.credit,
+    lienPixabay: parsed.data.url_pixabay,
+  };
+}
+
+// Mode cache : la photo d'une piste. Solution provisoire : le cache ne
+// fournit pas de fichier par piste (ses adresses pixabay.com/get/… sont
+// temporaires, et Pixabay interdit de s'en servir comme lien permanent).
+// Chaque piste reprend donc la photo principale du souvenir (rôle souvenir,
+// clé image), à son adresse locale, avec son crédit et son lien. Aucune :
+// la piste n'a pas de photo. À remplacer quand la Data/IA fournira les
+// photos des pistes (fichiers NN-piste-A.jpg, clés piste-A… dans photos).
+export function photoPisteCache(photos: Photo[]): PhotoPiste | undefined {
+  const souvenir = photos.find((p) => p.role === 'souvenir');
+  if (!souvenir) return undefined;
+  return {
+    url: souvenir.url,
+    credit: souvenir.credit,
+    lienPixabay: souvenir.lienPixabay,
+  };
+}
+
+// Au format Piste d'openapi.yaml : la piste validée, sans sa photo brute,
+// avec sa photo à son adresse finale (aucune : pas de champ photo)
+export function pisteAvecPhoto(brute: PisteBrute, photo?: PhotoPiste): Piste {
+  const { id, lettre, nom, citation, composition, matieres, detail_matieres } =
+    brute;
+  return {
+    id,
+    lettre,
+    nom,
+    citation,
+    composition,
+    matieres,
+    ...(photo ? { photo } : {}),
+    detail_matieres,
+  };
 }

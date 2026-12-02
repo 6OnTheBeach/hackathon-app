@@ -7,6 +7,7 @@ import {
   type AiSource,
   type Analysis,
   type Photo,
+  type Piste,
 } from '../ai/ai.types.ts';
 
 // Schémas Journey et Message d'openapi.yaml
@@ -21,6 +22,8 @@ export type Message = {
   source: AiSource;
   analysis: Analysis;
   photos: Photo[];
+  // Non enregistrées en base, comme les photos
+  pistes: Piste[];
 };
 
 // Un parcours inconnu, une IA défaillante ou un souvenir hors cache (mode

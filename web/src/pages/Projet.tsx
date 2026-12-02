@@ -1,4 +1,4 @@
-import type { Analysis } from '../api.ts';
+import type { Analysis, Message } from '../api.ts';
 import bougie from '../assets/produit-bougie.png';
 import hygiene from '../assets/produit-hygiene.png';
 import interieur from '../assets/produit-interieur.png';
@@ -6,12 +6,13 @@ import lessive from '../assets/produit-lessive.png';
 import parfum from '../assets/produit-parfum.png';
 import soin from '../assets/produit-soin.png';
 import { Etapes } from '../components/Etapes.tsx';
+import { MentionSource } from '../components/MentionSource.tsx';
 
 // Écran « 04 · Votre projet » de la maquette Figma : les questions sur le
 // projet à gauche, le brief qui se remplit au fil des réponses à droite
 
 // fond : la couleur de la vignette le temps que la photo se charge
-const PRODUITS = [
+export const PRODUITS = [
   { nom: 'Parfum', src: parfum, fond: '#e9e4dc' },
   { nom: 'Soin du corps', src: soin, fond: '#e8e2d6' },
   { nom: 'Bougie', src: bougie, fond: '#d9d2c8' },
@@ -20,7 +21,7 @@ const PRODUITS = [
   { nom: 'Hygiène, douche', src: hygiene, fond: '#1f4a50' },
 ];
 
-const MARCHES = [
+export const MARCHES = [
   'Europe',
   'Amérique du Nord',
   'Amérique latine',
@@ -33,6 +34,9 @@ export type ProjetReponses = { produits: string[]; marches: string[] };
 
 type Props = {
   analysis: Analysis;
+  // L'origine de l'analyse et le modèle qui l'a produite (réponse de l'API)
+  source: Message['source'];
+  model: string;
   reponses: ProjetReponses;
   onReponsesChange: (reponses: ProjetReponses) => void;
   // La photo du brief : la même que celle de l'écran Ressentir (la première
@@ -43,7 +47,7 @@ type Props = {
 };
 
 // Ajoute ou retire une valeur, en gardant l'ordre de la liste de référence
-function basculer(liste: string[], valeur: string, ordre: string[]) {
+export function basculer(liste: string[], valeur: string, ordre: string[]) {
   const suivante = liste.includes(valeur)
     ? liste.filter((v) => v !== valeur)
     : [...liste, valeur];
@@ -52,6 +56,8 @@ function basculer(liste: string[], valeur: string, ordre: string[]) {
 
 export function Projet({
   analysis,
+  source,
+  model,
   reponses,
   onReponsesChange,
   image,
@@ -138,7 +144,13 @@ export function Projet({
           </fieldset>
         </div>
 
-        <Brief analysis={analysis} reponses={reponses} image={image} />
+        <Brief
+          analysis={analysis}
+          source={source}
+          model={model}
+          reponses={reponses}
+          image={image}
+        />
       </div>
 
       <div className="barre">
@@ -157,9 +169,13 @@ export function Projet({
 function Brief({
   analysis,
   reponses,
+  source,
+  model,
   image,
 }: {
   analysis: Analysis;
+  source: Message['source'];
+  model: string;
   reponses: ProjetReponses;
   image?: string;
 }) {
@@ -205,6 +221,7 @@ function Brief({
             <dd>{marches.join(', ') || '—'}</dd>
           </div>
         </dl>
+        <MentionSource source={source} model={model} />
       </div>
     </aside>
   );

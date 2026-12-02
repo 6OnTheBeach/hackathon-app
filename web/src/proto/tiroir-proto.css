@@ -1,0 +1,104 @@
+/* Les panneaux du front « proto » (VITE_FRONT=proto) qui glissent depuis
+   la droite : « Votre panier » (PanierProto) et « Mon compte »
+   (CompteProto), d'après les « .ov » et « .drawer » de
+   docs/prototype/scent-journey-proto.html. Chaque panneau est un <dialog
+   class="proto proto-tiroir …"> ; ce qui lui est propre est dans son
+   fichier. Sans tailles en pixels fixes, sauf les bordures fines. */
+
+/* Le <dialog> couvre toute la fenêtre. Son ::backdrop reste transparent et
+   sans animation (un fondu dessus saccade par-dessus le flou de l'en-tête) :
+   le fond assombri est un bloc plein écran (.proto-scrim), sous le tiroir
+   qui glisse depuis la droite, comme dans le prototype */
+.proto-tiroir {
+  --p-gut: clamp(0.5rem, 1vw, 0.875rem);
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: clip;
+}
+
+.proto-tiroir::backdrop {
+  background: transparent;
+}
+
+.proto-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.28);
+}
+
+.proto-drawer {
+  position: absolute;
+  top: var(--p-gut);
+  right: var(--p-gut);
+  bottom: var(--p-gut);
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, calc(100% - 2 * var(--p-gut)));
+  padding: 1.625rem clamp(1.25rem, 2.4vw, 2rem);
+  border-radius: 1.5rem;
+  background: #fff;
+  overflow: auto;
+}
+
+.proto-tiroir[open] .proto-drawer {
+  animation: proto-glisse 0.6s var(--p-ease);
+}
+
+@keyframes proto-glisse {
+  from {
+    transform: translateX(110%);
+  }
+}
+
+.proto-tiroir[open] .proto-scrim {
+  animation: proto-fond 0.5s ease;
+}
+
+@keyframes proto-fond {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-tiroir[open] .proto-drawer,
+  .proto-tiroir[open] .proto-scrim {
+    animation: none;
+  }
+}
+
+/* L'en-tête du tiroir : le titre et la croix */
+.proto-dhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.proto-tiroir .proto-dhead h2 {
+  margin: 0;
+  font-family: var(--p-sans);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.proto-x {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--p-soft);
+  font-size: 0.875rem;
+  color: var(--p-ink);
+}

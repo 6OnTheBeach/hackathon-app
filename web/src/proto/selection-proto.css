@@ -1,0 +1,10 @@
+/* Écran « Votre sélection » du front « proto » (VITE_FRONT=proto), d'après
+   l'étape « panier » de la section « commande » de
+   docs/prototype/scent-journey-proto.html. La base commune est dans
+   proto.css, les deux colonnes, le titre et le panneau « Vos échantillons »
+   dans echantillons-proto.css, les lignes du panier dans
+   lignes-panier-proto.css. Sans tailles en pixels fixes. */
+
+.proto-co-lignes {
+  margin-top: 1.625rem;
+}
