@@ -5,30 +5,30 @@
 
 .proto-projet-two {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.85fr);
-  gap: clamp(24px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1.3fr) minmax(18.75rem, 0.85fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
   align-items: start;
 }
 
 .proto-projet-intro {
-  margin: 0 0 18px;
+  margin: 0 0 1.125rem;
 }
 
 /* La question affichée, dans son cadre */
 .proto-qbox {
-  padding: clamp(22px, 2.4vw, 32px);
+  padding: clamp(1.375rem, 2.4vw, 2rem);
   border: 1px solid var(--p-line);
   border-radius: var(--p-r);
 }
 
 .proto-qbox > .proto-lbl {
-  margin: 0 0 10px;
+  margin: 0 0 0.625rem;
 }
 
 .proto-projet .proto-qbox h1 {
   margin: 0;
   font-family: var(--p-sans);
-  font-size: clamp(24px, 2.4vw, 32px);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1.08;
@@ -36,35 +36,35 @@
 }
 
 .proto-sous-titre {
-  margin-top: 20px;
+  margin-top: 1.25rem;
 }
 
 .proto-pastilles {
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .proto-pastilles + .proto-pastilles {
-  margin-top: 8px;
+  margin-top: 0.5rem;
 }
 
 /* Question 1 : les produits, en cartes avec vignette et case à cocher */
 .proto-prods {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 22px;
+  gap: 0.625rem;
+  margin-top: 1.375rem;
 }
 
 .proto-prod {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 14px 8px 8px;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.5rem 0.875rem 0.5rem 0.5rem;
   border: 1px solid var(--p-line);
   border-radius: var(--p-rs);
   text-align: left;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   transition:
     border-color 0.3s,
     background 0.3s;
@@ -72,9 +72,9 @@
 
 .proto-prod img {
   flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 0.625rem;
   object-fit: cover;
 }
 
@@ -86,12 +86,12 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--p-line2);
-  border-radius: 6px;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0.09375rem solid var(--p-line2);
+  border-radius: 0.375rem;
   font-style: normal;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #fff;
 }
 
@@ -115,8 +115,8 @@
 
 /* Question 2 : la carte du monde en points, puis les marchés */
 .proto-map {
-  margin-top: 22px;
-  padding: 14px;
+  margin-top: 1.375rem;
+  padding: 0.875rem;
   border-radius: var(--p-rs);
   background: var(--p-soft);
 }
@@ -138,27 +138,27 @@
 }
 
 .proto-marches {
-  gap: 8px;
-  margin-top: 12px;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 /* Question 3 : lancement et volume */
 .proto-reglage {
-  margin-top: 22px;
+  margin-top: 1.375rem;
 }
 
 .proto-reglage:first-child {
-  margin-top: 4px;
+  margin-top: 0.25rem;
 }
 
 .proto-readout {
-  margin: 4px 0;
-  font-size: clamp(22px, 2.2vw, 28px);
+  margin: 0.25rem 0;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
 }
 
 .proto-reglage input[type='range'] {
   width: 100%;
-  height: 28px;
+  height: 1.75rem;
   accent-color: var(--p-ink);
 }
 
@@ -166,13 +166,13 @@
 .proto-inp {
   display: block;
   width: 100%;
-  min-height: 120px;
-  margin-top: 4px;
-  padding: 12px 16px;
+  min-height: 7.5rem;
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
   border: 1px solid var(--p-line2);
-  border-radius: 12px;
+  border-radius: 0.75rem;
   background: var(--p-soft);
-  font-size: 15.5px;
+  font-size: 0.96875rem;
   line-height: 1.55;
   resize: vertical;
 }
@@ -196,8 +196,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: 150px;
-  padding: 18px 20px;
+  height: 9.375rem;
+  padding: 1.125rem 1.25rem;
   background: #1d2a20;
   color: #fff;
 }
@@ -220,54 +220,54 @@
 }
 
 .proto-bh small {
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   opacity: 0.85;
 }
 
 .proto-bh b {
   font-family: var(--p-serif);
-  font-size: 28px;
+  font-size: 1.75rem;
   font-style: italic;
   font-weight: 400;
   line-height: 1.1;
 }
 
 .proto-bb {
-  padding: 20px;
+  padding: 1.25rem;
 }
 
 .proto-ringrow {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 1rem;
 }
 
 .proto-ringrow .proto-help {
-  margin: 2px 0 0;
+  margin: 0.125rem 0 0;
 }
 
 .proto-ring {
   flex: none;
-  width: 58px;
-  height: 58px;
+  width: 3.625rem;
+  height: 3.625rem;
   border-radius: 50%;
   background: conic-gradient(
     var(--p-acc) calc(var(--p, 0) * 1%),
     var(--p-soft2) 0
   );
-  -webkit-mask: radial-gradient(circle, transparent 22px, #000 23px);
-  mask: radial-gradient(circle, transparent 22px, #000 23px);
+  -webkit-mask: radial-gradient(circle, transparent 1.375rem, #000 1.4375rem);
+  mask: radial-gradient(circle, transparent 1.375rem, #000 1.4375rem);
 }
 
 .proto-big {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 500;
 }
 
 .proto-brief-meter {
-  height: 4px;
-  margin-top: 16px;
-  border-radius: 4px;
+  height: 0.25rem;
+  margin-top: 1rem;
+  border-radius: 0.25rem;
   background: var(--p-soft2);
   overflow: hidden;
 }
@@ -275,7 +275,7 @@
 .proto-brief-meter i {
   display: block;
   height: 100%;
-  border-radius: 4px;
+  border-radius: 0.25rem;
   background: var(--p-acc);
   transition: width 1s var(--p-ease);
 }
@@ -289,13 +289,13 @@
 .proto-qdots {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .proto-qdots i {
-  width: 22px;
-  height: 4px;
-  border-radius: 4px;
+  width: 1.375rem;
+  height: 0.25rem;
+  border-radius: 0.25rem;
   background: var(--p-line);
 }
 
@@ -311,7 +311,7 @@
 }
 
 /* Écrans étroits */
-@media (max-width: 900px) {
+@media (max-width: 56.25rem) {
   .proto-projet-two {
     grid-template-columns: minmax(0, 1fr);
   }

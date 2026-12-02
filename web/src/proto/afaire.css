@@ -6,28 +6,28 @@
   position: relative;
   display: inline-block;
   outline: 2px dashed #d0342c;
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: 0.125rem;
+  border-radius: 0.375rem;
 }
 
 .proto .proto-afaire.bloc {
   display: block;
-  outline-offset: 6px;
-  border-radius: 12px;
+  outline-offset: 0.375rem;
+  border-radius: 0.75rem;
 }
 
 .proto .proto-afaire-raison {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 0.5rem);
   right: 0;
   z-index: 40;
   width: max-content;
   max-width: min(18rem, 80vw);
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
   background: #d0342c;
   color: #fff;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
   visibility: hidden;
   opacity: 0;
@@ -36,7 +36,7 @@
 }
 
 .proto .proto-afaire.bloc > .proto-afaire-raison {
-  top: -14px;
+  top: -0.875rem;
   right: 0;
   transform: translateY(-100%);
 }

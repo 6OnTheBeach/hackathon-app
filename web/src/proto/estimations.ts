@@ -115,3 +115,110 @@ export function caractere(roue: Analysis['roue']): [string, string, number][] {
   ];
   return axes.map(([a, b, v]) => [a, b, borner(50 + v * 45, 6, 94)]);
 }
+
+// Les jauges d'une piste (intensité, sillage, tenue), de 1 à 5 : le calcul
+// du prototype (jauges), appliqué à la composition de la piste, avec le
+// fond d'une eau de parfum. Une famille inconnue du prototype compte pour 0
+export type Jauges = { intensite: number; sillage: number; tenue: number };
+
+export function jauges(composition: Analysis['roue']): Jauges {
+  const part: Record<string, number> = {};
+  for (const c of composition) {
+    const id = familleDeLApi(c.famille)?.id;
+    if (id) part[id] = (part[id] ?? 0) + c.pourcentage / 100;
+  }
+  const g = (id: string) => part[id] ?? 0;
+  const lourd =
+    g('ambre') + g('boise') + g('cuir') + g('gourmand') + g('musque') * 0.6;
+  const leger =
+    g('hesperide') + g('aquatique') + g('vert') + g('aromatique') * 0.6;
+  const fond = partsDesNiveaux(EAU_DE_PARFUM).fond;
+  return {
+    intensite:
+      1 + 4 * borner(0.3 + lourd * 0.6 + g('epice') * 0.5 - leger * 0.3, 0, 1),
+    sillage:
+      1 +
+      4 *
+        borner(
+          0.25 +
+            g('floral') * 0.5 +
+            g('ambre') * 0.6 +
+            g('epice') * 0.5 +
+            g('gourmand') * 0.4 -
+            g('musque') * 0.3,
+          0,
+          1,
+        ),
+    tenue:
+      1 +
+      4 * borner(0.15 + lourd * 0.8 + fond / 200 - g('hesperide') * 0.3, 0, 1),
+  };
+}
+
+// Le mot d'une jauge (le prototype) : de « Légère » à « Intense »
+export function motDeJauge(v: number): string {
+  const mots = ['Légère', 'Douce', 'Modérée', 'Affirmée', 'Intense'];
+  return mots[Math.min(4, Math.max(0, Math.round(v) - 1))] ?? 'Modérée';
+}
+
+// « Ajuster » une piste (le prototype) : 3 curseurs de -2 à 2.
+// fr : plus chaude (-) ou plus fraîche (+) ; in : plus légère ou plus
+// intense ; dx : plus vive ou plus douce
+export type Ajustement = { fr: number; in: number; dx: number };
+
+export const SANS_AJUSTEMENT: Ajustement = { fr: 0, in: 0, dx: 0 };
+
+// Les familles (identifiants du prototype) que chaque curseur renforce
+const GROUPES: Record<keyof Ajustement, string[]> = {
+  fr: ['hesperide', 'aquatique', 'vert'],
+  in: ['ambre', 'boise', 'epice', 'cuir'],
+  dx: ['musque', 'floral', 'gourmand'],
+};
+
+// La composition recalculée comme dans le prototype : chaque famille d'un
+// groupe est multipliée par 1 + 0,35 × curseur (au moins 0,01), puis on
+// garde les 3 premières et celles d'au moins 6 % (5 au plus), ramenées à
+// 100 %. Une simulation locale : l'IA n'est pas rappelée
+export function ajusterComposition(
+  composition: Analysis['roue'],
+  a: Ajustement,
+): Analysis['roue'] {
+  if (a.fr === 0 && a.in === 0 && a.dx === 0) return composition;
+  const poids = composition.map((c) => {
+    const id = familleDeLApi(c.famille)?.id ?? '';
+    let v = c.pourcentage;
+    for (const cle of ['fr', 'in', 'dx'] as const) {
+      if (GROUPES[cle].includes(id)) v *= 1 + a[cle] * 0.35;
+    }
+    return { famille: c.famille, v: Math.max(0.01, v) };
+  });
+  const tries = poids.sort((x, y) => y.v - x.v);
+  const total = tries.reduce((s, x) => s + x.v, 0);
+  const gardees = tries
+    .filter((x, i) => i < 3 || x.v / total >= 0.06)
+    .slice(0, 5);
+  const t2 = gardees.reduce((s, x) => s + x.v, 0);
+  const sortie = gardees.map((x) => ({
+    famille: x.famille,
+    pourcentage: Math.max(1, Math.round((x.v / t2) * 100)),
+  }));
+  // L'arrondi : l'écart va à la première famille, pour un total de 100
+  const ecart = 100 - sortie.reduce((s, x) => s + x.pourcentage, 0);
+  if (sortie[0]) sortie[0].pourcentage += ecart;
+  return sortie;
+}
+
+// Les formats d'échantillon du prototype, avec leurs tarifs indicatifs
+// (« Mes modifications » désactivé). Le premier, les mouillettes, a le même
+// nom que dans la maquette
+export const FORMATS_PROTO = [
+  { nom: 'Mouillettes parfumées', prix: 0 },
+  { nom: 'Mini-flacon 2 ml', prix: 9 },
+  { nom: 'Bougie test 60 g', prix: 14 },
+  { nom: 'Carré textile parfumé', prix: 6 },
+];
+
+// Un prix du prototype : « Offert », ou « 9 € »
+export function prix(n: number): string {
+  return n === 0 ? 'Offert' : `${n.toLocaleString('fr-FR')}\u00A0€`;
+}

@@ -1,0 +1,541 @@
+/* Écran Pistes du front « proto » (VITE_FRONT=proto), d'après la section
+   « pistes » de docs/prototype/scent-journey-proto.html. La base commune
+   (cadre, barre du bas, boutons) est dans proto.css ; tout ce qui suit ne
+   vaut que pour cet écran. */
+
+.proto-pistes h1 {
+  margin: 0;
+  font-family: var(--p-sans);
+  font-size: clamp(1.875rem, 3.3vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.proto-pistes .proto-lead {
+  max-width: 64ch;
+  margin-left: 0;
+}
+
+.proto-pistes-demo {
+  max-width: 64ch;
+  margin-top: 1rem;
+}
+
+/* Les cartes de piste, côte à côte */
+.proto-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  margin: 1.875rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proto-piste {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--p-line2);
+  border-radius: var(--p-r);
+  overflow: hidden;
+  background: #fff;
+  transition:
+    box-shadow 0.4s,
+    border-color 0.4s;
+}
+
+.proto-piste.choisie {
+  border-color: var(--p-ink);
+  box-shadow: 0 1.5rem 3.125rem -1.875rem rgba(0, 0, 0, 0.35);
+}
+
+/* La photo (sans photo : un fond de couleur), « Piste A », le favori */
+.proto-pph {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  background: linear-gradient(135deg, #3e5640, #1f4a50);
+}
+
+.proto-pph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.4s var(--p-ease);
+}
+
+.proto-piste:hover .proto-pph img {
+  transform: scale(1.04);
+}
+
+.proto-pill {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: 62.4375rem;
+  background: #fff;
+  font-size: 0.75rem;
+}
+
+.proto .proto-pph .proto-afaire,
+.proto-pph > .proto-fav {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 2;
+}
+
+.proto-fav {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 0.9375rem;
+  color: var(--p-ink);
+}
+
+.proto-fav[aria-pressed='true'] {
+  background: var(--p-ink);
+  color: #fff;
+}
+
+.proto-piste-credit {
+  padding: 0.375rem 1.25rem 0;
+  color: var(--p-dim);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-color: var(--p-line2);
+  text-underline-offset: 0.1875rem;
+}
+
+.proto-piste-credit:hover {
+  color: var(--p-ink);
+}
+
+/* Le corps de la carte */
+.proto-pbody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.125rem 1.25rem 1.25rem;
+}
+
+.proto-ptype {
+  font-size: 0.75rem;
+  color: var(--p-acc);
+}
+
+.proto-pistes .proto-piste h2 {
+  margin: 0;
+  font-family: var(--p-serif);
+  font-size: clamp(1.625rem, 2.1vw, 2rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.proto-cit {
+  margin: 0.125rem 0 0.5rem;
+  color: var(--p-mute);
+  font-size: 0.84375rem;
+  line-height: 1.5;
+}
+
+.proto-comp {
+  display: flex;
+  gap: 0.125rem;
+  height: 0.3125rem;
+  border-radius: 0.3125rem;
+  overflow: hidden;
+}
+
+.proto-comp i {
+  display: block;
+  height: 100%;
+}
+
+.proto-compt {
+  margin: 0.125rem 0 0.375rem;
+  font-size: 0.75rem;
+  color: var(--p-mute);
+}
+
+.proto-mini {
+  display: grid;
+  gap: 0.1875rem;
+  margin: 0;
+  font-size: 0.78125rem;
+  color: var(--p-mute);
+}
+
+.proto-mini b {
+  font-weight: 500;
+  color: var(--p-ink);
+}
+
+/* Les jauges : un mot et 5 points */
+.proto-gz {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-top: 0.625rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--p-line);
+}
+
+.proto-gz div {
+  font-size: 0.6875rem;
+  color: var(--p-dim);
+}
+
+.proto-gz b {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--p-ink);
+}
+
+.proto-dots5 {
+  display: flex;
+  gap: 0.1875rem;
+  margin-top: 0.25rem;
+}
+
+.proto-dots5 i {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--p-line);
+}
+
+.proto-dots5 i.f {
+  background: var(--p-ink);
+}
+
+/* « Je veux la sentir » et « Ajuster » */
+.proto-pact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.875rem;
+}
+
+.proto-check {
+  display: flex;
+  flex: 1 1 10rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 2.875rem;
+  padding: 0 1rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 62.4375rem;
+  font-size: 0.84375rem;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.proto-check i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border: 0.09375rem solid currentColor;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 0.625rem;
+}
+
+.proto-check[aria-checked='true'] {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+  color: #fff;
+}
+
+.proto-check[aria-checked='true'] i::before {
+  content: '✓';
+}
+
+.proto-adj {
+  min-height: 2.875rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 62.4375rem;
+  font-size: 0.84375rem;
+  color: var(--p-mute);
+}
+
+.proto-adj:hover {
+  border-color: var(--p-ink);
+  color: var(--p-ink);
+}
+
+/* La quantité, sur une piste choisie */
+.proto-qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--p-mute);
+}
+
+.proto-qty-compteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 62.4375rem;
+}
+
+.proto-qty-compteur button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-size: 1rem;
+  color: var(--p-ink);
+}
+
+.proto-qty-compteur button:hover:not(:disabled) {
+  background: var(--p-soft);
+}
+
+.proto-qty-compteur button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.proto-qty-compteur output {
+  min-width: 1.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-ink);
+}
+
+/* « Ajuster » : la fenêtre du prototype, ses 3 curseurs */
+.proto-pistes .proto-ajuster-nom {
+  margin: 0;
+  font-family: var(--p-serif);
+  font-size: 2.375rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.proto-curseurs {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.proto-sl {
+  display: grid;
+  grid-template-columns: 6.4em minmax(0, 1fr) 6.4em;
+  gap: 0.875rem;
+  align-items: center;
+  font-size: 0.84375rem;
+  color: var(--p-mute);
+}
+
+.proto-sl span:last-child {
+  text-align: right;
+}
+
+.proto-sl input[type='range'] {
+  width: 100%;
+  height: 1.75rem;
+  accent-color: var(--p-ink);
+}
+
+.proto-ajuster-actions {
+  margin-top: 1.5rem;
+}
+
+.proto-ajuster-reset {
+  min-height: 2.75rem;
+  padding: 0 0.125rem;
+  color: var(--p-mute);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-color: var(--p-line2);
+  text-underline-offset: 0.3125rem;
+}
+
+.proto-ajuster-reset:hover {
+  color: var(--p-ink);
+}
+
+/* Les formats : en pastilles avec tarif (prototype), ou en cartes à cocher
+   (maquette, avec « Mes modifications ») */
+.proto-formats-proto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 0.625rem;
+}
+
+/* Une carte du prototype (#formats) : le nom et le tarif à gauche, une case
+   carrée à droite ; choisie, un fond gris clair et une case noire cochée */
+.proto-format-proto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.625rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--p-line2);
+  border-radius: var(--p-rs);
+  background: #fff;
+  font-size: 0.875rem;
+  text-align: left;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.proto-format-proto:hover {
+  border-color: var(--p-ink);
+}
+
+.proto-format-proto::after {
+  content: '';
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0.094rem solid var(--p-line2);
+  border-radius: 0.3rem;
+}
+
+.proto-format-proto[aria-pressed='true'] {
+  background: var(--p-soft);
+  color: var(--p-ink);
+}
+
+.proto-format-proto[aria-pressed='true']::after {
+  border-color: var(--p-ink);
+  background: var(--p-ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")
+    center / 0.875rem no-repeat;
+}
+
+.proto-formats {
+  margin: 2.125rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.proto-formats legend {
+  margin-bottom: 0.875rem;
+  padding: 0;
+  font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+  font-weight: 500;
+}
+
+.proto-formats legend .proto-help {
+  font-weight: 400;
+}
+
+.proto-formats-liste {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.proto-format {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-rs);
+  text-align: left;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.proto-format img {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 0.625rem;
+  object-fit: cover;
+}
+
+.proto-format-texte {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+}
+
+.proto-format-texte b {
+  font-size: 0.90625rem;
+  font-weight: 500;
+}
+
+.proto-format-texte small {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--p-mute);
+}
+
+.proto-format-cb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0.09375rem solid var(--p-line2);
+  border-radius: 0.375rem;
+  font-style: normal;
+  font-size: 0.75rem;
+  color: #fff;
+}
+
+.proto-format:hover {
+  border-color: var(--p-line2);
+}
+
+.proto-format[aria-pressed='true'] {
+  border-color: var(--p-ink);
+  background: var(--p-soft);
+}
+
+.proto-format[aria-pressed='true'] .proto-format-cb {
+  border-color: var(--p-ink);
+  background: var(--p-ink);
+}
+
+.proto-format[aria-pressed='true'] .proto-format-cb::before {
+  content: '✓';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-piste,
+  .proto-pph img,
+  .proto-check,
+  .proto-format,
+  .proto-format-proto {
+    transition: none;
+  }
+}
+
+/* Écrans étroits */
+@media (max-width: 62.5rem) {
+  .proto-rail,
+  .proto-formats-liste {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

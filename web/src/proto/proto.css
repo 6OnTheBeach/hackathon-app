@@ -15,15 +15,15 @@
   --p-soft2: #eef0ed;
   --p-acc: #2f5d46;
   --p-accs: #e4eee7;
-  --p-r: 22px;
-  --p-rs: 14px;
+  --p-r: 1.375rem;
+  --p-rs: 0.875rem;
   --p-ease: cubic-bezier(0.25, 0.6, 0.15, 1);
   --p-serif: 'Cormorant Garamond', Georgia, serif;
   --p-sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
-  --p-px: clamp(18px, 3.2vw, 48px);
+  --p-px: clamp(1.125rem, 3.2vw, 3rem);
 
   color: var(--p-ink);
-  font: 400 15px/1.6 var(--p-sans);
+  font: 400 0.9375rem/1.6 var(--p-sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -50,7 +50,7 @@
 
 .proto :focus-visible {
   outline: 2px solid var(--p-acc);
-  outline-offset: 3px;
+  outline-offset: 0.1875rem;
 }
 
 .proto ::selection {
@@ -66,7 +66,7 @@
 @keyframes proto-fade {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(0.875rem);
   }
 }
 
@@ -88,43 +88,43 @@
 }
 
 .proto-lead {
-  font-size: clamp(15px, 1.15vw, 17px);
+  font-size: clamp(0.9375rem, 1.15vw, 1.0625rem);
   color: var(--p-mute);
   max-width: 52ch;
-  margin: 16px 0 0;
+  margin: 1rem 0 0;
 }
 
 .proto-help {
   color: var(--p-mute);
-  font-size: 13.5px;
-  margin: 6px 0 0;
+  font-size: 0.84375rem;
+  margin: 0.375rem 0 0;
 }
 
 .proto-lbl {
   display: block;
   color: var(--p-dim);
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
-  margin-bottom: 10px;
+  margin-bottom: 0.625rem;
 }
 
 .proto-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  padding: 0 14px;
-  border-radius: 999px;
+  gap: 0.5rem;
+  min-height: 1.875rem;
+  padding: 0 0.875rem;
+  border-radius: 62.4375rem;
   background: var(--p-accs);
   color: var(--p-acc);
-  font-size: 12.5px;
-  margin-bottom: 18px;
+  font-size: 0.78125rem;
+  margin-bottom: 1.125rem;
 }
 
 .proto-eyebrow::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 50%;
   background: currentColor;
 }
@@ -133,14 +133,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 28px;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0 1.75rem;
   border: 1px solid var(--p-ink);
-  border-radius: 999px;
+  border-radius: 62.4375rem;
   background: var(--p-ink);
   color: #fff;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   font-weight: 500;
   white-space: nowrap;
   transition: background 0.3s;
@@ -169,17 +169,17 @@
 .proto-interrupteur {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  font-size: 13px;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  font-size: 0.8125rem;
   color: var(--p-mute);
 }
 
 .proto-interrupteur-piste {
   position: relative;
-  width: 34px;
-  height: 20px;
-  border-radius: 999px;
+  width: 2.125rem;
+  height: 1.25rem;
+  border-radius: 62.4375rem;
   background: var(--p-line2);
   transition: background 0.3s;
 }
@@ -187,10 +187,10 @@
 .proto-interrupteur-piste::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 0.875rem;
+  height: 0.875rem;
   border-radius: 50%;
   background: #fff;
   transition: transform 0.3s var(--p-ease);
@@ -205,7 +205,7 @@
 }
 
 .proto-interrupteur[aria-pressed='true'] .proto-interrupteur-piste::after {
-  transform: translateX(14px);
+  transform: translateX(0.875rem);
 }
 
 /* Le cadre d'un écran proto : la zone qui défile, puis la barre du bas,
@@ -222,11 +222,11 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: clamp(24px, 5vh, 56px) var(--p-px) 48px;
+  padding: clamp(1.5rem, 5vh, 3.5rem) var(--p-px) 3rem;
 }
 
 .proto-wrap {
-  max-width: 1200px;
+  max-width: 75rem;
   margin: 0 auto;
 }
 
@@ -235,8 +235,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px var(--p-px) max(14px, env(safe-area-inset-bottom, 0px));
+  gap: 1rem;
+  padding: 0.875rem var(--p-px) max(0.875rem, env(safe-area-inset-bottom, 0rem));
   border-top: 1px solid var(--p-line);
   background: #fff;
 }
@@ -246,22 +246,22 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .proto-hint {
   color: var(--p-dim);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .proto-back {
   display: inline-flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0 22px;
+  min-height: 2.875rem;
+  padding: 0 1.375rem;
   border: 1px solid var(--p-line2);
-  border-radius: 999px;
-  font-size: 14px;
+  border-radius: 62.4375rem;
+  font-size: 0.875rem;
   transition: border-color 0.3s;
 }
 
@@ -274,23 +274,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
 }
 
 .proto-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 12.5px;
+  gap: 0.5rem;
+  min-height: 1.875rem;
+  padding: 0 0.875rem;
+  border-radius: 62.4375rem;
+  font-size: 0.78125rem;
 }
 
 .proto-badge::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 50%;
   background: #cfe6d6;
 }
@@ -299,11 +299,11 @@
    Sans marge intérieure : un
    clic sur le dialog lui-même est un clic sur le fond, qui la ferme */
 .proto-modal {
-  width: min(560px, calc(100% - 32px));
+  width: min(35rem, calc(100% - 2rem));
   max-height: 86vh;
   padding: 0;
   border: 0;
-  border-radius: 26px;
+  border-radius: 1.625rem;
   background: #fff;
   color: var(--p-ink);
 }
@@ -325,19 +325,19 @@
 
 .proto-modal-corps {
   position: relative;
-  padding: clamp(24px, 3vw, 38px);
+  padding: clamp(1.5rem, 3vw, 2.375rem);
 }
 
 .proto-modal-fermer {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 1rem;
+  right: 1rem;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .proto-modal-fermer:hover {
@@ -348,26 +348,26 @@
 .proto-det {
   display: grid;
   gap: 0;
-  margin: 12px 0;
+  margin: 0.75rem 0;
 }
 
 .proto-det div {
   display: grid;
   grid-template-columns: 7.2em minmax(0, 1fr);
-  gap: 10px;
+  gap: 0.625rem;
   align-items: baseline;
-  padding: 10px 0;
+  padding: 0.625rem 0;
   border-bottom: 1px solid #e4e5e1;
 }
 
 .proto-det dt {
   color: var(--p-dim);
-  font-size: 12.5px;
+  font-size: 0.78125rem;
 }
 
 .proto-det dd {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 0.90625rem;
 }
 
 .proto-det em {
@@ -379,12 +379,12 @@
 .proto-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 18px;
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
   border: 1px solid var(--p-line2);
-  border-radius: 999px;
+  border-radius: 62.4375rem;
   background: #fff;
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   transition: border-color 0.3s;
 }
 
@@ -408,7 +408,7 @@
 .proto-badge {
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(0.875rem);
+  -webkit-backdrop-filter: blur(0.875rem);
   color: #fff;
 }

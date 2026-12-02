@@ -24,7 +24,7 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
   refuse de démarrer sans ce fichier). Dans `api/.env`
   pour `npm run dev`, dans l'environnement du shell pour `docker compose up`.
 - Le front : `VITE_FRONT=maquette` (défaut) ou `VITE_FRONT=proto` (les écrans
-  Accueil, Raconter, Explorer, Ressentir et Projet prennent l'interface de `docs/prototype/scent-journey-proto.html`,
+  Accueil, Raconter, Explorer, Ressentir, Projet et Pistes prennent l'interface de `docs/prototype/scent-journey-proto.html`,
   avec l'en-tête du prototype et ses interrupteurs « À faire » et « Mes
   modifications » ; ce qui reste à faire s'entoure de
   `<AFaire raison="…">`, de `web/src/proto/AFaire.tsx` ; sans « Mes
@@ -73,6 +73,7 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
   pgvector. Si `develop` a reçu une migration entre-temps, régénère la tienne
   par-dessus : le migrateur ignore une migration plus ancienne que la
   dernière appliquée (ADR 0005).
+- CSS du front : pas de tailles en pixels fixes pour la mise en page ; des unités relatives (rem, %, fr, vw) et les variables de proto.css.
 
 ## Décisions
 

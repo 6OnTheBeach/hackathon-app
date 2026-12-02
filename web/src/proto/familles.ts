@@ -10,6 +10,9 @@
 export type FamilleProto = {
   // Le nom de la famille dans l'API
   api: string;
+  // L'identifiant de la famille dans le prototype (FAM), pour ses calculs
+  // (jauges des pistes) ; aldehyde n'y existe pas
+  id: string;
   nom: string;
   couleur: string;
   sousFamilles: [string, string];
@@ -21,6 +24,7 @@ export type FamilleProto = {
 export const FAMILLES: FamilleProto[] = [
   {
     api: 'Citrus',
+    id: 'hesperide',
     nom: 'Hespéridé',
     couleur: '#ece28a',
     sousFamilles: ['Agrumes vifs', 'Zestes'],
@@ -30,6 +34,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Herbal - Agrestic',
+    id: 'aromatique',
     nom: 'Aromatique',
     couleur: '#a7c28e',
     sousFamilles: ['Garrigue', 'Lavandes'],
@@ -39,6 +44,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Green',
+    id: 'vert',
     nom: 'Vert',
     couleur: '#8fcf8a',
     sousFamilles: ['Herbe coupée', 'Feuillages'],
@@ -48,6 +54,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Floral',
+    id: 'floral',
     nom: 'Floral',
     couleur: '#ecb8c3',
     sousFamilles: ['Rose & pivoine', 'Fleurs blanches'],
@@ -57,6 +64,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Fruity',
+    id: 'fruite',
     nom: 'Fruité',
     couleur: '#f09a7a',
     sousFamilles: ["Fruits d'été", 'Baies'],
@@ -66,6 +74,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Marine',
+    id: 'aquatique',
     nom: 'Aquatique',
     couleur: '#8ec9dc',
     sousFamilles: ['Marin', 'Pluie & ozone'],
@@ -75,6 +84,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Spicy',
+    id: 'epice',
     nom: 'Épicé',
     couleur: '#df8a4e',
     sousFamilles: ['Épices chaudes', 'Poivres'],
@@ -84,6 +94,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Woody',
+    id: 'boise',
     nom: 'Boisé',
     couleur: '#c08a5e',
     sousFamilles: ['Bois secs', 'Bois crémeux'],
@@ -93,6 +104,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Ambery',
+    id: 'ambre',
     nom: 'Ambré',
     couleur: '#d9a05b',
     sousFamilles: ['Résines', 'Vanillés'],
@@ -102,6 +114,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Musky',
+    id: 'musque',
     nom: 'Musqué',
     couleur: '#ddd3ea',
     sousFamilles: ['Muscs propres', 'Peau'],
@@ -111,6 +124,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Gourmand',
+    id: 'gourmand',
     nom: 'Gourmand',
     couleur: '#d7a77d',
     sousFamilles: ['Pâtisserie', 'Lacté'],
@@ -120,6 +134,7 @@ export const FAMILLES: FamilleProto[] = [
   },
   {
     api: 'Leather - Moss',
+    id: 'cuir',
     nom: 'Cuir',
     couleur: '#b07a66',
     sousFamilles: ['Cuir fumé', 'Daim'],
@@ -132,6 +147,7 @@ export const FAMILLES: FamilleProto[] = [
   // prototype
   {
     api: 'Aldehydic',
+    id: 'aldehyde',
     nom: 'Aldéhydé',
     couleur: '#b4c3d4',
     sousFamilles: ['Aldéhydes pétillants', 'Poudrés'],

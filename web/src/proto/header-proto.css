@@ -9,15 +9,15 @@
   position: relative;
   z-index: 30;
   background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(0.625rem);
 }
 
 .proto-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 20px;
-  height: 72px;
+  gap: 1.25rem;
+  height: 4.5rem;
   padding: 0 var(--p-px);
 }
 
@@ -27,8 +27,8 @@
   justify-self: start;
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  font-size: 19px;
+  gap: 0.625rem;
+  font-size: 1.1875rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--p-ink);
@@ -38,7 +38,7 @@
 .proto-brand small {
   font-family: var(--p-serif);
   font-style: italic;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 400;
   color: var(--p-mute);
 }
@@ -53,21 +53,21 @@
 .proto-steps {
   grid-column: 2;
   display: flex;
-  gap: 6px;
+  gap: 0.375rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--p-dim);
 }
 
 .proto-steps li {
   display: flex;
   align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 12px 0 8px;
-  border-radius: 999px;
+  gap: 0.4375rem;
+  height: 2rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border-radius: 62.4375rem;
   white-space: nowrap;
   transition:
     background 0.4s,
@@ -75,9 +75,9 @@
 }
 
 .proto-steps i {
-  width: 18px;
+  width: 1.125rem;
   font-style: normal;
-  font-size: 11px;
+  font-size: 0.6875rem;
   text-align: center;
 }
 
@@ -96,19 +96,19 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 6px;
+  gap: 0.375rem;
 }
 
 .proto-reglages {
   display: flex;
   align-items: center;
-  gap: 4px 14px;
-  margin-right: 8px;
+  gap: 0.25rem 0.875rem;
+  margin-right: 0.5rem;
 }
 
 .proto-reglages .proto-interrupteur {
-  min-height: 32px;
-  font-size: 12px;
+  min-height: 2rem;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
@@ -118,8 +118,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 2.625rem;
+  height: 2.625rem;
   border-radius: 50%;
   color: var(--p-ink);
   transition: background 0.3s;
@@ -130,35 +130,35 @@
 }
 
 .proto-tools svg {
-  width: 20px;
-  height: 20px;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .proto-tool-n {
   position: absolute;
-  top: 4px;
-  right: 3px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: 9px;
+  top: 0.25rem;
+  right: 0.1875rem;
+  min-width: 1.0625rem;
+  height: 1.0625rem;
+  padding: 0 0.25rem;
+  border-radius: 0.5625rem;
   background: var(--p-ink);
   color: #fff;
-  font-size: 10px;
-  line-height: 17px;
+  font-size: 0.625rem;
+  line-height: 1.0625rem;
   text-align: center;
 }
 
 .proto-tool.proto-compte {
-  width: 38px;
-  height: 38px;
-  margin-left: 4px;
+  width: 2.375rem;
+  height: 2.375rem;
+  margin-left: 0.25rem;
   background: var(--p-soft2);
 }
 
 /* La fine barre de progression verte sous l'en-tête */
 .proto-mprog {
-  height: 2px;
+  height: 0.125rem;
 }
 
 .proto-mprog i {
@@ -170,13 +170,13 @@
 
 /* Écrans étroits, comme dans le prototype : seuls les numéros des étapes,
    sauf la courante */
-@media (max-width: 1180px) {
+@media (max-width: 73.75rem) {
   .proto-steps li span {
     display: none;
   }
 
   .proto-steps li {
-    padding: 0 8px;
+    padding: 0 0.5rem;
   }
 
   .proto-steps .now span {
@@ -184,7 +184,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25rem) {
   .proto-reglages {
     flex-direction: column;
     align-items: flex-start;
@@ -196,17 +196,17 @@
 .proto-toast {
   position: fixed;
   left: 50%;
-  bottom: 96px;
+  bottom: 6rem;
   z-index: 90;
-  max-width: calc(100% - 32px);
+  max-width: calc(100% - 2rem);
   margin: 0;
-  padding: 12px 20px;
-  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 62.4375rem;
   background: var(--p-ink);
   color: #fff;
-  font-size: 13px;
+  font-size: 0.8125rem;
   opacity: 0;
-  transform: translate(-50%, 16px);
+  transform: translate(-50%, 1rem);
   transition:
     opacity 0.5s var(--p-ease),
     transform 0.5s var(--p-ease);

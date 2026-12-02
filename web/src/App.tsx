@@ -25,6 +25,7 @@ import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
 import { ExplorerProto } from './pages/ExplorerProto.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
+import { PistesProto } from './pages/PistesProto.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
 import { ProjetProto } from './pages/ProjetProto.tsx';
 import { Raconter } from './pages/Raconter.tsx';
@@ -93,6 +94,7 @@ const ECRANS_ENTETE_PROTO: Ecran[] = [
   'explorer',
   'ressentir',
   'projet',
+  'pistes',
 ];
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
@@ -422,8 +424,8 @@ export function App() {
               onSuivant={allerAuxPistes}
             />
           )}
-        {ecran === 'pistes' && state.kind === 'done' && (
-          <Pistes
+        {ecran === 'pistes' && state.kind === 'done' && FRONT === 'proto' && (
+          <PistesProto
             signature={state.analysis.signature.nom}
             pistes={pistes}
             simulees={simulees}
@@ -435,6 +437,21 @@ export function App() {
             onSuivant={() => aller('compte')}
           />
         )}
+        {ecran === 'pistes' &&
+          state.kind === 'done' &&
+          FRONT === 'maquette' && (
+            <Pistes
+              signature={state.analysis.signature.nom}
+              pistes={pistes}
+              simulees={simulees}
+              commande={commande}
+              onCommandeChange={setCommande}
+              auPanier={auPanier}
+              onAjouter={() => setAuPanier(nombreEchantillons(commande))}
+              onRetour={() => aller('projet')}
+              onSuivant={() => aller('compte')}
+            />
+          )}
         {ecran === 'compte' && state.kind === 'done' && (
           <Compte
             saisie={compte}

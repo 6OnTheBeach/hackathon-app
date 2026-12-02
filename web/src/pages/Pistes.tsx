@@ -21,7 +21,7 @@ const NOMBRES = ['aucune', 'une', 'deux', 'trois', 'quatre', 'cinq'];
 
 // La description et la photo de chaque format ; leur ordre est celui de
 // FORMATS_ECHANTILLON, partagé avec le récapitulatif de l'écran 09
-const DETAILS_FORMATS: Record<
+export const DETAILS_FORMATS: Record<
   FormatEchantillon,
   { description: string; photo: string }
 > = {
