@@ -1,4 +1,5 @@
 import type { Analysis } from '../api.ts';
+import type { ModeLivraison } from '../pages/Livraison.tsx';
 import { familleDeLApi } from './familles.ts';
 
 // Les estimations du prototype (docs/prototype/scent-journey-proto.html :
@@ -222,3 +223,12 @@ export const FORMATS_PROTO = [
 export function prix(n: number): string {
   return n === 0 ? 'Offert' : `${n.toLocaleString('fr-FR')}\u00A0€`;
 }
+
+// Le prix indicatif de l'envoi selon le mode de l'écran Livraison, repris du
+// prototype : Standard et En main propre (son « Retrait ») offerts,
+// Express 12 €
+export const PRIX_ENVOI: Record<ModeLivraison, number> = {
+  standard: 0,
+  express: 12,
+  'main-propre': 0,
+};

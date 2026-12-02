@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { MODES, type ModeLivraison } from '../pages/Livraison.tsx';
 import { AFaire } from '../proto/AFaire.tsx';
-import { prix } from '../proto/estimations.ts';
+import { prix, PRIX_ENVOI } from '../proto/estimations.ts';
 import '../proto/proto.css';
 import '../proto/echantillons-proto.css';
 import { TARIFS, type ContenuPanier } from './LignesPanierProto.tsx';
@@ -10,15 +10,6 @@ import { TARIFS, type ContenuPanier } from './LignesPanierProto.tsx';
 // (docs/prototype/scent-journey-proto.html : coLabs, coSum), partagé par
 // les écrans « Votre sélection » et « Identification » du front proto : une
 // étiquette par ligne du panier, puis le récapitulatif
-
-// Le prix indicatif de l'envoi selon le mode de l'écran Livraison, repris du
-// prototype : Standard et En main propre (son « Retrait ») offerts,
-// Express 12 €
-const PRIX_ENVOI: Record<ModeLivraison, number> = {
-  standard: 0,
-  express: 12,
-  'main-propre': 0,
-};
 
 export function EchantillonsProto({
   contenu,

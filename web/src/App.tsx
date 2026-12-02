@@ -27,6 +27,11 @@ import { ExplorerProto } from './pages/ExplorerProto.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
 import { IdentificationProto } from './pages/IdentificationProto.tsx';
+import {
+  ADRESSE_PROTO_VIDE,
+  LivraisonProto,
+  type AdresseProto,
+} from './pages/LivraisonProto.tsx';
 import { PistesProto } from './pages/PistesProto.tsx';
 import { SelectionProto } from './pages/SelectionProto.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
@@ -77,6 +82,8 @@ type Ecran =
   // Front proto seulement : « Identification », entre « Votre sélection »
   // et Livraison
   | 'identification'
+  // Front proto seulement : la Livraison du prototype, après « Identification »
+  | 'livraisonProto'
   | 'compte'
   | 'livraison'
   | 'confirmation'
@@ -100,6 +107,7 @@ const ETAPES_COMMANDE_PROTO = ['Panier', 'Identification', 'Livraison'];
 const ETAPE_DE_LA_COMMANDE: Partial<Record<Ecran, number>> = {
   selection: 0,
   identification: 1,
+  livraisonProto: 2,
 };
 
 // Les écrans déjà refaits en proto qui ont l'en-tête proto (l'accueil
@@ -113,6 +121,7 @@ const ECRANS_ENTETE_PROTO: Ecran[] = [
   'pistes',
   'selection',
   'identification',
+  'livraisonProto',
 ];
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
@@ -157,6 +166,10 @@ export function App() {
   const [panierOuvert, setPanierOuvert] = useState(false);
   // Le formulaire de l'écran Compte : retrouvé tel quel après un retour aux
   // pistes. Rien n'est enregistré, le mot de passe compris
+  // Front proto : l'adresse saisie dans le formulaire du prototype (écran
+  // « Livraison » proto), retrouvée si on revient en arrière
+  const [adresseProto, setAdresseProto] =
+    useState<AdresseProto>(ADRESSE_PROTO_VIDE);
   // Front proto : le compte a été créé sur l'écran « Identification »
   const [compteCree, setCompteCree] = useState(false);
   const [compte, setCompte] = useState<CompteSaisie>({
@@ -509,7 +522,22 @@ export function App() {
               commande={commande}
               modeLivraison={livraison.mode}
               onRetour={() => aller('selection')}
-              onContinuer={() => aller('livraison')}
+              onContinuer={() => aller('livraisonProto')}
+            />
+          )}
+        {ecran === 'livraisonProto' &&
+          state.kind === 'done' &&
+          FRONT === 'proto' && (
+            <LivraisonProto
+              pistes={pistes}
+              commande={commande}
+              compte={compte}
+              choix={livraison}
+              onChoixChange={setLivraison}
+              adresse={adresseProto}
+              onAdresseChange={setAdresseProto}
+              onRetour={() => aller('identification')}
+              onConfirmer={confirmer}
             />
           )}
         {ecran === 'pistes' &&

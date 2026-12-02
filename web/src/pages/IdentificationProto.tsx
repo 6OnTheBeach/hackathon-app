@@ -11,6 +11,7 @@ import type { PisteAffichee } from '../pistes.ts';
 import { AFaire } from '../proto/AFaire.tsx';
 import '../proto/proto.css';
 import '../proto/echantillons-proto.css';
+import '../proto/formulaire-proto.css';
 import '../proto/identification-proto.css';
 import { useReglagesProto } from '../proto/reglages.tsx';
 import type { CompteSaisie } from './Compte.tsx';
@@ -73,7 +74,7 @@ type Props = {
   modeLivraison: ModeLivraison;
   // Vers « Votre sélection »
   onRetour: () => void;
-  // Vers l'écran Livraison
+  // Vers l'écran « Livraison » proto
   onContinuer: () => void;
 };
 

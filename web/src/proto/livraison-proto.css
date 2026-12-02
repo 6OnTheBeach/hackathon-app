@@ -1,0 +1,78 @@
+/* Écran « Livraison » du front « proto » (VITE_FRONT=proto), d'après
+   l'étape « livraison » de la section « commande » de
+   docs/prototype/scent-journey-proto.html. La base commune est dans
+   proto.css, les deux colonnes, le titre et le panneau « Vos
+   échantillons » dans echantillons-proto.css, les champs dans
+   formulaire-proto.css. Sans tailles en pixels fixes, sauf les bordures
+   fines. */
+
+/* Un groupe de cartes (adresses, modes d'envoi), avec son intitulé */
+.proto-groupe {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.proto-groupe legend {
+  margin: 0.625rem 0 0;
+  padding: 0;
+}
+
+/* Les cartes à choix unique (le prototype, .modes et .mode) */
+.proto-modes {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.proto-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-rs);
+  cursor: pointer;
+}
+
+.proto-mode:has(input:checked) {
+  border-color: var(--p-ink);
+  background: var(--p-soft);
+}
+
+.proto-mode input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  accent-color: #111;
+}
+
+.proto-mode-nom {
+  font-family: var(--p-serif);
+  font-size: 1.1875rem;
+}
+
+.proto-mode small {
+  display: block;
+  font-size: 0.78125rem;
+  color: var(--p-mute);
+}
+
+.proto-mode-prix {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.proto-mode.desactive {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* « Mes modifications » : la note de la maquette */
+.proto-note-livraison {
+  min-height: 7.5rem;
+  line-height: 1.55;
+  resize: vertical;
+}

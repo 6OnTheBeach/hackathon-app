@@ -25,7 +25,7 @@ Toutes les commandes se lancent dans le dev container (`.devcontainer/`).
   pour `npm run dev`, dans l'environnement du shell pour `docker compose up`.
 - Le front : `VITE_FRONT=maquette` (défaut) ou `VITE_FRONT=proto` (les écrans
   Accueil, Raconter, Explorer, Ressentir, Projet, Pistes, « Votre
-  sélection » et Identification, et le panneau du panier, prennent l'interface de `docs/prototype/scent-journey-proto.html`,
+  sélection », Identification et Livraison, et le panneau du panier, prennent l'interface de `docs/prototype/scent-journey-proto.html`,
   avec l'en-tête du prototype et ses interrupteurs « À faire » et « Mes
   modifications » ; ce qui reste à faire s'entoure de
   `<AFaire raison="…">`, de `web/src/proto/AFaire.tsx` ; sans « Mes
