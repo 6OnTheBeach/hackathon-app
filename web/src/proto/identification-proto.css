@@ -1,0 +1,144 @@
+/* Écran « Identification » du front « proto » (VITE_FRONT=proto), d'après
+   l'étape « id » de la section « commande » de
+   docs/prototype/scent-journey-proto.html (authForm). La base commune est
+   dans proto.css, les deux colonnes, le titre et le panneau « Vos
+   échantillons » dans echantillons-proto.css. Sans tailles en pixels fixes,
+   sauf les bordures fines. */
+
+.proto-co-corps {
+  margin-top: 1.625rem;
+}
+
+.proto-identification .proto-connecte {
+  margin: 0;
+}
+
+.proto-lien {
+  min-height: 2.75rem;
+  padding: 0 0.125rem;
+  color: var(--p-mute);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-decoration-color: var(--p-line2);
+  text-underline-offset: 0.3125rem;
+}
+
+.proto-lien:hover {
+  color: var(--p-ink);
+  text-decoration-color: var(--p-ink);
+}
+
+/* Les deux onglets : une bascule à deux boutons */
+.proto-seg2 {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-bottom: 1.375rem;
+  padding: 0.25rem;
+  border-radius: 62.4375rem;
+  background: var(--p-soft);
+}
+
+.proto-seg2 button {
+  min-height: 2.375rem;
+  padding: 0 1.125rem;
+  border-radius: 62.4375rem;
+  font-size: 0.84375rem;
+  color: var(--p-mute);
+}
+
+.proto-seg2 button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--p-ink);
+  box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.08);
+}
+
+/* Le formulaire */
+.proto-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.proto-f2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.proto-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.proto-field label {
+  font-size: 0.78125rem;
+  color: var(--p-mute);
+}
+
+.proto-champ {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--p-line2);
+  border-radius: 0.75rem;
+  background: #fff;
+  font-size: 0.96875rem;
+}
+
+.proto-champ:focus {
+  outline: none;
+  border-color: var(--p-ink);
+}
+
+/* La solidité du mot de passe : 4 traits */
+.proto-strength {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.proto-strength i {
+  flex: 1;
+  height: 0.1875rem;
+  border-radius: 0.1875rem;
+  background: var(--p-line);
+  transition: background 0.3s;
+}
+
+.proto-cons {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--p-mute);
+}
+
+.proto-cons input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.1875rem;
+  accent-color: #111;
+}
+
+.proto-err {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 0.84375rem;
+  color: #9a3b2e;
+}
+
+.proto-form .proto-btn {
+  justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-strength i {
+    transition: none;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .proto-f2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

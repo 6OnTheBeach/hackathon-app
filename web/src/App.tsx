@@ -26,6 +26,7 @@ import { Explorer, IMAGES, imagesDesPhotos } from './pages/Explorer.tsx';
 import { ExplorerProto } from './pages/ExplorerProto.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
+import { IdentificationProto } from './pages/IdentificationProto.tsx';
 import { PistesProto } from './pages/PistesProto.tsx';
 import { SelectionProto } from './pages/SelectionProto.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
@@ -73,6 +74,9 @@ type Ecran =
   | 'pistes'
   // Front proto seulement : « Votre sélection », entre Pistes et Compte
   | 'selection'
+  // Front proto seulement : « Identification », entre « Votre sélection »
+  // et Livraison
+  | 'identification'
   | 'compte'
   | 'livraison'
   | 'confirmation'
@@ -90,8 +94,13 @@ const ETAPE_DU_PARCOURS: Partial<Record<Ecran, number>> = {
   pistes: 4,
 };
 
-// Les étapes de la commande, dans l'en-tête proto de « Votre sélection »
+// Les étapes de la commande, dans l'en-tête proto des écrans de commande,
+// et l'étape de chacun
 const ETAPES_COMMANDE_PROTO = ['Panier', 'Identification', 'Livraison'];
+const ETAPE_DE_LA_COMMANDE: Partial<Record<Ecran, number>> = {
+  selection: 0,
+  identification: 1,
+};
 
 // Les écrans déjà refaits en proto qui ont l'en-tête proto (l'accueil
 // affiche le sien, comme dans la maquette)
@@ -103,6 +112,7 @@ const ECRANS_ENTETE_PROTO: Ecran[] = [
   'projet',
   'pistes',
   'selection',
+  'identification',
 ];
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
@@ -147,6 +157,8 @@ export function App() {
   const [panierOuvert, setPanierOuvert] = useState(false);
   // Le formulaire de l'écran Compte : retrouvé tel quel après un retour aux
   // pistes. Rien n'est enregistré, le mot de passe compris
+  // Front proto : le compte a été créé sur l'écran « Identification »
+  const [compteCree, setCompteCree] = useState(false);
   const [compte, setCompte] = useState<CompteSaisie>({
     prenom: '',
     nom: '',
@@ -319,9 +331,9 @@ export function App() {
             panier={panier}
             onAccueil={() => aller('accueil')}
             etape={
-              ecran === 'selection' ? 0 : (ETAPE_DU_PARCOURS[ecran] ?? null)
+              ETAPE_DE_LA_COMMANDE[ecran] ?? ETAPE_DU_PARCOURS[ecran] ?? null
             }
-            {...(ecran === 'selection'
+            {...(ecran in ETAPE_DE_LA_COMMANDE
               ? {
                   etapes: ETAPES_COMMANDE_PROTO,
                   libelleEtapes: 'Étapes de la commande',
@@ -478,11 +490,26 @@ export function App() {
               onCommandeChange={setCommande}
               modeLivraison={livraison.mode}
               onRetour={() => aller('pistes')}
-              // Ce que faisait « Commander » : au panier, puis Compte
+              // Au panier, puis « Identification »
               onContinuer={() => {
                 setAuPanier(nombreEchantillons(commande));
-                aller('compte');
+                aller('identification');
               }}
+            />
+          )}
+        {ecran === 'identification' &&
+          state.kind === 'done' &&
+          FRONT === 'proto' && (
+            <IdentificationProto
+              saisie={compte}
+              onSaisieChange={setCompte}
+              compteCree={compteCree}
+              onCompteCree={setCompteCree}
+              pistes={pistes}
+              commande={commande}
+              modeLivraison={livraison.mode}
+              onRetour={() => aller('selection')}
+              onContinuer={() => aller('livraison')}
             />
           )}
         {ecran === 'pistes' &&
@@ -515,8 +542,13 @@ export function App() {
             compte={compte}
             choix={livraison}
             onChoixChange={setLivraison}
-            onModifier={() => aller('compte')}
-            onRetour={() => aller('compte')}
+            // En proto, le compte se saisit sur « Identification »
+            onModifier={() =>
+              aller(FRONT === 'proto' ? 'identification' : 'compte')
+            }
+            onRetour={() =>
+              aller(FRONT === 'proto' ? 'identification' : 'compte')
+            }
             onConfirmer={confirmer}
           />
         )}
