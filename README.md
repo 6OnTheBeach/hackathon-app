@@ -158,7 +158,7 @@ Si l'IA est injoignable, trop lente, ou renvoie une réponse invalide, l'API ré
 
 ### Le front : maquette ou proto
 
-Le front choisit, avec `VITE_FRONT`, l'interface des écrans **Accueil**, **Racontez votre souvenir**, **Explorer**, **Ressentir**, **Projet** et **Pistes**, et du panneau du panier (ouvert par l'icône de l'en-tête) :
+Le front choisit, avec `VITE_FRONT`, l'interface des écrans **Accueil**, **Racontez votre souvenir**, **Explorer**, **Ressentir**, **Projet**, **Pistes** et **Votre sélection**, et du panneau du panier (ouvert par l'icône de l'en-tête) :
 
 | `VITE_FRONT`        | Interface                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

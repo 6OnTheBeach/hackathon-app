@@ -1,22 +1,22 @@
 import { useEffect, useRef } from 'react';
-import { nombreEchantillons, type Commande } from '../pages/Pistes.tsx';
+import type { Commande } from '../pages/Pistes.tsx';
 import type { PisteAffichee } from '../pistes.ts';
 import { AFaire } from '../proto/AFaire.tsx';
-import { FORMATS_PROTO, prix } from '../proto/estimations.ts';
+import { prix } from '../proto/estimations.ts';
 import '../proto/proto.css';
 import '../proto/panier-proto.css';
+import {
+  contenuDuPanier,
+  LignesPanierProto,
+  TARIFS,
+} from './LignesPanierProto.tsx';
 
 // Le panneau « Votre panier » du front proto, d'après « cartOv » de
 // docs/prototype/scent-journey-proto.html : il glisse depuis la droite,
 // ouvert par l'icône panier de l'en-tête proto. Il affiche la commande
-// gardée dans App (la même que la page Pistes) : une ligne par piste et par
-// format. La commande garde une quantité par piste : le compteur d'une
-// ligne change celle de sa piste, donc toutes les lignes de la piste ; à 0,
-// la piste est retirée. « Commander mes échantillons » fait comme la page
-// Pistes : ajout au panier, puis écran Compte
-
-const QUANTITE_MAX = 5;
-const TARIFS = 'Tarifs indicatifs, non validés';
+// gardée dans App (la même que la page Pistes), avec les lignes partagées
+// de LignesPanierProto. « Commander mes échantillons » fait comme la page
+// Pistes : il mène à l'écran « Votre sélection »
 
 type Props = {
   ouvert: boolean;
@@ -26,14 +26,9 @@ type Props = {
   pistes: PisteAffichee[];
   commande: Commande;
   onCommandeChange: (commande: Commande) => void;
+  // « Commander mes échantillons » : vers l'écran « Votre sélection »
   onCommander: () => void;
 };
-
-// Le tarif indicatif d'un format du prototype ; undefined pour un format
-// de la maquette (« Mes modifications »), qui n'en a pas
-function tarif(format: string): number | undefined {
-  return FORMATS_PROTO.find((f) => f.nom === format)?.prix;
-}
 
 export function PanierProto({
   ouvert,
@@ -54,32 +49,7 @@ export function PanierProto({
     if (!ouvert && d.open) d.close();
   }, [ouvert]);
 
-  const choisies = pistes.filter((p) => p.id in commande.pistes);
-  const lignes = choisies.flatMap((piste) =>
-    commande.formats.map((format) => ({
-      piste,
-      format,
-      quantite: commande.pistes[piste.id] ?? 0,
-      prix: tarif(format),
-    })),
-  );
-  const echantillons = nombreEchantillons({
-    pistes: Object.fromEntries(
-      choisies.map((p) => [p.id, commande.pistes[p.id] ?? 0]),
-    ),
-    formats: commande.formats,
-  });
-  // Le total, seulement si tous les formats ont un tarif
-  const total = lignes.every((l) => l.prix !== undefined)
-    ? lignes.reduce((s, l) => s + (l.prix ?? 0) * l.quantite, 0)
-    : undefined;
-
-  function changerQuantite(id: string, quantite: number) {
-    const suivantes = { ...commande.pistes };
-    if (quantite <= 0) delete suivantes[id];
-    else suivantes[id] = Math.min(QUANTITE_MAX, quantite);
-    onCommandeChange({ ...commande, pistes: suivantes });
-  }
+  const { lignes, echantillons, total } = contenuDuPanier(pistes, commande);
 
   function commander() {
     if (lignes.length === 0) return;
@@ -111,51 +81,11 @@ export function PanierProto({
         </div>
 
         <div className="proto-panier-lignes" aria-live="polite">
-          {lignes.length === 0 ? (
-            <p className="proto-help">
-              Votre panier est vide. Cochez une piste pour la sentir.
-            </p>
-          ) : (
-            lignes.map((l) => (
-              <div key={`${l.piste.id}-${l.format}`} className="proto-citem">
-                {l.piste.image ? (
-                  <img className="proto-vial" src={l.piste.image} alt="" />
-                ) : (
-                  <span className="proto-vial vide" aria-hidden="true" />
-                )}
-                <div>
-                  <b>{l.piste.nom}</b>
-                  <small>
-                    Piste {l.piste.lettre} · {l.format}
-                    {l.prix !== undefined && (
-                      <>
-                        {' · '}
-                        <AFaire raison={TARIFS}>{prix(l.prix)}</AFaire>
-                      </>
-                    )}
-                  </small>
-                </div>
-                <div className="proto-qty">
-                  <button
-                    type="button"
-                    aria-label={`Retirer un, piste ${l.piste.lettre}`}
-                    onClick={() => changerQuantite(l.piste.id, l.quantite - 1)}
-                  >
-                    −
-                  </button>
-                  <span>{l.quantite}</span>
-                  <button
-                    type="button"
-                    aria-label={`Ajouter un, piste ${l.piste.lettre}`}
-                    disabled={l.quantite >= QUANTITE_MAX}
-                    onClick={() => changerQuantite(l.piste.id, l.quantite + 1)}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
+          <LignesPanierProto
+            lignes={lignes}
+            commande={commande}
+            onCommandeChange={onCommandeChange}
+          />
         </div>
 
         <div className="proto-panier-bas">

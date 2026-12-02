@@ -27,6 +27,7 @@ import { ExplorerProto } from './pages/ExplorerProto.tsx';
 import { Livraison, type LivraisonChoix } from './pages/Livraison.tsx';
 import { nombreEchantillons, Pistes, type Commande } from './pages/Pistes.tsx';
 import { PistesProto } from './pages/PistesProto.tsx';
+import { SelectionProto } from './pages/SelectionProto.tsx';
 import { Projet, type ProjetReponses } from './pages/Projet.tsx';
 import { ProjetProto } from './pages/ProjetProto.tsx';
 import { Raconter } from './pages/Raconter.tsx';
@@ -70,6 +71,8 @@ type Ecran =
   | 'ressentir'
   | 'projet'
   | 'pistes'
+  // Front proto seulement : « Votre sélection », entre Pistes et Compte
+  | 'selection'
   | 'compte'
   | 'livraison'
   | 'confirmation'
@@ -87,6 +90,9 @@ const ETAPE_DU_PARCOURS: Partial<Record<Ecran, number>> = {
   pistes: 4,
 };
 
+// Les étapes de la commande, dans l'en-tête proto de « Votre sélection »
+const ETAPES_COMMANDE_PROTO = ['Panier', 'Identification', 'Livraison'];
+
 // Les écrans déjà refaits en proto qui ont l'en-tête proto (l'accueil
 // affiche le sien, comme dans la maquette)
 const ECRANS_ENTETE_PROTO: Ecran[] = [
@@ -96,6 +102,7 @@ const ECRANS_ENTETE_PROTO: Ecran[] = [
   'ressentir',
   'projet',
   'pistes',
+  'selection',
 ];
 
 function numeroCommande(date: Date, aleatoire = Math.random): string {
@@ -311,7 +318,15 @@ export function App() {
           <HeaderProto
             panier={panier}
             onAccueil={() => aller('accueil')}
-            etape={ETAPE_DU_PARCOURS[ecran] ?? null}
+            etape={
+              ecran === 'selection' ? 0 : (ETAPE_DU_PARCOURS[ecran] ?? null)
+            }
+            {...(ecran === 'selection'
+              ? {
+                  etapes: ETAPES_COMMANDE_PROTO,
+                  libelleEtapes: 'Étapes de la commande',
+                }
+              : {})}
             onPanier={() => setPanierOuvert(true)}
           />
         )}
@@ -450,9 +465,26 @@ export function App() {
             auPanier={auPanier}
             onAjouter={() => setAuPanier(nombreEchantillons(commande))}
             onRetour={() => aller('projet')}
-            onSuivant={() => aller('compte')}
+            // « Commander mes échantillons » : vers « Votre sélection »
+            onSuivant={() => aller('selection')}
           />
         )}
+        {ecran === 'selection' &&
+          state.kind === 'done' &&
+          FRONT === 'proto' && (
+            <SelectionProto
+              pistes={pistes}
+              commande={commande}
+              onCommandeChange={setCommande}
+              modeLivraison={livraison.mode}
+              onRetour={() => aller('pistes')}
+              // Ce que faisait « Commander » : au panier, puis Compte
+              onContinuer={() => {
+                setAuPanier(nombreEchantillons(commande));
+                aller('compte');
+              }}
+            />
+          )}
         {ecran === 'pistes' &&
           state.kind === 'done' &&
           FRONT === 'maquette' && (
@@ -512,10 +544,7 @@ export function App() {
             pistes={pistes}
             commande={commande}
             onCommandeChange={setCommande}
-            onCommander={() => {
-              setAuPanier(nombreEchantillons(commande));
-              aller('compte');
-            }}
+            onCommander={() => aller('selection')}
           />
         )}
       </div>

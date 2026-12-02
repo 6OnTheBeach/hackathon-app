@@ -34,8 +34,8 @@ import {
 // maquette) : les mêmes pistes (API, ou démonstration en mode mock), les
 // mêmes formats, la commande gardée dans App. L'enchaînement suit le
 // prototype : « Je veux la sentir » coche une piste, « Commander mes
-// échantillons » ajoute au panier (onAjouter) puis passe à Compte
-// (onSuivant). Les étapes sont dans l'en-tête proto
+// échantillons » mène à « Votre sélection » (onSuivant), qui ajoute au
+// panier avant Compte. Les étapes sont dans l'en-tête proto
 
 // L'ordre d'apparition d'un bloc (animation .ln du prototype)
 const ordre = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -79,12 +79,12 @@ type Props = {
   simulees: boolean;
   commande: Commande;
   onCommandeChange: (commande: Commande) => void;
-  // Le nombre d'échantillons déjà mis au panier (null : rien d'ajouté) :
-  // non utilisé ici, « Commander » ajoute au panier à chaque fois
+  // Les props de Pistes (la maquette) : non utilisées ici, l'ajout au
+  // panier se fait sur « Votre sélection »
   auPanier: number | null;
   onAjouter: () => void;
   onRetour: () => void;
-  // Vers l'écran Compte, une fois les échantillons au panier
+  // « Commander mes échantillons » : vers l'écran « Votre sélection »
   onSuivant: () => void;
 };
 
@@ -94,7 +94,6 @@ export function PistesProto({
   simulees,
   commande,
   onCommandeChange,
-  onAjouter,
   onRetour,
   onSuivant,
 }: Props) {
@@ -144,10 +143,9 @@ export function PistesProto({
     onCommandeChange({ ...commande, formats: suivants });
   }
 
-  // En un clic : au panier (le compteur de l'en-tête), puis Compte
+  // Vers « Votre sélection », qui ajoute au panier avant Compte
   function commander() {
     if (echantillons === 0) return;
-    onAjouter();
     onSuivant();
   }
 

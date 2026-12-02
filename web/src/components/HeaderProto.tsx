@@ -12,24 +12,36 @@ import { MODIFICATIONS, useReglagesProto } from '../proto/reglages.tsx';
 // prototype). Porte aussi les interrupteurs des réglages proto et le bouton de
 // l'ambiance sonore
 
-const ETAPES = ['Raconter', 'Explorer', 'Ressentir', 'Projet', 'Envoi'];
+// Les étapes du parcours, par défaut ; la commande passe les siennes
+// (Panier, Identification, Livraison)
+const ETAPES_PARCOURS = [
+  'Raconter',
+  'Explorer',
+  'Ressentir',
+  'Projet',
+  'Envoi',
+];
 
 export function HeaderProto({
   panier: nombre = 0,
   onAccueil,
   etape,
+  etapes = ETAPES_PARCOURS,
+  libelleEtapes = 'Étapes du parcours',
   onPanier,
 }: {
   panier?: number;
   onAccueil: () => void;
   etape: number | null;
+  etapes?: string[];
+  libelleEtapes?: string;
   // L'icône panier ouvre le panneau du panier (PanierProto) ; sans
   // onPanier, une simple icône
   onPanier?: () => void;
 }) {
   const { modifications, setModifications, aFaire, setAFaire } =
     useReglagesProto();
-  const progression = etape === null ? 0 : ((etape + 1) / ETAPES.length) * 100;
+  const progression = etape === null ? 0 : ((etape + 1) / etapes.length) * 100;
 
   // L'ambiance sonore (proto/ambiance.ts) : son état est relu à chaque
   // nouvel en-tête, la nappe continuant d'un écran à l'autre
@@ -68,8 +80,8 @@ export function HeaderProto({
         </button>
 
         {etape !== null && (
-          <ol className="proto-steps" aria-label="Étapes du parcours">
-            {ETAPES.map((nom, i) => (
+          <ol className="proto-steps" aria-label={libelleEtapes}>
+            {etapes.map((nom, i) => (
               <li
                 key={nom}
                 className={i < etape ? 'done' : i === etape ? 'now' : undefined}

@@ -33,7 +33,7 @@ export type LivraisonChoix = {
 
 // Dans l'ordre d'affichage. detail : sous le titre de la carte ; recap :
 // dans la ligne Livraison du récapitulatif, après le titre
-const MODES: Record<
+export const MODES: Record<
   ModeLivraison,
   { id: ModeLivraison; titre: string; detail: string; recap: string }
 > = {

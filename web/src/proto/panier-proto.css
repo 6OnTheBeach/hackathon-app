@@ -101,92 +101,13 @@
   color: var(--p-ink);
 }
 
-/* Les lignes : vignette, nom et « Piste A · format », compteur */
+/* La zone des lignes (LignesPanierProto, lignes-panier-proto.css) */
 .proto-panier-lignes {
   flex: 1;
 }
 
-.proto-citem {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-  gap: 0.875rem;
-  align-items: center;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--p-line);
-}
-
-.proto-vial {
-  display: block;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 0.75rem;
-  object-fit: cover;
-}
-
-.proto-vial.vide {
-  background: linear-gradient(135deg, #3e5640, #1f4a50);
-}
-
-.proto-citem b {
-  display: block;
-  font-family: var(--p-serif);
-  font-size: 1.25rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.proto-citem small {
-  font-size: 0.78125rem;
-  color: var(--p-mute);
-}
-
-.proto-qty {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  padding: 0.1875rem;
-  border: 1px solid var(--p-line2);
-  border-radius: 999px;
-}
-
-.proto-qty button {
-  width: 1.875rem;
-  height: 1.875rem;
-  border-radius: 50%;
-  background: var(--p-soft);
-}
-
-.proto-qty button:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.proto-qty span {
-  min-width: 2em;
-  text-align: center;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Le bas : le nombre d'échantillons, le total, « Commander » */
-.proto-sum {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.5rem 0;
-  font-size: 0.875rem;
-  color: var(--p-mute);
-}
-
-.proto-sum.t {
-  margin-top: 0.625rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--p-line2);
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--p-ink);
-}
-
+/* Le bas : « Commander » (le nombre d'échantillons et le total :
+   .proto-sum, lignes-panier-proto.css) */
 .proto-panier-commander {
   width: 100%;
   margin-top: 1.125rem;
