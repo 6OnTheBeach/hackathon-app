@@ -1,5 +1,7 @@
 # hackathon-app
 
+**En ligne** : [https://scent-journey.onrender.com](https://scent-journey.onrender.com). Après 15 minutes sans visite, le service se met en veille : la première visite attend environ une minute.
+
 Projet de l'équipe pour le **Givaudan AI Innovation Challenge 2026**.
 
 **Scent Journey** : le client raconte un souvenir (« une forêt tropicale juste après l'averse… ») ; l'IA en tire une compréhension (lieu, moment, météo, émotion), une signature olfactive, une roue des familles et un profil (notes de tête, de cœur et de fond).
@@ -14,8 +16,27 @@ Tout tourne dans un **dev container** : chacun a le même Node, la même base de
 - API avec Express 5 : [ADR 0004](docs/adr/0004-framework-api.md)
 - Accès à la base avec Drizzle ORM, migrations appliquées au démarrage de l'API : [ADR 0005](docs/adr/0005-acces-aux-donnees.md)
 - Validation des données avec zod : [ADR 0006](docs/adr/0006-validation-des-donnees.md)
+- Déploiement : API et front sur Render, base sur Neon : [ADR 0007](docs/adr/0007-deploiement.md)
 - Front React + Vite
-- IA : le service FastAPI de l'équipe Data/IA ([rag-g24](https://github.com/danelquentin04/rag-g24)), ou une réponse fictive : voir [L'IA](#lia--mock-ou-service-dataia)
+- IA : le service FastAPI de l'équipe Data/IA ([rag-g24](https://github.com/danelquentin04/rag-g24)) en développement ; en production, ses réponses pré-calculées pour 15 souvenirs (mode `cache`) : [ADR 0008](docs/adr/0008-cache-ia.md). Voir [L'IA](#lia--mock-ou-service-dataia)
+
+## Ce qui est simulé
+
+Dans l'application, l'interrupteur « À faire » entoure en rouge ce qui n'est pas réel ; l'onglet « Dicter » est simplement désactivé.
+
+- les comptes : il n'y a pas de vrais comptes, et « J'ai déjà un compte » accepte n'importe quel email ;
+- le panier, la commande, la livraison et la confirmation : tout reste dans le navigateur, rien n'est enregistré ni envoyé ;
+- l'envoi du projet (produits, marchés) aux parfumeurs : il n'existe pas ;
+- « Ajuster » : un calcul local, sans appel à l'IA ;
+- les réponses aux questions de l'écran Projet : elles ne sont pas envoyées à l'IA ;
+- l'IA en direct : en production, seuls les 15 souvenirs du cache sont analysés, et un autre souvenir reçoit des suggestions ([ADR 0008](docs/adr/0008-cache-ia.md)) ;
+- la dictée vocale : l'onglet « Dicter » est affiché mais désactivé (« Bientôt disponible ») ;
+- l'historique des souvenirs, les favoris et les avis : ils ne sont pas conservés ;
+- les tarifs : indicatifs, non validés (panier, livraison, échantillons, pistes) ;
+- le favori d'une piste : pas encore disponible ;
+- certaines données ne viennent ni de l'IA ni de l'API : les familles sur Explorer, des informations des pistes, et les pourcentages de la pyramide sur Ressentir ;
+- des estimations calculées par le prototype sur Ressentir ;
+- pendant la Distillation : la jauge « Précision » est un calcul local, et les questions posées pendant l'attente ne sont pas envoyées à l'IA.
 
 ## Qui a besoin de quoi ?
 
